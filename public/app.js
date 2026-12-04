@@ -473,6 +473,7 @@
       await sleep(400);
       insight(`🧠 Objection détectée → « ${{ prix: 'Prix', perso: 'Personnalisation', temps: 'Mise en place', autre: 'Hésitation' }[o]} »`);
       await say("Je te réponds en vidéo, c'est plus simple 👇");
+      await sleep(1600);
       await playClip('objection');
       await say("C'est plus clair comme ça ?");
       const clear = await choose([{ label: 'Oui 👍', value: true }, { label: 'Toujours pas', value: false }]);
@@ -499,7 +500,9 @@
     // Le close
     progress(6);
     await say("Bon. J'ai une dernière question pour toi…", 600);
-    await sleep(800);
+    await sleep(2200);
+    insight('📹 Maxime repasse en vidéo…');
+    await sleep(1300);
     await playClip('close');
     let nonCount = 0, answer;
     for (;;) {
