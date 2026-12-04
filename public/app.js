@@ -308,7 +308,7 @@
     el.innerHTML = `<button class="v-play" aria-label="Lecture">${PLAY_ICON}</button>
       <div class="v-body"><div class="v-wave">${wf.bars.map((h) => `<b style="--h:${h.toFixed(2)}"></b>`).join('')}<span class="v-head"></span></div>
       <div class="v-meta"><span class="v-dur">${wf.dur ? mmss(wf.dur) : ''}</span><span>${now()}</span></div></div>
-      <div class="v-av"><img src="videos/boucle.jpg" alt=""><span class="v-mic">${MIC_ICON}</span></div>`;
+      <div class="v-av"><img src="img/pp.jpg" alt=""><span class="v-mic">${MIC_ICON}</span></div>`;
     thread.appendChild(el); lastSide = 'in'; scroll(); blip(false);
     const bars = el.querySelectorAll('.v-wave b'), head = el.querySelector('.v-head'), dur = el.querySelector('.v-dur'), btn = el.querySelector('.v-play');
     const upd = () => {
