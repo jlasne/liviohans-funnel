@@ -48,7 +48,7 @@ html,body{height:100%;background:#0b0f0d;font-family:-apple-system,BlinkMacSyste
 .head-txt strong{font-size:16px}
 #status{font-size:12.5px;color:var(--muted);transition:color .2s}
 #status.typing{color:var(--green-dark)}
-.head-call{display:flex;align-items:center;gap:6px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--green-dark);background:rgba(37,211,102,.12);padding:5px 10px;border-radius:14px;margin-right:96px;transition:margin .5s var(--ease)}
+.head-call{display:flex;align-items:center;gap:6px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--green-dark);background:rgba(37,211,102,.12);padding:5px 10px;border-radius:14px;transition:margin .5s var(--ease)}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.25}}
 
@@ -226,3 +226,50 @@ html,body{height:100%;background:#0b0f0d;font-family:-apple-system,BlinkMacSyste
 .end-recap span{color:var(--muted)}
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Glisser pour répondre */
+.slider{position:relative;width:80px;height:200px;border-radius:40px;background:rgba(255,255,255,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);overflow:hidden;--p:0}
+.slider::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(37,211,102,.55),transparent);opacity:var(--p);transition:opacity .2s}
+.knob{position:absolute;left:4px;bottom:4px;animation:none!important;touch-action:none;transition:transform .45s var(--ease);box-shadow:0 6px 20px rgba(37,211,102,.5)}
+.knob.held{transition:none}
+.knob.nudge{animation:nudge .7s var(--ease)!important}
+@keyframes nudge{40%{transform:translateY(-40px)}70%{transform:translateY(-10px)}}
+.chev{position:absolute;top:22px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:calc(1 - var(--p))}
+.chev i{width:14px;height:14px;border-left:3px solid #fff;border-top:3px solid #fff;transform:rotate(45deg);opacity:.2;animation:chev 1.6s infinite}
+.chev i:nth-child(1){animation-delay:.4s}.chev i:nth-child(2){animation-delay:.2s}
+@keyframes chev{0%,100%{opacity:.15}50%{opacity:.9}}
+.incoming-actions{align-items:flex-end}
+/* Raccrocher dans le chat */
+.head-actions{display:flex;align-items:center;gap:8px;margin-right:96px;transition:margin .5s var(--ease)}
+.head-call{margin-right:0!important}
+.hang{width:34px;height:34px;border-radius:50%;border:none;background:var(--red);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px rgba(255,59,48,.35);transition:transform .15s}
+.hang:active{transform:scale(.88)}
+.hang svg{width:18px;height:18px;fill:#fff;transform:rotate(135deg)}
+
+/* ===== Mise en page : corrections ===== */
+/* Appel entrant : bloc identité centré dans l'espace, boutons symétriques */
+#incoming{justify-content:flex-start}
+.incoming-top{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:4vh}
+.lock{position:absolute;top:0;left:0;right:0;margin:0}
+.avatar-wrap{margin:0 auto 20px}
+#incoming h1{font-size:32px;line-height:1.1}
+.sub{margin-top:8px}
+.incoming-actions{display:grid;grid-template-columns:1fr 1fr;align-items:end;justify-items:center;padding:0 12px}
+.act{gap:12px;font-size:13.5px;font-weight:500;opacity:.95}
+.act .round.red{margin-bottom:4px}
+@media (max-height:700px){.slider{height:170px}.avatar-wrap,.avatar{width:112px;height:112px}#incoming h1{font-size:28px}}
+
+/* Connexion posée sur la vidéo */
+.stage-connect{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font-size:16px;background:rgba(10,14,12,.55);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);opacity:0;pointer-events:none;transition:opacity .6s var(--ease)}
+.stage-connect img{width:96px;height:96px;border-radius:50%;object-fit:cover;animation:pulse 1s ease-in-out infinite}
+#stage.connecting .stage-connect{opacity:1}
+
+/* Chat : messages ancrés en bas, la vidéo réduite ne cache plus le début */
+#thread>:first-child{margin-top:auto}
+.msg{max-width:78%}
+
+/* Réponses en un tap : grille régulière */
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.chips .chip{width:100%;padding:11px 10px;text-align:center}
+.chips:has(.primary){grid-template-columns:1.3fr 1fr .7fr}
+.chips:has(> :only-child){grid-template-columns:1fr}

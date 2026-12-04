@@ -30,13 +30,16 @@
         <span>Refuser</span>
       </div>
       <div class="act">
-        <button id="accept" class="round green" aria-label="Décrocher">
-          <svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
-        </button>
-        <span>Décrocher</span>
+        <div id="slider" class="slider">
+          <div class="chev"><i></i><i></i><i></i></div>
+          <button id="accept" class="round green knob" aria-label="Glisse vers le haut pour répondre">
+            <svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+          </button>
+        </div>
+        <span>Glisse pour répondre</span>
       </div>
     </div>
-    <div id="declineToast" class="toast">Allez, décroche 😏</div>
+    <div id="declineToast" class="toast">Glisse vers le haut ↑</div>
   </section>
 
   <!-- 2. Chat -->
@@ -47,7 +50,10 @@
         <strong>Maxime</strong>
         <span id="status">en ligne</span>
       </div>
-      <div class="head-call"><span class="dot"></span><span id="timer">00:00</span></div>
+      <div class="head-actions">
+        <div class="head-call"><span class="dot"></span><span id="timer">00:00</span></div>
+        <button id="hangup" class="hang" aria-label="Raccrocher"><svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.996.996 0 010-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 00-2.67-1.85.996.996 0 01-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></button>
+      </div>
       <div id="progress"><i></i></div>
     </header>
     <main id="thread"></main>
@@ -66,6 +72,7 @@
   <div id="stage" class="hidden">
     <video id="loopVid" src="videos/boucle.mp4?v=3" poster="videos/boucle.jpg" muted loop playsinline preload="auto"></video>
     <video id="talkVid" playsinline preload="auto"></video>
+    <div id="stageConnect" class="stage-connect"><img src="videos/boucle.jpg" alt=""><span class="sc-txt">Connexion…</span></div>
     <div class="stage-ui">
       <div class="stage-top">
         <span class="stage-name">Maxime</span>

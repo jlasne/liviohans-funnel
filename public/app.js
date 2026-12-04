@@ -13,6 +13,8 @@
   const V = '?v=3'; // à changer à chaque nouvelle vidéo, pour forcer le rechargement
   const INTRO = 'intro';
   const OUI = 'oui';
+  const RACCROCHE = null; // mettre 'raccroche' quand le clip sera filmé
+  const HANG_CLIP = () => RACCROCHE || 'non';
   let audioCtx = null;
   try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
   function tone(freq, start, dur, vol = 0.1, type = 'sine') {
@@ -198,20 +200,41 @@
     stage.classList.remove('pip');
     stage.style.left = '0px'; stage.style.top = '0px';
   }
-  async function startTalk(name) {
-    talkVid.src = `videos/${name}.mp4${V}`;
-    talkVid.muted = false;
-    stage.classList.add('talking');
-    try { await talkVid.play(); }
-    catch (e) {
+  function askTap() {
+    return new Promise((r) => {
       const btn = $('#tapPlay'); btn.classList.remove('hidden');
       if (stage.classList.contains('pip')) toFull();
-      await new Promise((r) => (btn.onclick = () => { btn.classList.add('hidden'); talkVid.play(); r(); }));
-    }
-    await new Promise((r) => (talkVid.onended = r));
+      btn.onclick = () => { btn.classList.add('hidden'); talkVid.play().catch(() => {}); r(); };
+    });
+  }
+  // Attend la fin du clip. Si la lecture bloque 3 s, propose un tap ; au-delà, on continue.
+  function waitEnd() {
+    return new Promise((resolve) => {
+      let last = -1, still = 0, asked = false;
+      const done = () => { clearInterval(iv); talkVid.onended = null; resolve(); };
+      talkVid.onended = done;
+      const iv = setInterval(() => {
+        if (talkVid.ended) return done();
+        if (talkVid.currentTime === last) still++; else { still = 0; asked = false; $('#tapPlay').classList.add('hidden'); }
+        last = talkVid.currentTime;
+        if (still === 6 && !asked) { asked = true; askTap(); }
+        if (still >= 30) done();
+      }, 500);
+    });
+  }
+  async function startTalk(name, alreadyStarted = false) {
+    const url = `videos/${name}.mp4${V}`;
+    if (!alreadyStarted || !talkVid.src.endsWith(url)) { talkVid.src = url; talkVid.currentTime = 0; }
+    talkVid.muted = false;
+    stage.classList.add('talking');
+    if (talkVid.paused) { try { await talkVid.play(); } catch (e) { await askTap(); } }
+    await waitEnd();
     stage.classList.remove('talking');
   }
-  async function playClip(name) {
+  let talkChain = Promise.resolve();
+  const exclusive = (fn) => (talkChain = talkChain.then(fn, fn));
+  const playClip = (name) => exclusive(() => playClipNow(name));
+  async function playClipNow(name) {
     chips.innerHTML = '';
     sfx.whoosh(); toFull();
     await sleep(550);
@@ -275,9 +298,9 @@
       bars.forEach((b) => { b.classList.add('on'); b.classList.remove('now'); });
       head.style.left = '100%'; dur.textContent = mmss(talkVid.duration || wf.dur);
     };
-    btn.onclick = () => { if (!stage.classList.contains('talking')) run(); };
+    btn.onclick = () => { if (!stage.classList.contains('talking')) exclusive(run); };
     await sleep(350);
-    await run();
+    await exclusive(run);
   }
 
   // Déplacer la vidéo réduite (accroche au coin le plus proche)
@@ -301,7 +324,7 @@
       x: stage.offsetLeft + 44 > app.clientWidth / 2 ? 'right' : 'left',
       y: stage.offsetTop + 78 > app.clientHeight / 2 ? 'bottom' : 'top',
     };
-    $('.head-call').style.marginRight = pipCorner.x === 'right' && pipCorner.y === 'top' ? '96px' : '0';
+    $('.head-actions').style.marginRight = pipCorner.x === 'right' && pipCorner.y === 'top' ? '96px' : '0';
     toPip();
   });
   window.addEventListener('resize', () => stage.classList.contains('pip') && toPip());
@@ -510,47 +533,91 @@
   }
 
   /* ---------- Démarrage ---------- */
-  $('#decline').onclick = () => {
-    const t = $('#declineToast');
-    $('#incoming').classList.remove('shake'); void $('#incoming').offsetWidth; $('#incoming').classList.add('shake');
-    t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800);
-  };
-
-  $('#accept').onclick = async () => {
+  let started = false;
+  function startCall(declined) {
+    if (started) return; started = true;
     stopRing();
     if (audioCtx) audioCtx.resume();
-    sfx.connect();
-    // Ce tap autorise le son des vidéos pour tout l'appel
+    sfx.connect(); haptic(30);
+    // La première vidéo démarre dans le geste lui-même : son autorisé, aucun rechargement ensuite
+    const first = declined ? HANG_CLIP() : INTRO;
     talkVid.muted = false;
-    talkVid.src = 'videos/' + (INTRO || 'boucle') + '.mp4' + V;
-    talkVid.play().then(() => { talkVid.pause(); talkVid.currentTime = 0; }).catch(() => {});
+    if (first) {
+      talkVid.src = `videos/${first}.mp4${V}`;
+      talkVid.play().catch(() => {});
+    } else {
+      talkVid.src = `videos/boucle.mp4${V}`;
+      talkVid.play().then(() => talkVid.pause()).catch(() => {});
+    }
     loopVid.play().catch(() => {});
-    ['calcul', 'objection', 'close', 'non', OUI].filter(Boolean).forEach((c) => {
+    ['calcul', 'objection', 'close', 'non', OUI, RACCROCHE, INTRO].filter(Boolean).forEach((c) => {
       const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `videos/${c}.mp4${V}`; document.head.appendChild(l);
     });
-    // Connexion…
-    $('#incoming').classList.add('connecting');
-    $('#incoming .sub').textContent = 'Connexion…';
-    await sleep(1300);
+    connect(declined, first);
+  }
+  async function connect(declined, first) {
+    // Écran "Connexion…" posé sur la vidéo, qui se dissipe pendant la seconde de silence du début
+    $('#stageConnect .sc-txt').textContent = declined ? 'Tu croyais vraiment ? 😏' : 'Connexion…';
+    stage.classList.remove('hidden'); toFull(); stage.classList.add('connecting');
+    if (first) stage.classList.add('talking');
     t0 = Date.now();
-    stage.classList.remove('hidden'); toFull();
-    $('#incoming').classList.remove('active', 'connecting');
+    $('#incoming').classList.remove('active');
     $('#chat').classList.add('active');
-    if (INTRO) {
-      stage.classList.add('talking');
-      try { await talkVid.play(); } catch (e) {
-        const btn = $('#tapPlay'); btn.classList.remove('hidden');
-        await new Promise((r) => (btn.onclick = () => { btn.classList.add('hidden'); talkVid.play(); r(); }));
-      }
-      await new Promise((r) => (talkVid.onended = r));
-      stage.classList.remove('talking');
-    } else {
-      await sleep(2500);
-    }
+    await sleep(declined ? 900 : 700);
+    stage.classList.remove('connecting');
+    if (first) await startTalk(first, true);
+    if (declined && INTRO) await startTalk(INTRO);
+    if (!first) await sleep(2500);
     await sleep(150);
     sfx.whoosh(); toPip();
     await sleep(700);
     conversation();
+  }
+
+  // Refuser : on ne s'en tire pas comme ça
+  $('#decline').onclick = () => startCall(true);
+
+  // Glisser vers le haut pour répondre
+  (() => {
+    const knob = $('#accept'), track = $('#slider');
+    let s = null;
+    const max = () => track.clientHeight - knob.offsetHeight - 8;
+    const hint = () => {
+      const t = $('#declineToast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1600);
+      knob.classList.remove('nudge'); void knob.offsetWidth; knob.classList.add('nudge');
+    };
+    knob.addEventListener('pointerdown', (e) => {
+      s = { y: e.clientY, dy: 0 }; knob.setPointerCapture(e.pointerId); knob.classList.add('held');
+    });
+    knob.addEventListener('pointermove', (e) => {
+      if (!s) return;
+      s.dy = Math.max(-max(), Math.min(0, e.clientY - s.y));
+      knob.style.transform = `translateY(${s.dy}px)`;
+      track.style.setProperty('--p', (-s.dy / max()).toFixed(2));
+    });
+    const release = () => {
+      if (!s) return;
+      const done = -s.dy > max() * 0.55, tapped = Math.abs(s.dy) < 6;
+      s = null; knob.classList.remove('held');
+      if (done) {
+        knob.style.transform = `translateY(${-max()}px)`; track.style.setProperty('--p', 1);
+        startCall(false);
+      } else {
+        knob.style.transform = ''; track.style.setProperty('--p', 0);
+        if (tapped) hint();
+      }
+    };
+    knob.addEventListener('pointerup', release);
+    knob.addEventListener('pointercancel', release);
+  })();
+
+  // Raccrocher pendant l'appel : "bien essayé"
+  let hangTries = 0;
+  $('#hangup').onclick = async () => {
+    if (stage.classList.contains('talking')) return;
+    haptic(30); sfx.hangup(); hangTries++;
+    await playClip(HANG_CLIP());
+    if (!RACCROCHE) await say(hangTries > 1 ? 'Encore ? 😏 On finit, promis ça vaut le coup.' : 'Bien essayé 😏 On continue.');
   };
 
   $('#replay').onclick = () => location.reload();
