@@ -10,6 +10,7 @@
 
   /* ---------- Son ---------- */
   // Tous les sons sont synthétisés : aucun fichier à charger.
+  const V = '?v=3'; // à changer à chaque nouvelle vidéo, pour forcer le rechargement
   const INTRO = 'intro';
   const OUI = 'oui';
   let audioCtx = null;
@@ -198,7 +199,7 @@
     stage.style.left = '0px'; stage.style.top = '0px';
   }
   async function startTalk(name) {
-    talkVid.src = `videos/${name}.mp4`;
+    talkVid.src = `videos/${name}.mp4${V}`;
     talkVid.muted = false;
     stage.classList.add('talking');
     try { await talkVid.play(); }
@@ -227,7 +228,7 @@
   async function peaks(name, n = 34) {
     // Forme d'onde réelle, calculée à partir du son du clip
     try {
-      const buf = await (await fetch(`videos/${name}.mp4`)).arrayBuffer();
+      const buf = await (await fetch(`videos/${name}.mp4${V}`)).arrayBuffer();
       const audio = await audioCtx.decodeAudioData(buf);
       const d = audio.getChannelData(0), size = Math.floor(d.length / n), out = [];
       for (let i = 0; i < n; i++) {
@@ -521,11 +522,11 @@
     sfx.connect();
     // Ce tap autorise le son des vidéos pour tout l'appel
     talkVid.muted = false;
-    talkVid.src = 'videos/' + (INTRO || 'boucle') + '.mp4';
+    talkVid.src = 'videos/' + (INTRO || 'boucle') + '.mp4' + V;
     talkVid.play().then(() => { talkVid.pause(); talkVid.currentTime = 0; }).catch(() => {});
     loopVid.play().catch(() => {});
     ['calcul', 'objection', 'close', 'non', OUI].filter(Boolean).forEach((c) => {
-      const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `videos/${c}.mp4`; document.head.appendChild(l);
+      const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `videos/${c}.mp4${V}`; document.head.appendChild(l);
     });
     // Connexion…
     $('#incoming').classList.add('connecting');
