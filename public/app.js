@@ -312,9 +312,12 @@
     const prev = talkVid;
     talkVid = el;
     el.classList.add('on');
-    if (prev !== el) { prev.classList.remove('on'); setTimeout(() => { if (prev !== talkVid) prev.pause(); }, 450); }
+    if (prev !== el) {
+      prev.classList.remove('on'); prev.classList.add('prev');
+      setTimeout(() => { prev.classList.remove('prev'); if (prev !== talkVid) prev.pause(); }, 500);
+    }
   }
-  async function startTalk(name, alreadyStarted = false) {
+  async function startTalk(name, alreadyStarted = false, keep = false) {
     const url = urlOf(name);
     stage.classList.add('talking');
     if (!(alreadyStarted && talkVid.src.endsWith(url))) {
@@ -328,15 +331,26 @@
       try { await talkVid.play(); } catch (e) { await askTap(); }
     }
     await waitEnd();
-    stage.classList.remove('talking');
+    if (!keep) stage.classList.remove('talking');
+  }
+  // Attend que l'image bouge vraiment (au plus 2,5 s)
+  function firstFrame(el) {
+    return new Promise((r) => {
+      const t0 = Date.now();
+      const iv = setInterval(() => { if (el.currentTime > 0.05 || Date.now() - t0 > 2500) { clearInterval(iv); r(); } }, 50);
+    });
   }
   let talkChain = Promise.resolve();
   const exclusive = (fn) => (talkChain = talkChain.then(fn, fn));
   const playClip = (name) => exclusive(() => playClipNow(name));
+  const LEAD = { close: 1500, objection: 1200, non: 650 };
   async function playClipNow(name) {
     chips.innerHTML = '';
+    input.blur();
+    stage.classList.add('soft');
     sfx.whoosh(); toFull();
-    await sleep(550);
+    await sleep(LEAD[name] || 900);
+    stage.classList.remove('soft');
     await startTalk(name);
     await sleep(150);
     sfx.whoosh(); toPip();
@@ -403,9 +417,9 @@
   }
 
   // Déplacer la vidéo réduite (accroche au coin le plus proche)
-  let drag = null;
+  let drag = null, pinching = false;
   stage.addEventListener('pointerdown', (e) => {
-    if (!stage.classList.contains('pip')) return;
+    if (!stage.classList.contains('pip') || pinching) return;
     drag = { x: e.clientX, y: e.clientY, l: stage.offsetLeft, t: stage.offsetTop };
     stage.classList.add('dragging'); stage.setPointerCapture(e.pointerId);
   });
@@ -427,6 +441,29 @@
     toPip();
   });
   window.addEventListener('resize', () => stage.classList.contains('pip') && toPip());
+  (() => {
+    const pts = new Map(); let d0 = 0;
+    const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    const zoom = (k) => {
+      if (k > 1.12 && !stage.classList.contains('big')) { stage.classList.add('big'); toPip(); haptic(); }
+      if (k < 0.89 && stage.classList.contains('big')) { stage.classList.remove('big'); toPip(); haptic(); }
+    };
+    stage.addEventListener('pointerdown', (e) => {
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2 && stage.classList.contains('pip')) { pinching = true; drag = null; stage.classList.remove('dragging'); d0 = dist(); }
+    }, true);
+    stage.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2 && d0) { zoom(dist() / d0); }
+    }, true);
+    const up = (e) => { pts.delete(e.pointerId); if (pts.size === 0) pinching = false; if (pts.size < 2) { if (d0) { d0 = 0; drag = null; stage.classList.remove('dragging'); toPip(); } } };
+    stage.addEventListener('pointerup', up, true); stage.addEventListener('pointercancel', up, true);
+    // Safari : geste natif à deux doigts, sans zoomer la page
+    stage.addEventListener('gesturestart', (e) => e.preventDefault());
+    stage.addEventListener('gesturechange', (e) => { e.preventDefault(); if (stage.classList.contains('pip')) zoom(e.scale); });
+    document.addEventListener('gesturestart', (e) => e.preventDefault());
+  })();
 
   /* ---------- Confettis ---------- */
   function confetti() {
@@ -654,7 +691,7 @@
     // Q4 : ressenti + objection en vidéo
     progress(4);
     await say("Pour l'instant, ça te plaît ?");
-    const feel = await choose([{ label: 'Grave 🔥', value: 'oui' }, { label: 'Pas sûr 🤔', value: 'doute' }, { label: 'Non 😐', value: 'non' }]);
+    const feel = await choose([{ label: 'Grave 🔥', value: 'oui' }, { label: "J'hésite 🤔", value: 'doute' }, { label: 'Pas convaincu 😐', value: 'non' }]);
     lead.ressenti = { oui: 'Emballé 🔥', doute: 'Hésitant 🤔', non: 'Sceptique 😐' }[feel];
     if (feel === 'oui') {
       react(lastOut, '🔥');
@@ -663,17 +700,21 @@
       await say("Dis-moi ce qui coince 👇");
       const r4 = await askSmart({
         kind: 'choice', q: "Qu'est-ce qui te fait hésiter sur ce funnel ?", placeholder: 'Ou explique-moi…',
-        suggestions: [{ label: 'Le prix', value: 'prix' }, { label: 'Pas assez perso', value: 'perso' }, { label: 'La mise en place', value: 'temps' }],
-        options: { prix: 'le prix, le coût, le budget', perso: 'pas assez personnel, pas authentique, pas à son image, robotique', temps: 'la mise en place, le temps, la complexité' },
-        keywords: { prix: ['prix', 'cher', 'cout', 'budget', 'argent', 'payer', 'tarif'], perso: ['moi', 'mon style', 'perso', 'image', 'authentique', 'robot', 'faux', 'humain'], temps: ['temps', 'long', 'mettre en place', 'compliqu', 'gerer'] },
+        suggestions: [{ label: 'Pas à mon image', value: 'perso' }, { label: 'Mes questions à moi', value: 'questions' }, { label: 'Mon ton, mon style', value: 'ton' }],
+        options: { perso: "pas assez personnel, pas à son image, pas authentique, robotique, pas humain", questions: "il pose d'autres questions, son propre questionnaire, ses critères à lui", ton: "son ton, sa façon de parler, son style, ses vidéos, son univers" },
+        keywords: { perso: ['image', 'perso', 'authentique', 'robot', 'faux', 'humain', 'moi'], questions: ['question', 'questionnaire', 'critere', 'formulaire'], ton: ['ton', 'style', 'parle', 'video', 'univers', 'vibe'] },
       });
       const o = r4.value;
       await sleep(400);
-      insight(`🧠 Objection détectée → « ${{ prix: 'Prix', perso: 'Personnalisation', temps: 'Mise en place', autre: 'Hésitation' }[o]} »`);
+      insight(`🧠 Objection détectée → « ${{ perso: 'À ton image', questions: 'Tes questions', ton: 'Ton style', autre: 'Hésitation' }[o]} »`);
       preload('objection');
-      await say("Je te réponds en vidéo, c'est plus simple 👇");
-      await sleep(1600);
+      await say(o === 'autre' ? 'Je comprends 🙏 Écoute ça.' : "Ah, ça c'est la bonne question 👌");
+      await say('Je te réponds en vidéo 👇');
+      await sleep(1500);
+      insight('📹 Maxime passe en vidéo…');
+      await sleep(1100);
       await playClip('objection');
+      lead.objection = { perso: 'À son image', questions: 'Ses questions', ton: 'Son style', autre: 'Autre' }[o];
       await say("C'est plus clair comme ça ?");
       const clear = await choose([{ label: 'Oui 👍', value: true }, { label: 'Toujours pas', value: false }]);
       await say(clear ? 'Top 🙌' : 'Aucun souci, on en parle de vive voix juste après.');
@@ -695,10 +736,11 @@
     // Le close
     progress(6);
     preload('close');
-    await say("Bon. J'ai une dernière question pour toi…", 600);
+    await say('Ok, tu as vu toute la machine 🙌', 600);
+    await say('Il me reste une seule question pour toi…');
     await sleep(2200);
     insight('📹 Maxime repasse en vidéo…');
-    await sleep(1300);
+    await sleep(1600);
     await playClip('close');
     preload(OUI || 'non');
     let nonCount = 0, answer;
@@ -784,11 +826,12 @@
     $('#incoming').classList.remove('active');
     $('#chat').classList.add('active');
     await sleep(declined ? 800 : 650);
+    let talking = Promise.resolve();
+    if (first) { talking = startTalk(first, true, declined && !!INTRO); await firstFrame(talkVid); }
     stage.classList.remove('connecting');
-    await sleep(200);
     if (declined && INTRO) setTimeout(() => preload(INTRO), 400);
     else setTimeout(() => preload('calcul'), 400);
-    if (first) await startTalk(first, true);
+    await talking;
     if (declined && INTRO) { await startTalk(INTRO); preload('calcul'); }
     if (!first) await sleep(2500);
     await sleep(150);

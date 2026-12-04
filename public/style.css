@@ -339,3 +339,11 @@ html,body{height:100%;background:#0b0f0d;font-family:-apple-system,BlinkMacSyste
 .chips{align-items:stretch}
 .chips .chip{display:flex;align-items:center;justify-content:center;min-height:44px}
 .chips .chip{border-radius:16px}
+
+/* Transitions vidéo plus douces */
+#stage video.talk.prev{opacity:1;z-index:1;transition:none}
+#stage.soft{transition:top .9s var(--ease),left .9s var(--ease),width .9s var(--ease),height .9s var(--ease),border-radius .9s var(--ease),box-shadow .9s}
+/* Décrochage : écran de connexion opaque, on ne voit aucune autre vidéo avant l'intro */
+#stage.connecting .stage-connect{background:rgba(10,14,12,.94)}
+#stage.connecting #loopVid{opacity:0}
+.chips:not(:has(.primary)):has(> :nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
