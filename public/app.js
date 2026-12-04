@@ -185,35 +185,61 @@
   }
 
   // Message vocal : la vidéo réduite parle, une bulle vocale s'affiche dans le chat
+  const PLAY_ICON = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z"/></svg>';
+  const PAUSE_ICON = '<svg viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.5"/><rect x="13.5" y="5" width="4" height="14" rx="1.5"/></svg>';
+  const MIC_ICON = '<svg viewBox="0 0 24 24"><path d="M12 15a3.5 3.5 0 003.5-3.5v-6a3.5 3.5 0 10-7 0v6A3.5 3.5 0 0012 15zm6-3.5a1 1 0 112 0 8 8 0 01-7 7.94V21a1 1 0 11-2 0v-1.56A8 8 0 014 11.5a1 1 0 112 0 6 6 0 0012 0z"/></svg>';
+  async function peaks(name, n = 34) {
+    // Forme d'onde réelle, calculée à partir du son du clip
+    try {
+      const buf = await (await fetch(`videos/${name}.mp4`)).arrayBuffer();
+      const audio = await audioCtx.decodeAudioData(buf);
+      const d = audio.getChannelData(0), size = Math.floor(d.length / n), out = [];
+      for (let i = 0; i < n; i++) {
+        let s = 0; for (let k = i * size; k < (i + 1) * size; k += 64) s += d[k] * d[k];
+        out.push(Math.sqrt(s / (size / 64)));
+      }
+      const max = Math.max(...out) || 1;
+      return { bars: out.map((v) => 0.12 + 0.88 * Math.pow(v / max, 0.7)), dur: audio.duration };
+    } catch (e) {
+      return { bars: Array.from({ length: n }, (_, i) => 0.25 + 0.6 * Math.abs(Math.sin(i * 1.3) * Math.cos(i * 0.4))), dur: 0 };
+    }
+  }
+  const mmss = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   async function voiceNote(name) {
     markRead();
-    await sleep(400);
+    await sleep(300);
     statusEl.textContent = 'enregistre un vocal…'; statusEl.classList.add('typing');
     const rec = document.createElement('div');
-    rec.className = 'typing-bubble rec'; rec.innerHTML = '<span class="mic">🎙️</span><i></i><i></i><i></i>';
+    rec.className = 'typing-bubble rec'; rec.innerHTML = `<span class="rec-dot"></span><span class="rec-txt">Enregistrement…</span>`;
     thread.appendChild(rec); scroll();
-    await sleep(2200);
+    const [wf] = await Promise.all([peaks(name), sleep(1800)]);
     rec.remove(); statusEl.textContent = 'en ligne'; statusEl.classList.remove('typing');
     const el = document.createElement('div');
     el.className = 'msg in voice' + (lastSide && lastSide !== 'in' ? ' gap' : '');
-    const bars = Array.from({ length: 28 }, (_, i) => `<b style="height:${6 + Math.round(Math.abs(Math.sin(i * 1.7) * 14 + Math.sin(i * 0.6) * 6))}px"></b>`).join('');
-    el.innerHTML = `<img class="v-av" src="videos/boucle.jpg" alt=""><button class="v-play" aria-label="Lecture">▶</button><div class="v-body"><div class="v-wave">${bars}</div><div class="v-meta"><span class="v-dur">0:00</span><span>${now()}</span></div></div>`;
+    el.innerHTML = `<button class="v-play" aria-label="Lecture">${PLAY_ICON}</button>
+      <div class="v-body"><div class="v-wave">${wf.bars.map((h) => `<b style="--h:${h.toFixed(2)}"></b>`).join('')}<span class="v-head"></span></div>
+      <div class="v-meta"><span class="v-dur">${wf.dur ? mmss(wf.dur) : ''}</span><span>${now()}</span></div></div>
+      <div class="v-av"><img src="videos/boucle.jpg" alt=""><span class="v-mic">${MIC_ICON}</span></div>`;
     thread.appendChild(el); lastSide = 'in'; scroll(); blip(false);
-    const wave = el.querySelectorAll('.v-wave b'), dur = el.querySelector('.v-dur'), btn = el.querySelector('.v-play');
+    const bars = el.querySelectorAll('.v-wave b'), head = el.querySelector('.v-head'), dur = el.querySelector('.v-dur'), btn = el.querySelector('.v-play');
     const upd = () => {
-      const d = talkVid.duration || 0, c = talkVid.currentTime || 0;
-      const k = d ? Math.round((c / d) * wave.length) : 0;
-      wave.forEach((b, i) => b.classList.toggle('on', i < k));
-      dur.textContent = '0:' + String(Math.round(d && !talkVid.paused ? c : d)).padStart(2, '0');
+      const d = talkVid.duration || wf.dur || 1, c = talkVid.currentTime || 0, p = Math.min(1, c / d);
+      const k = Math.floor(p * bars.length);
+      bars.forEach((b, i) => { b.classList.toggle('on', i < k); b.classList.toggle('now', i === k); });
+      head.style.left = p * 100 + '%';
+      dur.textContent = mmss(c);
     };
     const run = async () => {
-      btn.textContent = '❚❚'; talkVid.ontimeupdate = upd;
+      el.classList.add('playing'); btn.innerHTML = PAUSE_ICON;
+      talkVid.ontimeupdate = upd;
       await startTalk(name);
-      talkVid.ontimeupdate = null; btn.textContent = '▶'; upd();
-      wave.forEach((b) => b.classList.add('on'));
+      talkVid.ontimeupdate = null;
+      el.classList.remove('playing'); el.classList.add('played'); btn.innerHTML = PLAY_ICON;
+      bars.forEach((b) => { b.classList.add('on'); b.classList.remove('now'); });
+      head.style.left = '100%'; dur.textContent = mmss(talkVid.duration || wf.dur);
     };
-    btn.onclick = () => { if (talkVid.paused && !stage.classList.contains('talking')) run(); };
-    await sleep(300);
+    btn.onclick = () => { if (!stage.classList.contains('talking')) run(); };
+    await sleep(350);
     await run();
   }
 
