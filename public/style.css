@@ -333,3 +333,9 @@ html,body{height:100%;background:#0b0f0d;font-family:-apple-system,BlinkMacSyste
 .btn.ghost{background:none;color:var(--green-dark);box-shadow:inset 0 0 0 1.5px rgba(18,140,126,.35)}
 #ended.booked #endBook{display:none}
 #ended.booked #replay{background:var(--green-dark);color:#fff;box-shadow:none}
+
+/* Choix longs : le texte passe sur 2 lignes au lieu d'être coupé */
+.chip{white-space:normal;overflow:visible;text-overflow:clip;text-wrap:balance;hyphens:none}
+.chips{align-items:stretch}
+.chips .chip{display:flex;align-items:center;justify-content:center;min-height:44px}
+.chips .chip{border-radius:16px}
