@@ -10,8 +10,8 @@
 
   /* ---------- Son ---------- */
   // Tous les sons sont synthétisés : aucun fichier à charger.
-  const INTRO = null; // mettre 'intro' quand le clip d'intro sera filmé
-  const OUI = null;   // mettre 'oui' quand le clip sera filmé
+  const INTRO = 'intro';
+  const OUI = 'oui';
   let audioCtx = null;
   try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
   function tone(freq, start, dur, vol = 0.1, type = 'sine') {
@@ -161,23 +161,60 @@
     stage.classList.remove('pip');
     stage.style.left = '0px'; stage.style.top = '0px';
   }
-  async function playClip(name) {
-    chips.innerHTML = '';
-    toFull();
-    await sleep(500);
+  async function startTalk(name) {
     talkVid.src = `videos/${name}.mp4`;
     talkVid.muted = false;
     stage.classList.add('talking');
     try { await talkVid.play(); }
     catch (e) {
       const btn = $('#tapPlay'); btn.classList.remove('hidden');
+      if (stage.classList.contains('pip')) toFull();
       await new Promise((r) => (btn.onclick = () => { btn.classList.add('hidden'); talkVid.play(); r(); }));
     }
     await new Promise((r) => (talkVid.onended = r));
     stage.classList.remove('talking');
+  }
+  async function playClip(name) {
+    chips.innerHTML = '';
+    sfx.whoosh(); toFull();
+    await sleep(550);
+    await startTalk(name);
     await sleep(150);
-    toPip();
+    sfx.whoosh(); toPip();
     await sleep(650);
+  }
+
+  // Message vocal : la vidéo réduite parle, une bulle vocale s'affiche dans le chat
+  async function voiceNote(name) {
+    markRead();
+    await sleep(400);
+    statusEl.textContent = 'enregistre un vocal…'; statusEl.classList.add('typing');
+    const rec = document.createElement('div');
+    rec.className = 'typing-bubble rec'; rec.innerHTML = '<span class="mic">🎙️</span><i></i><i></i><i></i>';
+    thread.appendChild(rec); scroll();
+    await sleep(2200);
+    rec.remove(); statusEl.textContent = 'en ligne'; statusEl.classList.remove('typing');
+    const el = document.createElement('div');
+    el.className = 'msg in voice' + (lastSide && lastSide !== 'in' ? ' gap' : '');
+    const bars = Array.from({ length: 28 }, (_, i) => `<b style="height:${6 + Math.round(Math.abs(Math.sin(i * 1.7) * 14 + Math.sin(i * 0.6) * 6))}px"></b>`).join('');
+    el.innerHTML = `<img class="v-av" src="videos/boucle.jpg" alt=""><button class="v-play" aria-label="Lecture">▶</button><div class="v-body"><div class="v-wave">${bars}</div><div class="v-meta"><span class="v-dur">0:00</span><span>${now()}</span></div></div>`;
+    thread.appendChild(el); lastSide = 'in'; scroll(); blip(false);
+    const wave = el.querySelectorAll('.v-wave b'), dur = el.querySelector('.v-dur'), btn = el.querySelector('.v-play');
+    const upd = () => {
+      const d = talkVid.duration || 0, c = talkVid.currentTime || 0;
+      const k = d ? Math.round((c / d) * wave.length) : 0;
+      wave.forEach((b, i) => b.classList.toggle('on', i < k));
+      dur.textContent = '0:' + String(Math.round(d && !talkVid.paused ? c : d)).padStart(2, '0');
+    };
+    const run = async () => {
+      btn.textContent = '❚❚'; talkVid.ontimeupdate = upd;
+      await startTalk(name);
+      talkVid.ontimeupdate = null; btn.textContent = '▶'; upd();
+      wave.forEach((b) => b.classList.add('on'));
+    };
+    btn.onclick = () => { if (talkVid.paused && !stage.classList.contains('talking')) run(); };
+    await sleep(300);
+    await run();
   }
 
   // Déplacer la vidéo réduite (accroche au coin le plus proche)
@@ -254,16 +291,18 @@
     await say('Tu reçois combien de DM de gens intéressés par ton coaching, par semaine ?');
     const dm = parseNum(await askText('Ex : une trentaine'));
     lead.dm = dm;
-    if (dm === null) {
-      await says('Pas évident à chiffrer, je comprends.', 'Prenons 30 DM par semaine. À 10 min chacun, ça fait 5 h passées à trier à la main.');
-    } else if (dm === 0) {
+    if (dm === 0) {
       await say("Alors le funnel va surtout t'aider à en générer plus 😄");
     } else {
-      const min = dm * 10, h = Math.round(min / 6) / 10;
-      await say(h < 1 ? `${dm} DM × 10 min, ça fait déjà ${min} min par semaine.` : `${dm} DM × 10 min = ${h} h par semaine à trier à la main.`);
-      if (h * 4 >= 4) await say(`Sur un mois, ça fait ${Math.round(h * 4)} h 😬`);
+      await voiceNote('calcul');
+      if (dm === null) {
+        await say('Prenons 30 DM par semaine. À 10 min chacun, ça fait 5 h passées à trier à la main.');
+      } else {
+        const min = dm * 10, h = Math.round(min / 6) / 10;
+        await say(h < 1 ? `${dm} DM × 10 min, ça fait déjà ${min} min par semaine.` : `${dm} DM × 10 min = ${h} h par semaine à trier à la main.`);
+        if (h * 4 >= 4) await say(`Sur un mois, ça fait ${Math.round(h * 4)} h 😬`);
+      }
     }
-    await say('Ici, le tri se fait tout seul. Même à 3 h du mat pendant que tu dors 😴');
 
     // Q2 : appels sans budget
     await say('Et sur 10 appels de découverte, combien de personnes ont vraiment le budget ?');
@@ -353,7 +392,8 @@
       await playClip('non');
     }
     if (answer === 'oui') {
-      confetti();
+      confetti(); sfx.connect();
+      if (OUI) { await sleep(900); await playClip(OUI); }
       await says('YES 🔥🔥🔥', "Je t'appelle cette semaine. On lance la version avec TES vidéos.", 'Prépare-toi à ne plus jamais trier tes DM à la main 😎');
     } else {
       await says('Parfait 🤝', "Je t'appelle cette semaine, on regarde ça ensemble.");
@@ -364,7 +404,7 @@
 
   function endCall() {
     const s = Math.floor((Date.now() - t0) / 1000);
-    t0 = 0; loopVid.pause(); talkVid.pause();
+    t0 = 0; loopVid.pause(); talkVid.pause(); sfx.hangup();
     stage.classList.add('hidden');
     $('#chat').classList.remove('active');
     $('#ended').classList.add('active');
@@ -379,23 +419,36 @@
   };
 
   $('#accept').onclick = async () => {
-    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
-    // L'intro démarre avec le son grâce à ce tap
-    talkVid.src = 'videos/intro.mp4'; talkVid.muted = false;
+    stopRing();
+    if (audioCtx) audioCtx.resume();
+    sfx.connect();
+    // Ce tap autorise le son des vidéos pour tout l'appel
+    talkVid.muted = false;
+    talkVid.src = 'videos/' + (INTRO || 'boucle') + '.mp4';
     const playing = talkVid.play();
+    if (!INTRO) playing.then(() => talkVid.pause()).catch(() => {});
     loopVid.play().catch(() => {});
+    // Connexion…
+    $('#incoming').classList.add('connecting');
+    $('#incoming .sub').textContent = 'Connexion…';
+    await sleep(1300);
     t0 = Date.now();
-    stage.classList.remove('hidden'); toFull(); stage.classList.add('talking');
-    $('#incoming').classList.remove('active');
+    stage.classList.remove('hidden'); toFull();
+    $('#incoming').classList.remove('active', 'connecting');
     $('#chat').classList.add('active');
-    try { await playing; } catch (e) {
-      const btn = $('#tapPlay'); btn.classList.remove('hidden');
-      await new Promise((r) => (btn.onclick = () => { btn.classList.add('hidden'); talkVid.play(); r(); }));
+    if (INTRO) {
+      stage.classList.add('talking');
+      try { await playing; } catch (e) {
+        const btn = $('#tapPlay'); btn.classList.remove('hidden');
+        await new Promise((r) => (btn.onclick = () => { btn.classList.add('hidden'); talkVid.play(); r(); }));
+      }
+      await new Promise((r) => (talkVid.onended = r));
+      stage.classList.remove('talking');
+    } else {
+      await sleep(2500);
     }
-    await new Promise((r) => (talkVid.onended = r));
-    stage.classList.remove('talking');
     await sleep(150);
-    toPip();
+    sfx.whoosh(); toPip();
     await sleep(700);
     conversation();
   };
