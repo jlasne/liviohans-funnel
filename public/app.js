@@ -3,7 +3,10 @@
   const $ = (s) => document.querySelector(s);
   const app = $('#app'), thread = $('#thread'), chips = $('#chips');
   const input = $('#input'), send = $('#send'), form = $('#form');
-  const stage = $('#stage'), talkVid = $('#talkVid'), loopVid = $('#loopVid');
+  const stage = $('#stage'), loopVid = $('#loopVid');
+  // Deux lecteurs qui alternent : le clip suivant se charge en coulisse, puis fondu enchaîné
+  const talkEls = [$('#talkVid'), $('#talkVid2')];
+  let talkVid = talkEls[0];
   const statusEl = $('#status');
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const lead = { prenom: 'Livio' };
@@ -13,7 +16,7 @@
   const V = '?v=3'; // à changer à chaque nouvelle vidéo, pour forcer le rechargement
   const INTRO = 'intro';
   const OUI = 'oui';
-  const RACCROCHE = null; // mettre 'raccroche' quand le clip sera filmé
+  const RACCROCHE = 'raccroche';
   const HANG_CLIP = () => RACCROCHE || 'non';
   let audioCtx = null;
   try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
@@ -298,12 +301,32 @@
       }, 500);
     });
   }
+  const urlOf = (name) => `videos/${name}.mp4${V}`;
+  const idleEl = () => talkEls.find((e) => e !== talkVid);
+  // Charge un clip à l'avance dans le lecteur libre
+  function preload(name) {
+    const el = idleEl();
+    if (el && !el.src.endsWith(urlOf(name))) { el.src = urlOf(name); el.load(); }
+  }
+  function show(el) {
+    const prev = talkVid;
+    talkVid = el;
+    el.classList.add('on');
+    if (prev !== el) { prev.classList.remove('on'); setTimeout(() => { if (prev !== talkVid) prev.pause(); }, 450); }
+  }
   async function startTalk(name, alreadyStarted = false) {
-    const url = `videos/${name}.mp4${V}`;
-    if (!alreadyStarted || !talkVid.src.endsWith(url)) { talkVid.src = url; talkVid.currentTime = 0; }
-    talkVid.muted = false;
+    const url = urlOf(name);
     stage.classList.add('talking');
-    if (talkVid.paused) { try { await talkVid.play(); } catch (e) { await askTap(); } }
+    if (!(alreadyStarted && talkVid.src.endsWith(url))) {
+      const el = idleEl();
+      if (!el.src.endsWith(url)) el.src = url;
+      try { el.currentTime = 0; } catch (e) {}
+      el.muted = false;
+      try { await el.play(); show(el); }
+      catch (e) { show(el); await askTap(); }
+    } else if (talkVid.paused) {
+      try { await talkVid.play(); } catch (e) { await askTap(); }
+    }
     await waitEnd();
     stage.classList.remove('talking');
   }
@@ -470,6 +493,58 @@
     }
   }
 
+  /* ---------- Réservation ---------- */
+  const CAL_URL = 'https://cal.com/jeremy-lasne/app-partnership-call';
+  let sheetDone = null;
+  function calUrl(embed) {
+    const u = new URL(CAL_URL);
+    if (embed) u.searchParams.set('embed', 'true');
+    u.searchParams.set('name', lead.prenom);
+    if (lead.email) u.searchParams.set('email', lead.email);
+    return u.toString();
+  }
+  function closeSheet(result) {
+    $('#sheet').classList.remove('open'); $('#sheetBg').classList.remove('open');
+    if (sheetDone) { const r = sheetDone; sheetDone = null; r(result); }
+  }
+  function openBooking() {
+    const f = $('#calFrame');
+    if (!f.src) { f.onload = () => $('#sheet').classList.add('loaded'); f.src = calUrl(true); }
+    $('#sheetOpen').href = calUrl(false);
+    $('#sheet').classList.add('open'); $('#sheetBg').classList.add('open'); haptic(15);
+    return new Promise((r) => (sheetDone = r));
+  }
+  $('#sheetClose').onclick = () => closeSheet('closed');
+  $('#sheetBg').onclick = () => closeSheet('closed');
+  // cal.com prévient la page quand la réservation est confirmée
+  window.addEventListener('message', (e) => {
+    try { if (!/(^|\.)cal\.com$/.test(new URL(e.origin).hostname)) return; } catch (err) { return; }
+    const s = typeof e.data === 'string' ? e.data : JSON.stringify(e.data || '');
+    if (/booking_?successful|bookingSuccessful|booking-successful/i.test(s)) setTimeout(() => closeSheet('booked'), 1200);
+  });
+  function bookingCard() {
+    const el = document.createElement('div');
+    el.className = 'book';
+    el.innerHTML = `<div class="book-ico"><svg viewBox="0 0 24 24"><path d="M7 2a1 1 0 011 1v1h8V3a1 1 0 112 0v1h1a3 3 0 013 3v12a3 3 0 01-3 3H5a3 3 0 01-3-3V7a3 3 0 013-3h1V3a1 1 0 011-1zm13 8H4v9a1 1 0 001 1h14a1 1 0 001-1v-9zM8 13a1 1 0 110 2 1 1 0 010-2zm4 0a1 1 0 110 2 1 1 0 010-2zm4 0a1 1 0 110 2 1 1 0 010-2z"/></svg></div><div class="book-txt"><b>Appel avec Maxime</b><span>On met en place ton funnel</span></div><button class="book-btn">Choisir mon créneau</button>`;
+    thread.appendChild(el); scroll(); blip(false);
+    return new Promise((r) => (el.querySelector('.book-btn').onclick = () => r()));
+  }
+  async function booking() {
+    await bookingCard();
+    for (;;) {
+      const res = await openBooking();
+      if (res === 'booked') {
+        lead.booked = true;
+        confetti(); sfx.connect();
+        await says("C'est calé ✅", 'Je t\'envoie la confirmation par mail.', 'À très vite Livio 🤝');
+        return;
+      }
+      await say('Pas de stress, le lien reste là 👇');
+      const again = await choose([{ label: 'Réserver mon créneau', value: true, primary: true }, { label: 'Plus tard', value: false, ghost: true }]);
+      if (!again) { await says('Ok ! Je te renvoie le lien par mail 😉', "Merci pour l'appel, à très vite 🙌"); return; }
+    }
+  }
+
   /* ---------- Progression ---------- */
   const STEPS = 6;
   function progress(n) { $('#progress i').style.width = Math.round((n / STEPS) * 100) + '%'; }
@@ -595,6 +670,7 @@
       const o = r4.value;
       await sleep(400);
       insight(`🧠 Objection détectée → « ${{ prix: 'Prix', perso: 'Personnalisation', temps: 'Mise en place', autre: 'Hésitation' }[o]} »`);
+      preload('objection');
       await say("Je te réponds en vidéo, c'est plus simple 👇");
       await sleep(1600);
       await playClip('objection');
@@ -618,11 +694,13 @@
 
     // Le close
     progress(6);
+    preload('close');
     await say("Bon. J'ai une dernière question pour toi…", 600);
     await sleep(2200);
     insight('📹 Maxime repasse en vidéo…');
     await sleep(1300);
     await playClip('close');
+    preload(OUI || 'non');
     let nonCount = 0, answer;
     for (;;) {
       const opts = [{ label: 'Je prends 🔥', value: 'oui', primary: true }, { label: 'On en parle 📞', value: 'parler' }];
@@ -631,28 +709,53 @@
       if (answer !== 'non') break;
       nonCount++;
       await playClip('non');
+      await say(nonCount === 1 ? 'Allez, réfléchis bien 😏' : "Ok ok, message reçu 😄 Mais avoue, t'as kiffé.");
     }
     if (answer === 'oui') {
       confetti(); sfx.connect();
       if (OUI) { await sleep(900); await playClip(OUI); }
-      await says('🔥🔥🔥', "Je t'appelle cette semaine. On lance la version avec TES vidéos.", 'Prépare-toi à ne plus jamais trier tes DM à la main 😎');
+      await says('🔥🔥🔥', 'Prochaine étape : on lance la version avec TES vidéos.', 'Choisis ton créneau, on met tout en place ensemble 👇');
     } else {
-      await says('Parfait 🤝', "Je t'appelle cette semaine, on regarde ça ensemble.");
+      await says('Parfait 🤝', 'Choisis ton créneau, on en parle de vive voix 👇');
     }
-    await choose([{ label: 'Raccrocher 📵', value: 1, ghost: true }]);
+    finalPhase = true;
+    await booking();
+    await goodbye();
+  }
+
+  // Fin d'appel en douceur : derniers mots, la vidéo s'éteint, le chat s'efface, écran de fin
+  let finalPhase = false, ending = false;
+  async function goodbye() {
+    await sleep(1400);
+    insight('📵 Maxime a raccroché');
+    await sleep(1100);
     endCall();
   }
 
-  function endCall() {
+  async function endCall() {
+    if (ending) return; ending = true;
     const s = Math.floor((Date.now() - t0) / 1000);
-    t0 = 0; loopVid.pause(); talkVid.pause(); sfx.hangup();
+    t0 = 0; sfx.hangup(); haptic(40);
+    closeSheet('closed'); chips.innerHTML = '';
+    stage.classList.add('bye'); $('#chat').classList.add('leaving');
+    await sleep(650);
+    loopVid.pause(); talkEls.forEach((v) => v.pause());
     stage.classList.add('hidden');
     $('#chat').classList.remove('active');
+    renderEnd(s);
     $('#ended').classList.add('active');
-    $('#endDuration').textContent = 'Durée : ' + fmt(s);
-    $('#endRecap').innerHTML = [['DM / semaine', lead.dm ?? '–'], ['Blocage', lead.blocage || '–'], ['Ressenti', lead.ressenti || '–']]
-      .map(([k, v], i) => `<div style="animation-delay:${0.3 + i * 0.1}s"><span>${k}</span><b>${esc(String(v))}</b></div>`).join('');
   }
+  function renderEnd(s) {
+    if (s !== undefined) $('#endDuration').textContent = 'Durée : ' + fmt(s);
+    $('#ended').classList.toggle('booked', !!lead.booked);
+    $('#endMsg').textContent = lead.booked ? 'Ton appel est réservé. À très vite 🤝' : 'Ton créneau t\'attend, ça prend 30 secondes.';
+    $('#endRecap').innerHTML = [['DM / semaine', lead.dm ?? '–'], ['Blocage', lead.blocage || '–'], ['Ressenti', lead.ressenti || '–'], ['Appel', lead.booked ? 'Réservé ✅' : 'À réserver']]
+      .map(([k, v], i) => `<div style="animation-delay:${0.35 + i * 0.08}s"><span>${k}</span><b>${esc(String(v))}</b></div>`).join('');
+  }
+  $('#endBook').onclick = async () => {
+    const res = await openBooking();
+    if (res === 'booked') { lead.booked = true; confetti(); sfx.connect(); renderEnd(); }
+  };
 
   /* ---------- Démarrage ---------- */
   let started = false;
@@ -661,16 +764,12 @@
     stopRing();
     if (audioCtx) audioCtx.resume();
     sfx.connect(); haptic(30);
-    // La première vidéo démarre dans le geste lui-même : son autorisé, aucun rechargement ensuite
+    // Les deux lecteurs sont autorisés à jouer du son grâce à ce geste (lecture lancée puis suspendue aussitôt)
+    talkEls.forEach((v) => (v.muted = false));
     const first = declined ? HANG_CLIP() : INTRO;
-    talkVid.muted = false;
-    if (first) {
-      talkVid.src = `videos/${first}.mp4${V}`;
-      talkVid.play().catch(() => {});
-    } else {
-      talkVid.src = `videos/boucle.mp4${V}`;
-      talkVid.play().then(() => talkVid.pause()).catch(() => {});
-    }
+    talkEls[0].src = urlOf(first || 'boucle');
+    talkEls[1].src = urlOf('boucle');
+    talkEls.forEach((v) => { const pr = v.play(); if (pr) pr.catch(() => {}); v.pause(); });
     loopVid.play().catch(() => {});
     ['calcul', 'objection', 'close', 'non', OUI, RACCROCHE, INTRO].filter(Boolean).forEach((c) => {
       const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `videos/${c}.mp4${V}`; document.head.appendChild(l);
@@ -681,14 +780,16 @@
     // Écran "Connexion…" posé sur la vidéo, qui se dissipe pendant la seconde de silence du début
     $('#stageConnect .sc-txt').textContent = declined ? 'Tu croyais vraiment ? 😏' : 'Connexion…';
     stage.classList.remove('hidden'); toFull(); stage.classList.add('connecting');
-    if (first) stage.classList.add('talking');
     t0 = Date.now();
     $('#incoming').classList.remove('active');
     $('#chat').classList.add('active');
-    await sleep(declined ? 900 : 700);
+    await sleep(declined ? 800 : 650);
     stage.classList.remove('connecting');
+    await sleep(200);
+    if (declined && INTRO) setTimeout(() => preload(INTRO), 400);
+    else setTimeout(() => preload('calcul'), 400);
     if (first) await startTalk(first, true);
-    if (declined && INTRO) await startTalk(INTRO);
+    if (declined && INTRO) { await startTalk(INTRO); preload('calcul'); }
     if (!first) await sleep(2500);
     await sleep(150);
     sfx.whoosh(); toPip();
@@ -736,6 +837,7 @@
   // Raccrocher pendant l'appel : "bien essayé"
   let hangTries = 0;
   $('#hangup').onclick = async () => {
+    if (finalPhase) return endCall();
     if (stage.classList.contains('talking')) return;
     haptic(30); sfx.hangup(); hangTries++;
     await playClip(HANG_CLIP());

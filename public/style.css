@@ -102,8 +102,10 @@ html,body{height:100%;background:#0b0f0d;font-family:-apple-system,BlinkMacSyste
 #stage.pip{width:88px;height:156px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:grab}
 #stage.dragging{transition:none}
 #stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .25s}
-#talkVid{opacity:0}
-#stage.talking #talkVid{opacity:1}
+#stage video.talk{opacity:0;transition:opacity .4s ease;z-index:1}
+#stage video.talk.on{z-index:2}
+#stage.talking video.talk.on{opacity:1;animation:vin .55s var(--ease)}
+@keyframes vin{from{transform:scale(1.05);filter:blur(8px) brightness(1.15)}to{transform:none;filter:none}}
 .stage-ui{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}
 #stage.pip .stage-ui{opacity:0}
 .stage-top{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 18px) 20px 40px;background:linear-gradient(rgba(0,0,0,.55),transparent);color:#fff;display:flex;flex-direction:column;align-items:center}
@@ -280,3 +282,54 @@ html,body{height:100%;background:#0b0f0d;font-family:-apple-system,BlinkMacSyste
 .knob{left:0;bottom:0;animation:bounce 1.4s var(--ease) infinite!important}
 .knob.held{animation:none!important}
 .act .round.red{margin-bottom:0}
+
+/* Carte de réservation */
+.book{align-self:stretch;display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px;box-shadow:0 8px 28px rgba(0,0,0,.1);animation:pop .45s var(--ease) both;margin:6px 0;flex-wrap:wrap}
+.book-ico{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#25d366,#128c7e);display:grid;place-items:center;flex-shrink:0}
+.book-ico svg{width:22px;height:22px;fill:#fff}
+.book-txt{display:flex;flex-direction:column;flex:1;min-width:0}
+.book-txt b{font-size:15px}.book-txt span{font-size:13px;color:var(--muted)}
+.book-btn{flex-basis:100%;border:none;border-radius:14px;padding:13px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,#25d366,#128c7e);box-shadow:0 6px 20px rgba(37,211,102,.35);cursor:pointer;position:relative;overflow:hidden}
+.book-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-100%);animation:sweep 2.2s .6s ease-in-out infinite}
+.book-btn:active{transform:scale(.97)}
+
+/* Panneau qui monte depuis le bas */
+.sheet-bg{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .35s}
+.sheet-bg.open{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:31;height:88%;background:#fff;border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .5s var(--ease);display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.sheet.open{transform:none}
+.sheet-grip{width:40px;height:5px;border-radius:3px;background:#d5dadd;margin:8px auto 0}
+.sheet-bar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #eef0f1}
+.sheet-bar strong{flex:1;font-size:16px}
+.sheet-bar a{font-size:13px;color:var(--green-dark);text-decoration:none;font-weight:600}
+#sheetClose{width:32px;height:32px;border-radius:50%;border:none;background:#f0f2f3;font-size:15px;cursor:pointer}
+.sheet-body{position:relative;flex:1}
+.sheet-body iframe{position:absolute;inset:0;width:100%;height:100%;border:none;opacity:0;transition:opacity .4s}
+.sheet.loaded iframe{opacity:1}
+.sheet-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px}
+.sheet-loading i{width:9px;height:9px;border-radius:50%;background:#25d366;animation:typ 1.2s infinite}
+.sheet-loading i:nth-child(2){animation-delay:.15s}.sheet-loading i:nth-child(3){animation-delay:.3s}
+.sheet.loaded .sheet-loading{display:none}
+
+/* Boutons de choix : une ligne, emoji à la taille du texte */
+.chip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.chip .emo{font-size:1em;line-height:1}
+.chips:has(.primary):has(> :nth-child(2):last-child){grid-template-columns:1.5fr 1fr}
+.sheet{visibility:hidden;transition:transform .5s var(--ease),visibility 0s .5s}
+.sheet.open{visibility:visible;transition:transform .5s var(--ease),visibility 0s}
+
+/* Fin d'appel en douceur */
+#stage.bye{opacity:0;transform:scale(.6);transition:opacity .5s ease,transform .5s var(--ease)!important}
+#chat.leaving{filter:blur(6px);opacity:0;transform:scale(.97);transition:filter .6s ease,opacity .6s ease,transform .6s var(--ease)}
+#ended.active{animation:endIn .6s var(--ease) both}
+@keyframes endIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.end-av{position:relative;margin-bottom:18px}
+.end-av .avatar.small{margin:0}
+.end-badge{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:#25d366;color:#fff;font-weight:800;display:grid;place-items:center;border:3px solid #fff;transform:scale(0)}
+#ended.booked .end-badge{animation:epop .5s .5s var(--ease) forwards}
+.end-msg{font-size:15px;color:var(--ink);margin-top:10px;max-width:80%;text-align:center}
+.end-actions{display:flex;flex-direction:column;gap:10px;margin-top:22px;width:78%}
+.end-actions .btn{margin:0;width:100%}
+.btn.ghost{background:none;color:var(--green-dark);box-shadow:inset 0 0 0 1.5px rgba(18,140,126,.35)}
+#ended.booked #endBook{display:none}
+#ended.booked #replay{background:var(--green-dark);color:#fff;box-shadow:none}

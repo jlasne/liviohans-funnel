@@ -70,7 +70,8 @@
   <!-- 3. Vidéo (plein écran ou réduite) -->
   <div id="stage" class="hidden">
     <video id="loopVid" src="videos/boucle.mp4?v=3" poster="videos/boucle.jpg" muted loop playsinline preload="auto"></video>
-    <video id="talkVid" playsinline preload="auto"></video>
+    <video id="talkVid" class="talk on" playsinline preload="auto"></video>
+    <video id="talkVid2" class="talk" playsinline preload="auto"></video>
     <div id="stageConnect" class="stage-connect"><img src="img/pp.jpg" alt=""><span class="sc-txt">Connexion…</span></div>
     <div class="stage-ui">
       <div class="stage-top">
@@ -83,12 +84,28 @@
 
   <!-- 4. Fin -->
   <section id="ended" class="screen">
-    <img class="avatar small" src="img/pp.jpg" alt="">
+    <div class="end-av"><img class="avatar small" src="img/pp.jpg" alt=""><span id="endBadge" class="end-badge">✓</span></div>
     <h2>Appel terminé</h2>
     <p id="endDuration" class="sub dark"></p>
+    <p id="endMsg" class="end-msg"></p>
     <div id="endRecap" class="end-recap"></div>
-    <button id="replay" class="btn">Revivre l'appel</button>
+    <div class="end-actions">
+      <button id="endBook" class="btn">Réserver mon appel</button>
+      <button id="replay" class="btn ghost">Revivre l'appel</button>
+    </div>
   </section>
+
+  <!-- Réservation (cal.com) -->
+  <div id="sheetBg" class="sheet-bg"></div>
+  <div id="sheet" class="sheet" role="dialog" aria-label="Réserver ton appel">
+    <div class="sheet-grip"></div>
+    <div class="sheet-bar">
+      <strong>Réserve ton appel</strong>
+      <a id="sheetOpen" target="_blank" rel="noopener">Ouvrir ↗</a>
+      <button id="sheetClose" aria-label="Fermer">✕</button>
+    </div>
+    <div class="sheet-body"><div class="sheet-loading"><i></i><i></i><i></i></div><iframe id="calFrame" title="Réservation"></iframe></div>
+  </div>
 
   <canvas id="confetti"></canvas>
 </div>
