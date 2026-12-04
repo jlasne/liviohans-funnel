@@ -60,16 +60,8 @@
     const v0 = ringAudio.volume; let k = 0;
     const iv = setInterval(() => { k++; ringAudio.volume = Math.max(0, v0 * (1 - k / 5)); if (k >= 5) { clearInterval(iv); ringAudio.pause(); } }, 30);
   }
-  // Écran verrouillé : si le son démarre tout seul, on passe direct à l'appel ; sinon une notification à toucher
-  const lock = $('#lockscreen');
-  const openLock = () => { if (!lock.classList.contains('gone')) { lock.classList.add('gone'); setTimeout(() => lock.remove(), 700); } };
-  (() => {
-    const d = new Date();
-    $('#lsTime').textContent = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-    $('#lsDate').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-    startRing().then((ok) => { if (ok) openLock(); else lock.classList.add('ready'); });
-    lock.addEventListener('click', () => { startRing(); haptic(20); openLock(); });
-  })();
+  // La sonnerie démarre dès l'arrivée ; si le navigateur bloque le son, au premier contact avec l'écran
+  startRing();
   document.addEventListener('pointerdown', () => startRing(), { once: true, capture: true });
 
   /* ---------- Chrono d'appel ---------- */
@@ -346,8 +338,10 @@
     } else if (talkVid.paused) {
       try { await talkVid.play(); } catch (e) { await askTap(); }
     }
+    const hideLoop = setTimeout(() => { if (stage.classList.contains('talking')) loopVid.pause(); }, 700);
     await waitEnd();
-    if (!keep) stage.classList.remove('talking');
+    clearTimeout(hideLoop);
+    if (!keep) { loopVid.play().catch(() => {}); stage.classList.remove('talking'); }
   }
   // Attend que l'image bouge vraiment (au plus 2,5 s)
   function firstFrame(el) {
