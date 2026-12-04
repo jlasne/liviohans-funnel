@@ -273,3 +273,10 @@ html,body{height:100%;background:#0b0f0d;font-family:-apple-system,BlinkMacSyste
 .chips .chip{width:100%;padding:11px 10px;text-align:center}
 .chips:has(.primary){grid-template-columns:1.3fr 1fr .7fr}
 .chips:has(> :only-child){grid-template-columns:1fr}
+
+/* Décrocher : bouton qui saute, sans rail visible, glisser ou taper */
+.slider{width:72px;height:72px;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible}
+.slider::before{display:none}
+.knob{left:0;bottom:0;animation:bounce 1.4s var(--ease) infinite!important}
+.knob.held{animation:none!important}
+.act .round.red{margin-bottom:0}

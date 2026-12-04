@@ -584,7 +584,7 @@
   (() => {
     const knob = $('#accept'), track = $('#slider');
     let s = null;
-    const max = () => track.clientHeight - knob.offsetHeight - 8;
+    const max = () => 140;
     const hint = () => {
       const t = $('#declineToast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1600);
       knob.classList.remove('nudge'); void knob.offsetWidth; knob.classList.add('nudge');
@@ -607,7 +607,7 @@
         startCall(false);
       } else {
         knob.style.transform = ''; track.style.setProperty('--p', 0);
-        if (tapped) hint();
+        if (tapped) startCall(false); // un simple tap lance aussi l'appel
       }
     };
     knob.addEventListener('pointerup', release);
