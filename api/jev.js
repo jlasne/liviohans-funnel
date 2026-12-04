@@ -6,10 +6,12 @@ const EXTRA = {
   horssujet: 'charabia, réponse sans rapport avec la question, test',
   troll: 'insulte, moquerie, provocation, réponse volontairement absurde',
 };
-const keyOf = () => process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_KEY || process.env.OPENROUTER;
+// Accepte la clé sous son nom habituel, ou sous tout nom contenant OPENROUTER ou JEV
+const keyName = () => ['OPENROUTER_API_KEY', ...Object.keys(process.env).filter((n) => /OPENROUTER|JEV/i.test(n))].find((n) => process.env[n]);
+const keyOf = () => { const n = keyName(); return n ? process.env[n].trim() : ''; };
 
 export default async function handler(req, res) {
-  if (req.method === 'GET') return res.json({ ready: !!keyOf() });
+  if (req.method === 'GET') return res.json({ ready: !!keyOf(), name: keyName() || null, deepseek: !!process.env.DEEPSEEK_API_KEY });
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const key = keyOf();
   if (!key) return res.status(503).json({ error: 'no key' });
