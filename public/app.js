@@ -124,7 +124,7 @@
       input.type = type; input.placeholder = placeholder;
       input.disabled = false; input.value = ''; $('.composer').classList.add('live'); updSend();
       const finish = (v) => {
-        chips.innerHTML = ''; input.value = ''; input.disabled = true; updSend(); input.blur();
+        chips.innerHTML = ''; input.value = ''; input.disabled = true; input.placeholder = 'Message'; updSend(); input.blur();
         $('.composer').classList.remove('live');
         form.onsubmit = (ev) => ev.preventDefault();
         haptic(); lastOut = bubble(v, 'out'); resolve(v);
