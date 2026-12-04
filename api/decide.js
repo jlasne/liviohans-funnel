@@ -10,13 +10,14 @@ export default async function handler(req, res) {
   if (typeof question !== 'string' || question.length > 300) return res.status(400).json({ error: 'bad question' });
 
   let system, user;
+  const VERDICTS = 'Verdicts possibles : "ok" (réponse sérieuse), "inconnu" (la personne dit sérieusement qu\'elle ne sait pas), "horssujet" (charabia, sans rapport avec la question, incompréhensible, test), "troll" (insulte, moquerie, provocation, réponse volontairement absurde).';
   if (kind === 'number') {
-    system = 'Tu extrais un nombre de la réponse d\'un prospect. Réponds uniquement en JSON : {"number": <entier ou null>}. Une fourchette donne sa moyenne. Une estimation floue ("une trentaine") donne la valeur approchée. Aucun nombre déductible : null.';
+    system = 'Tu analyses la réponse d\'un prospect à une question chiffrée. Réponds uniquement en JSON : {"number": <entier ou null>, "verdict": "<verdict>"}. Une fourchette donne sa moyenne. Une estimation floue ("une trentaine") donne la valeur approchée. ' + VERDICTS;
     user = `Question : ${question}\nRéponse : ${answer}`;
   } else {
     if (!options || typeof options !== 'object' || Object.keys(options).length > 8) return res.status(400).json({ error: 'bad options' });
     const list = Object.entries(options).map(([k, d]) => `- ${k} : ${String(d).slice(0, 160)}`).join('\n');
-    system = `Tu classes la réponse d'un prospect dans UNE seule catégorie. Réponds uniquement en JSON : {"choice": "<clé>"}. Clés possibles :\n${list}\n- autre : aucune catégorie ne correspond`;
+    system = `Tu classes la réponse d'un prospect dans UNE seule catégorie. Réponds uniquement en JSON : {"choice": "<clé>"}. Clés possibles :\n${list}\n- autre : réponse sérieuse et liée à la question, mais hors de ces catégories\n- inconnu : la personne dit sérieusement qu'elle ne sait pas\n- horssujet : charabia, sans rapport avec la question, incompréhensible, test\n- troll : insulte, moquerie, provocation, réponse volontairement absurde`;
     user = `Question : ${question}\nRéponse : ${answer}`;
   }
 
@@ -30,7 +31,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         model: 'deepseek-chat',
         temperature: 0,
-        max_tokens: 30,
+        max_tokens: 40,
         response_format: { type: 'json_object' },
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
       }),
@@ -38,8 +39,9 @@ export default async function handler(req, res) {
     if (!r.ok) return res.status(502).json({ error: 'upstream ' + r.status });
     const data = await r.json();
     const out = JSON.parse(data.choices?.[0]?.message?.content || '{}');
-    if (kind === 'number') return res.json({ number: Number.isFinite(out.number) ? Math.round(out.number) : null });
-    const choice = Object.keys(options).includes(out.choice) ? out.choice : 'autre';
+    const V = ['ok', 'inconnu', 'horssujet', 'troll'];
+    if (kind === 'number') return res.json({ number: Number.isFinite(out.number) ? Math.round(out.number) : null, verdict: V.includes(out.verdict) ? out.verdict : 'ok' });
+    const choice = [...Object.keys(options), 'autre', 'inconnu', 'horssujet', 'troll'].includes(out.choice) ? out.choice : 'autre';
     return res.json({ choice });
   } catch (e) {
     return res.status(504).json({ error: 'timeout' });

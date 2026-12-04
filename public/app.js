@@ -199,16 +199,63 @@
     await sleep(250); thread.appendChild(typing); scroll();
     try { return await promise; } finally { typing.remove(); statusEl.textContent = 'en ligne'; statusEl.classList.remove('typing'); }
   }
-  async function understandNumber(question, answer) {
-    const local = parseNum(answer);
-    if (local !== null) return local;
-    const r = await thinking(askAI({ kind: 'number', question, answer }));
-    return r && Number.isFinite(r.number) ? r.number : null;
+  // Filet de sécurité si l'IA ne répond pas : repère le charabia, les insultes et les "je sais pas"
+  function localVerdict(text) {
+    const s = text.trim(), t = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const letters = t.replace(/[^a-z]/g, '');
+    if (/(sais pas|aucune idee|jsp|chais pas|j'?en sais rien|je sais plus|sais rien)/.test(t)) return 'inconnu';
+    if (/\b(connard|conne?|fdp|ta gueule|nique|pute|merde|batard|encule|abruti|debile|idiot)\b/.test(t)) return 'troll';
+    if (!letters.length && !/\d/.test(s)) return 'horssujet';
+    if (/(.)\1{4,}/.test(t)) return 'horssujet';
+    if (letters.length >= 5 && !/[aeiouy]/.test(letters)) return 'horssujet';
+    if (/^(test|azerty|qwerty|lol|mdr|ptdr|xd|ok|oui|non|bof|\?+|\.+)$/.test(t)) return 'horssujet';
+    return 'ok';
   }
-  async function understandChoice(question, answer, options, keywords) {
-    const r = await thinking(askAI({ kind: 'choice', question, answer, options }));
-    if (r && r.choice && (r.choice in options || r.choice === 'autre')) return r.choice;
-    return decide(answer, keywords, 'autre');
+  async function understand(cfg, answer) {
+    if (cfg.kind === 'number') {
+      const local = parseNum(answer), lv = localVerdict(answer);
+      if (local !== null && lv === 'ok') return { verdict: 'ok', value: local };
+      const r = await thinking(askAI({ kind: 'number', question: cfg.q, answer }));
+      if (r && r.verdict) return { verdict: r.verdict === 'ok' && r.number === null ? 'horssujet' : r.verdict, value: r.number };
+      return { verdict: local !== null ? 'ok' : lv === 'ok' ? 'horssujet' : lv, value: local };
+    }
+    const r = await thinking(askAI({ kind: 'choice', question: cfg.q, answer, options: cfg.options }));
+    if (r && r.choice) {
+      if (['horssujet', 'troll', 'inconnu'].includes(r.choice)) return { verdict: r.choice, value: 'autre' };
+      return { verdict: 'ok', value: r.choice };
+    }
+    const lv = localVerdict(answer);
+    if (lv !== 'ok') return { verdict: lv, value: 'autre' };
+    return { verdict: 'ok', value: decide(answer, cfg.keywords, 'autre') };
+  }
+  // Pose une question ouverte et gère les réponses absurdes : relance avec humour, puis boutons seuls
+  let trollClipDone = false;
+  async function askSmart(cfg) {
+    let tries = 0;
+    for (;;) {
+      const txt = await askText(cfg.placeholder, 'text', cfg.suggestions.map((s) => s.label));
+      const chip = cfg.suggestions.find((s) => s.label === txt);
+      if (chip) return { value: chip.value, text: txt };
+      const v = await understand(cfg, txt);
+      if (v.verdict === 'ok') return { value: v.value, text: txt };
+      if (v.verdict === 'inconnu') return { value: cfg.kind === 'number' ? null : 'autre', text: txt, unknown: true };
+      lead.offtopic = (lead.offtopic || 0) + 1;
+      tries++;
+      if (v.verdict === 'troll') {
+        react(lastOut, '🙃', 300);
+        if (!trollClipDone) { trollClipDone = true; await sleep(900); await playClip('non'); }
+        else await say('Mauvaise réponse 😏');
+      } else {
+        react(lastOut, '🤨', 300);
+      }
+      if (tries === 1) {
+        await say(v.verdict === 'troll' ? 'Allez, sérieux 😏 Réponds-moi vraiment.' : "Haha j'ai rien compris 😅 Tu veux dire plutôt…");
+        continue;
+      }
+      await say('Je te simplifie la tâche, choisis juste 👇');
+      const value = await choose(cfg.suggestions);
+      return { value, text: '' };
+    }
   }
 
   /* ---------- Vidéo : plein écran <-> réduite ---------- */
@@ -388,13 +435,39 @@
       ['Blocage principal', lead.blocage],
       ['Ressenti', lead.ressenti],
     ];
+    if (lead.offtopic) rows.push(['Réponses hors sujet', String(lead.offtopic)]);
+    const serious = (lead.offtopic || 0) < 2;
     const el = document.createElement('div');
     el.className = 'card';
-    el.innerHTML = `<div class="card-head"><b>Nouveau prospect</b><span class="badge">Qualifié ✅</span></div>` +
+    el.innerHTML = `<div class="card-head"><b>Nouveau prospect</b><span class="badge">${serious ? 'Qualifié ✅' : 'À vérifier ⚠️'}</span></div>` +
       rows.map(([k, v]) => `<div class="card-row"><span>${k}</span><span></span></div>`).join('');
     el.querySelectorAll('.card-row span:last-child').forEach((s, i) => (s.textContent = rows[i][1]));
     el.querySelectorAll('.card-row').forEach((r, i) => (r.style.animationDelay = 0.25 + i * 0.12 + 's'));
     thread.appendChild(el); scroll(); blip(false);
+  }
+
+  /* ---------- Email ---------- */
+  const DOMAIN_FIX = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmal.com': 'gmail.com', 'gmail.fr': 'gmail.com', 'gamil.com': 'gmail.com', 'hotmial.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'hotmal.fr': 'hotmail.fr', 'hotmial.fr': 'hotmail.fr', 'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com', 'yahoo.con': 'yahoo.com', 'yaho.fr': 'yahoo.fr', 'icloud.con': 'icloud.com' };
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+  async function askEmail() {
+    const RETRY = ['Hmm, ça ressemble pas à un mail 😅 Réessaie ?', 'Il me faut juste ton mail pour le récap. Exemple : prenom@gmail.com', 'Promis, zéro spam 🙏 Juste le récap.'];
+    for (let n = 0; ; n++) {
+      const raw = await askText('ton@email.com', 'email');
+      const m = raw.match(/[^\s@<>()]+@[^\s@<>()]+\.[a-z]{2,}/i);
+      let email = (m ? m[0] : raw).trim().toLowerCase().replace(/\s+/g, '').replace(/[.,;!]+$/, '');
+      const [user, dom] = email.split('@');
+      if (dom && DOMAIN_FIX[dom]) {
+        const fixed = `${user}@${DOMAIN_FIX[dom]}`;
+        await say(`Tu voulais dire ${fixed} ?`);
+        const yes = await choose([{ label: 'Oui 👍', value: true }, { label: 'Non, je corrige', value: false }]);
+        if (yes) return fixed;
+        continue;
+      }
+      if (EMAIL_RE.test(email)) return email;
+      const lv = localVerdict(raw);
+      if (lv === 'troll') { react(lastOut, '🙃', 300); lead.offtopic = (lead.offtopic || 0) + 1; }
+      await say(RETRY[Math.min(n, RETRY.length - 1)]);
+    }
   }
 
   /* ---------- Progression ---------- */
@@ -431,10 +504,15 @@
     // Q1 : volume de DM
     progress(1);
     await say('Tu reçois combien de DM de gens intéressés par ton coaching, par semaine ?');
-    const dmTxt = await askText('Ou écris ton chiffre…', 'text', ['Moins de 10', '10 à 30', '30 à 50', 'Plus de 50']);
-    const dm = await understandNumber('Combien de DM de personnes intéressées par le coaching reçois-tu par semaine ?', dmTxt);
+    const r1 = await askSmart({
+      kind: 'number', q: 'Combien de DM de personnes intéressées par le coaching reçois-tu par semaine ?', placeholder: 'Ou écris ton chiffre…',
+      suggestions: [{ label: 'Moins de 10', value: 5 }, { label: '10 à 30', value: 20 }, { label: '30 à 50', value: 40 }, { label: 'Plus de 50', value: 60 }],
+    });
+    let dm = r1.value;
+    if (dm !== null && dm > 500) { await say(`${dm} DM par semaine ?! 😳 Respect. Je pars sur 500 pour le calcul.`); dm = 500; }
     lead.dm = dm;
-    react(lastOut, dm >= 20 ? '😮' : '👍');
+    if (r1.unknown) await say('Pas évident à chiffrer, je comprends. Je pars sur 30.');
+    if (!r1.unknown && dm !== null) react(lastOut, dm >= 20 ? '😮' : '👍');
     if (dm === 0) {
       await say("Alors le funnel va surtout t'aider à en générer plus 😄");
     } else {
@@ -446,11 +524,15 @@
     // Q2 : appels sans budget
     progress(2);
     await say('Et sur 10 appels de découverte, combien de personnes ont vraiment le budget ?');
-    let ok = await understandNumber('Sur 10 appels de découverte, combien de personnes ont le budget ?', await askText('Ou écris ton chiffre…', 'text', ['1 ou 2', '3 à 5', '6 ou plus']));
-    if (ok !== null) ok = Math.max(0, Math.min(10, ok));
+    const r2 = await askSmart({
+      kind: 'number', q: 'Sur 10 appels de découverte, combien de personnes ont le budget ?', placeholder: 'Ou écris ton chiffre…',
+      suggestions: [{ label: '1 ou 2', value: 2 }, { label: '3 à 5', value: 4 }, { label: '6 ou plus', value: 7 }],
+    });
+    let ok = r2.value;
+    if (ok !== null && ok > 10) { await say('Sur 10 hein 😄 Je compte 10 sur 10.'); ok = 10; }
     if (ok === null || ok <= 5) {
-      react(lastOut, '😬');
-      await says(ok === null ? 'Ok, je note.' : `Donc ${10 - ok} appels sur 10 qui finissent dans le vide.`,
+      if (ok !== null) react(lastOut, '😬');
+      await says(ok === null ? 'Pas de souci, je note.' : `Donc ${10 - ok} appels sur 10 qui finissent dans le vide.`,
         "C'est pour ça qu'ici, la question du budget arrive AVANT l'appel.",
         'Sous 300 € par mois, le prospect est filtré automatiquement. Tu gardes ton temps pour les bons.');
     } else {
@@ -460,32 +542,37 @@
     // Q3 : blocage principal (démo de compréhension du langage naturel)
     progress(3);
     await say("Qu'est-ce qui te prend le plus la tête dans ta prospection aujourd'hui ?");
-    const pain = await askText('Ou dis-moi avec tes mots…', 'text', ['Le temps passé en DM', 'Des gens pas sérieux', 'Les ghosts après l\'appel', 'Le budget']);
-    react(lastOut, '💯');
-    const cat = await understandChoice("Qu'est-ce qui te prend le plus la tête dans ta prospection ?", pain, {
-      temps: 'manque de temps, trop de DM à gérer, prospection chronophage',
-      qualite: 'prospects pas sérieux, curieux, pas motivés, mal qualifiés',
-      budget: "prospects sans budget, objection prix, problème d'argent",
-      ghost: "prospects qui disparaissent, ne répondent plus, ne viennent pas à l'appel",
-      closing: 'difficulté à closer, convaincre, vendre pendant l\'appel',
-    }, {
-      temps: ['temps', 'heure', 'long', 'chronophage', 'repondre', 'dm', 'message', 'journee', 'soir'],
-      qualite: ['serieux', 'curieux', 'touriste', 'qualifi', 'motive', 'perdre', 'glandeur', 'pas pret', 'veulent pas'],
-      budget: ['budget', 'prix', 'cher', 'argent', 'thune', 'payer', 'moyens', 'tarif'],
-      ghost: ['ghost', 'repond plus', 'relance', 'disparai', 'vent', 'lapin', 'no show', 'viennent pas', 'absent'],
-      closing: ['clos', 'vendre', 'vente', 'convaincre', 'objection', 'appel', 'signer'],
+    const r3 = await askSmart({
+      kind: 'choice', q: "Qu'est-ce qui te prend le plus la tête dans ta prospection ?", placeholder: 'Ou dis-moi avec tes mots…',
+      suggestions: [{ label: 'Le temps passé en DM', value: 'temps' }, { label: 'Des gens pas sérieux', value: 'qualite' }, { label: "Les ghosts après l'appel", value: 'ghost' }, { label: 'Le budget', value: 'budget' }],
+      options: {
+        temps: 'manque de temps, trop de DM à gérer, prospection chronophage',
+        qualite: 'prospects pas sérieux, curieux, pas motivés, mal qualifiés',
+        budget: "prospects sans budget, objection prix, problème d'argent",
+        ghost: "prospects qui disparaissent, ne répondent plus, ne viennent pas à l'appel",
+        closing: "difficulté à closer, convaincre, vendre pendant l'appel",
+      },
+      keywords: {
+        temps: ['temps', 'heure', 'long', 'chronophage', 'repondre', 'dm', 'message', 'journee', 'soir', 'nuit'],
+        qualite: ['serieux', 'curieux', 'touriste', 'qualifi', 'motive', 'perdre', 'glandeur', 'pas pret', 'veulent pas'],
+        budget: ['budget', 'prix', 'cher', 'argent', 'thune', 'payer', 'moyens', 'tarif'],
+        ghost: ['ghost', 'repond plus', 'relance', 'disparai', 'vent', 'lapin', 'no show', 'viennent pas', 'absent', 'nouvelles'],
+        closing: ['clos', 'vendre', 'vente', 'convaincre', 'objection', 'signer'],
+      },
     });
+    const cat = r3.value;
+    if (r3.text) react(lastOut, '💯');
     const LABEL = { temps: 'Manque de temps', qualite: 'Prospects peu qualifiés', budget: 'Budget des prospects', ghost: 'Prospects qui disparaissent', closing: 'Closing', autre: 'Autre' };
     lead.blocage = LABEL[cat];
     await sleep(500);
-    insight(`🧠 Réponse comprise → « ${LABEL[cat]} »`);
+    if (cat !== 'autre') insight(`🧠 Réponse comprise → « ${LABEL[cat]} »`);
     const REPLY = {
       temps: ['Le funnel fait le premier tri à ta place.', 'Tu ouvres seulement les profils qualifiés.'],
       qualite: ['Ici, chaque prospect répond à tes questions avant de te parler.', 'Tu vois sa motivation noir sur blanc avant même de décrocher.'],
       budget: ['La question du budget est posée dans le funnel.', 'Tu appelles seulement ceux qui peuvent investir.'],
       ghost: ["Le prospect s'investit déjà 3 minutes avant l'appel. Il arrive chaud.", 'Et son email est récupéré à chaque fois, pour les relances.'],
       closing: ["Tu arrives à l'appel avec sa fiche complète : frustration, objectif, budget.", 'Le closing devient une formalité.'],
-      autre: ['Je note.', 'Le funnel se règle sur ce point, on le construit ensemble.'],
+      autre: ['Je note, et je comprends.', "C'est exactement le genre de point qu'on règle ensemble en construisant ton funnel."],
     };
     await says(...REPLY[cat]);
 
@@ -499,16 +586,13 @@
       await say('Attends, le meilleur arrive 😏');
     } else {
       await say("Dis-moi ce qui coince 👇");
-      const obj = await askText('Ou explique-moi…', 'text', ['Le prix', 'Pas assez perso', 'La mise en place']);
-      const o = await understandChoice('Qu\'est-ce qui te fait hésiter sur ce funnel ?', obj, {
-        prix: 'le prix, le coût, le budget',
-        perso: "peur que ce ne soit pas assez personnel, pas authentique, pas à son image",
-        temps: 'la mise en place, le temps, la complexité',
-      }, {
-        prix: ['prix', 'cher', 'cout', 'budget', 'argent', 'payer', 'tarif'],
-        perso: ['moi', 'mon style', 'perso', 'image', 'authentique', 'robot', 'faux', 'humain'],
-        temps: ['temps', 'long', 'mettre en place', 'compliqu', 'gerer'],
+      const r4 = await askSmart({
+        kind: 'choice', q: "Qu'est-ce qui te fait hésiter sur ce funnel ?", placeholder: 'Ou explique-moi…',
+        suggestions: [{ label: 'Le prix', value: 'prix' }, { label: 'Pas assez perso', value: 'perso' }, { label: 'La mise en place', value: 'temps' }],
+        options: { prix: 'le prix, le coût, le budget', perso: 'pas assez personnel, pas authentique, pas à son image, robotique', temps: 'la mise en place, le temps, la complexité' },
+        keywords: { prix: ['prix', 'cher', 'cout', 'budget', 'argent', 'payer', 'tarif'], perso: ['moi', 'mon style', 'perso', 'image', 'authentique', 'robot', 'faux', 'humain'], temps: ['temps', 'long', 'mettre en place', 'compliqu', 'gerer'] },
       });
+      const o = r4.value;
       await sleep(400);
       insight(`🧠 Objection détectée → « ${{ prix: 'Prix', perso: 'Personnalisation', temps: 'Mise en place', autre: 'Hésitation' }[o]} »`);
       await say("Je te réponds en vidéo, c'est plus simple 👇");
@@ -522,11 +606,7 @@
     // Email (toujours récupéré)
     progress(5);
     await say("Je t'envoie un récap de tout ça. C'est quoi ton mail ?");
-    let email = await askText('ton@email.com', 'email');
-    while (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      await say('Hmm, ça ressemble pas à un mail 😅 Réessaie ?');
-      email = await askText('ton@email.com', 'email');
-    }
+    const email = await askEmail();
     lead.email = email;
     react(lastOut, '✅', 300);
     try { localStorage.setItem('lead-demo', JSON.stringify(lead)); } catch (e) {}
