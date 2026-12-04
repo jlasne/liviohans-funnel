@@ -347,3 +347,24 @@ html,body{height:100%;background:#0b0f0d;font-family:-apple-system,BlinkMacSyste
 #stage.connecting .stage-connect{background:rgba(10,14,12,.94)}
 #stage.connecting #loopVid{opacity:0}
 .chips:not(:has(.primary)):has(> :nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
+
+/* Écran verrouillé : la notification d'appel à toucher (débloque la sonnerie) */
+#lockscreen{position:absolute;inset:0;z-index:60;overflow:hidden;background:#0b0f0d;color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 56px) 14px calc(env(safe-area-inset-bottom) + 40px);cursor:pointer;transition:transform .6s var(--ease),opacity .6s ease}
+#lockscreen.gone{transform:translateY(-100%);opacity:.6;pointer-events:none}
+#lockscreen .incoming-bg{filter:blur(40px) brightness(.4) saturate(1.2)}
+.ls-clock{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:0;transition:opacity .4s}
+.ls-clock span{font-size:17px;font-weight:500;text-transform:capitalize;opacity:.9}
+.ls-clock strong{font-size:84px;font-weight:600;letter-spacing:-2px;line-height:1}
+.ls-notif{position:relative;margin-top:44px;width:100%;max-width:380px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:22px;background:rgba(255,255,255,.18);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transform:translateY(-24px) scale(.96)}
+.ls-notif img{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.ls-txt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ls-txt b{font-size:15px}.ls-txt span{font-size:14px;opacity:.9}
+.ls-now{align-self:flex-start;font-size:12px;opacity:.7}
+.ls-hint{position:relative;margin-top:auto;font-size:15px;opacity:0;font-weight:500}
+#lockscreen.ready .ls-clock{opacity:1}
+#lockscreen.ready .ls-notif{animation:lsIn .6s .25s var(--ease) forwards,lsBuzz 2.6s 1.2s ease-in-out infinite}
+#lockscreen.ready .ls-hint{animation:lsHint 1.6s 1s ease-in-out infinite}
+@keyframes lsIn{to{opacity:1;transform:none}}
+@keyframes lsBuzz{0%,12%,100%{transform:none}2%,6%,10%{transform:translateX(-3px) rotate(-.6deg)}4%,8%{transform:translateX(3px) rotate(.6deg)}}
+@keyframes lsHint{0%,100%{opacity:.45;transform:translateY(0)}50%{opacity:1;transform:translateY(-6px)}}
+.ls-clock span{text-transform:none;display:block}.ls-clock span::first-letter{text-transform:uppercase}

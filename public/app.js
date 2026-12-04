@@ -41,20 +41,36 @@
   };
   const blip = (out) => sfx.blip(out);
 
-  // Sonnerie : démarre dès que le navigateur l'autorise (au premier contact avec l'écran)
-  let ringTimer = null;
+  // Sonnerie : fichier audio (joue même téléphone en silencieux), lancée dès que le navigateur l'autorise
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  const ringAudio = new Audio('videos/ring.m4a' + V);
+  ringAudio.loop = true; ringAudio.preload = 'auto';
+  let ringStopped = false, vibIv = null;
   function startRing() {
-    if (ringTimer || !audioCtx || ringStopped) return;
-    const go = () => { sfx.ring(); if (navigator.vibrate) navigator.vibrate([400, 200, 400]); };
-    go(); ringTimer = setInterval(go, 2600);
+    if (ringStopped) return Promise.resolve(false);
+    if (audioCtx) audioCtx.resume().catch(() => {});
+    if (navigator.vibrate && !vibIv) { const v = () => navigator.vibrate([400, 200, 400]); v(); vibIv = setInterval(v, 2600); }
+    if (!ringAudio.paused) return Promise.resolve(true);
+    return ringAudio.play().then(() => true).catch(() => false);
   }
-  let ringStopped = false;
-  function stopRing() { ringStopped = true; clearInterval(ringTimer); ringTimer = null; if (navigator.vibrate) navigator.vibrate(0); }
-  if (audioCtx) {
-    audioCtx.resume().then(() => audioCtx.state === 'running' && startRing()).catch(() => {});
-    const unlock = () => { audioCtx.resume().then(startRing); };
-    document.addEventListener('pointerdown', unlock, { once: true, capture: true });
+  function stopRing() {
+    ringStopped = true; clearInterval(vibIv); vibIv = null;
+    if (navigator.vibrate) navigator.vibrate(0);
+    // petit fondu pour couper la sonnerie proprement
+    const v0 = ringAudio.volume; let k = 0;
+    const iv = setInterval(() => { k++; ringAudio.volume = Math.max(0, v0 * (1 - k / 5)); if (k >= 5) { clearInterval(iv); ringAudio.pause(); } }, 30);
   }
+  // Écran verrouillé : si le son démarre tout seul, on passe direct à l'appel ; sinon une notification à toucher
+  const lock = $('#lockscreen');
+  const openLock = () => { if (!lock.classList.contains('gone')) { lock.classList.add('gone'); setTimeout(() => lock.remove(), 700); } };
+  (() => {
+    const d = new Date();
+    $('#lsTime').textContent = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    $('#lsDate').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    startRing().then((ok) => { if (ok) openLock(); else lock.classList.add('ready'); });
+    lock.addEventListener('click', () => { startRing(); haptic(20); openLock(); });
+  })();
+  document.addEventListener('pointerdown', () => startRing(), { once: true, capture: true });
 
   /* ---------- Chrono d'appel ---------- */
   let t0 = 0;
