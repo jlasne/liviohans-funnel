@@ -9,15 +9,45 @@
   const lead = { prenom: 'Livio' };
 
   /* ---------- Son ---------- */
-  let audioCtx;
-  function blip(out) {
+  // Tous les sons sont synthétisés : aucun fichier à charger.
+  const INTRO = null; // mettre 'intro' quand le clip d'intro sera filmé
+  const OUI = null;   // mettre 'oui' quand le clip sera filmé
+  let audioCtx = null;
+  try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  function tone(freq, start, dur, vol = 0.1, type = 'sine') {
     if (!audioCtx) return;
+    const t = audioCtx.currentTime + start;
     const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = 'sine'; o.frequency.value = out ? 880 : 620;
-    g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.14);
-    o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.15);
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  // Note "marimba" : fondamentale + harmonique, décroissance rapide
+  const mallet = (f, s, v = 0.12) => { tone(f, s, 0.5, v); tone(f * 4, s, 0.12, v * 0.25); };
+  const sfx = {
+    blip: (out) => tone(out ? 880 : 620, 0, 0.14, 0.07),
+    ring() { [659, 784, 988, 784, 659, 784, 988, 1319].forEach((f, i) => mallet(f, i * 0.13)); },
+    connect() { tone(523, 0, 0.18, 0.12); tone(784, 0.12, 0.3, 0.12); tone(1047, 0.24, 0.35, 0.06); },
+    whoosh() { tone(420, 0, 0.25, 0.04, 'triangle'); tone(300, 0.05, 0.25, 0.03, 'triangle'); },
+    hangup() { [988, 784, 587].forEach((f, i) => tone(f, i * 0.16, 0.22, 0.11)); },
+  };
+  const blip = (out) => sfx.blip(out);
+
+  // Sonnerie : démarre dès que le navigateur l'autorise (au premier contact avec l'écran)
+  let ringTimer = null;
+  function startRing() {
+    if (ringTimer || !audioCtx || ringStopped) return;
+    const go = () => { sfx.ring(); if (navigator.vibrate) navigator.vibrate([400, 200, 400]); };
+    go(); ringTimer = setInterval(go, 2600);
+  }
+  let ringStopped = false;
+  function stopRing() { ringStopped = true; clearInterval(ringTimer); ringTimer = null; if (navigator.vibrate) navigator.vibrate(0); }
+  if (audioCtx) {
+    audioCtx.resume().then(() => audioCtx.state === 'running' && startRing()).catch(() => {});
+    const unlock = () => { audioCtx.resume().then(startRing); };
+    document.addEventListener('pointerdown', unlock, { once: true, capture: true });
   }
 
   /* ---------- Chrono d'appel ---------- */
