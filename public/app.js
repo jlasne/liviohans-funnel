@@ -1,0 +1,374 @@
+/* Prototype "Maxime t'appelle" : funnel conversationnel de démo pour Livio. */
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const app = $('#app'), thread = $('#thread'), chips = $('#chips');
+  const input = $('#input'), send = $('#send'), form = $('#form');
+  const stage = $('#stage'), talkVid = $('#talkVid'), loopVid = $('#loopVid');
+  const statusEl = $('#status');
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const lead = { prenom: 'Livio' };
+
+  /* ---------- Son ---------- */
+  let audioCtx;
+  function blip(out) {
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.value = out ? 880 : 620;
+    g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.14);
+    o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.15);
+  }
+
+  /* ---------- Chrono d'appel ---------- */
+  let t0 = 0;
+  const fmt = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  setInterval(() => {
+    if (!t0) return;
+    const s = Math.floor((Date.now() - t0) / 1000);
+    $('#timer').textContent = fmt(s); $('#stageTimer').textContent = fmt(s);
+  }, 500);
+
+  /* ---------- Bulles ---------- */
+  const now = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  const TICKS = '<svg class="ticks" viewBox="0 0 16 11"><path d="M11.07.65l-6.6 7.3L1.9 5.3.5 6.7l4 4L12.5 2.1zM15.5 2.1l-1.4-1.4-6.6 7.3-.6-.6-1.4 1.4 2 2z"/></svg>';
+  let lastSide = null;
+  function bubble(text, side) {
+    const el = document.createElement('div');
+    el.className = 'msg ' + side + (lastSide && lastSide !== side ? ' gap' : '');
+    el.innerHTML = `<span class="txt"></span><span class="meta">${now()}${side === 'out' ? TICKS : ''}</span>`;
+    el.querySelector('.txt').textContent = text;
+    thread.appendChild(el); lastSide = side; scroll(); blip(side === 'out');
+    return el;
+  }
+  function scroll() { requestAnimationFrame(() => (thread.scrollTop = thread.scrollHeight)); }
+  function markRead() { thread.querySelectorAll('.ticks:not(.read)').forEach((t) => t.classList.add('read')); }
+
+  async function say(text, extraPause = 0) {
+    markRead();
+    await sleep(350 + extraPause);
+    const typing = document.createElement('div');
+    typing.className = 'typing-bubble'; typing.innerHTML = '<i></i><i></i><i></i>';
+    thread.appendChild(typing); scroll();
+    statusEl.textContent = 'écrit…'; statusEl.classList.add('typing');
+    await sleep(Math.min(600 + text.length * 22, 2200));
+    typing.remove(); statusEl.textContent = 'en ligne'; statusEl.classList.remove('typing');
+    bubble(text, 'in');
+  }
+  async function says(...lines) { for (const l of lines) await say(l); }
+
+  function insight(text) {
+    const el = document.createElement('div');
+    el.className = 'insight'; el.textContent = text;
+    thread.appendChild(el); scroll();
+  }
+
+  /* ---------- Réponses du prospect ---------- */
+  function askText(placeholder = 'Écris ta réponse…', type = 'text') {
+    return new Promise((resolve) => {
+      input.type = type; input.placeholder = placeholder;
+      input.disabled = false; send.disabled = false; input.value = '';
+      setTimeout(() => input.focus({ preventScroll: true }), 50);
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const v = input.value.trim();
+        if (!v) return;
+        input.value = ''; input.disabled = true; send.disabled = true; input.blur();
+        form.onsubmit = (ev) => ev.preventDefault();
+        bubble(v, 'out');
+        resolve(v);
+      };
+    });
+  }
+  function choose(options) {
+    return new Promise((resolve) => {
+      chips.innerHTML = '';
+      options.forEach((o, i) => {
+        const b = document.createElement('button');
+        b.className = 'chip'; b.textContent = o.label; b.style.animationDelay = i * 70 + 'ms';
+        b.onclick = () => { chips.innerHTML = ''; bubble(o.label, 'out'); resolve(o.value); };
+        chips.appendChild(b);
+      });
+      scroll();
+    });
+  }
+
+  /* ---------- Décision (simulation du modèle Jev : choix forcé parmi des branches) ---------- */
+  function decide(answer, branches, fallback) {
+    const t = answer.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    let best = fallback, score = 0;
+    for (const [key, words] of Object.entries(branches)) {
+      const s = words.reduce((n, w) => n + (t.includes(w) ? 1 : 0), 0);
+      if (s > score) { score = s; best = key; }
+    }
+    return best;
+  }
+  const WORDS = { dizaine: 10, quinzaine: 15, vingtaine: 20, trentaine: 30, quarantaine: 40, cinquantaine: 50, centaine: 100, zero: 0, aucun: 0, personne: 0, un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, quinze: 15, vingt: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60, cent: 100 };
+  function parseNum(text) {
+    let t = text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const range = t.match(/(\d+)\s*(?:-|a|à|ou)\s*(\d+)/);
+    if (range) return Math.round((+range[1] + +range[2]) / 2);
+    const d = t.match(/\d+/);
+    if (d) return +d[0];
+    const found = Object.entries(WORDS).filter(([w]) => new RegExp('\\b' + w + '\\b').test(t)).map(([, n]) => n);
+    return found.length ? Math.max(...found) : null;
+  }
+
+  /* ---------- Vidéo : plein écran <-> réduite ---------- */
+  let pipCorner = { x: 'right', y: 'top' };
+  function pipPos() {
+    const W = app.clientWidth, H = app.clientHeight, w = 88, h = 156, m = 10;
+    const top = $('.chat-head').offsetTop + 8;
+    const bottom = H - $('.composer').offsetHeight - h - m;
+    return { left: pipCorner.x === 'right' ? W - w - m : m, top: pipCorner.y === 'top' ? top : Math.max(top, bottom) };
+  }
+  function toPip() {
+    const p = pipPos();
+    stage.classList.add('pip');
+    stage.style.left = p.left + 'px'; stage.style.top = p.top + 'px';
+  }
+  function toFull() {
+    stage.classList.remove('pip');
+    stage.style.left = '0px'; stage.style.top = '0px';
+  }
+  async function playClip(name) {
+    chips.innerHTML = '';
+    toFull();
+    await sleep(500);
+    talkVid.src = `videos/${name}.mp4`;
+    talkVid.muted = false;
+    stage.classList.add('talking');
+    try { await talkVid.play(); }
+    catch (e) {
+      const btn = $('#tapPlay'); btn.classList.remove('hidden');
+      await new Promise((r) => (btn.onclick = () => { btn.classList.add('hidden'); talkVid.play(); r(); }));
+    }
+    await new Promise((r) => (talkVid.onended = r));
+    stage.classList.remove('talking');
+    await sleep(150);
+    toPip();
+    await sleep(650);
+  }
+
+  // Déplacer la vidéo réduite (accroche au coin le plus proche)
+  let drag = null;
+  stage.addEventListener('pointerdown', (e) => {
+    if (!stage.classList.contains('pip')) return;
+    drag = { x: e.clientX, y: e.clientY, l: stage.offsetLeft, t: stage.offsetTop };
+    stage.classList.add('dragging'); stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    stage.style.left = drag.l + e.clientX - drag.x + 'px';
+    stage.style.top = drag.t + e.clientY - drag.y + 'px';
+  });
+  stage.addEventListener('pointerup', () => {
+    if (!drag) return;
+    drag = null; stage.classList.remove('dragging');
+    pipCorner = {
+      x: stage.offsetLeft + 44 > app.clientWidth / 2 ? 'right' : 'left',
+      y: stage.offsetTop + 78 > app.clientHeight / 2 ? 'bottom' : 'top',
+    };
+    $('.head-call').style.marginRight = pipCorner.x === 'right' && pipCorner.y === 'top' ? '96px' : '0';
+    toPip();
+  });
+  window.addEventListener('resize', () => stage.classList.contains('pip') && toPip());
+
+  /* ---------- Confettis ---------- */
+  function confetti() {
+    const c = $('#confetti'), ctx = c.getContext('2d');
+    c.width = app.clientWidth; c.height = app.clientHeight;
+    const colors = ['#25d366', '#128c7e', '#ffd60a', '#ff6b6b', '#53bdeb', '#ffffff'];
+    const ps = Array.from({ length: 160 }, () => ({
+      x: c.width / 2, y: c.height * 0.45, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 15 - 4,
+      s: Math.random() * 7 + 4, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, c: colors[(Math.random() * colors.length) | 0],
+    }));
+    let f = 0;
+    (function tick() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      ps.forEach((p) => {
+        p.vy += 0.35; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+        ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore();
+      });
+      if (++f < 200) requestAnimationFrame(tick); else ctx.clearRect(0, 0, c.width, c.height);
+    })();
+  }
+
+  /* ---------- Fiche prospect ---------- */
+  function leadCard() {
+    const rows = [
+      ['Prénom', lead.prenom],
+      ['Email', lead.email],
+      ['DM par semaine', lead.dm ?? 'non précisé'],
+      ['Blocage principal', lead.blocage],
+      ['Ressenti', lead.ressenti],
+    ];
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = `<div class="card-head"><b>Nouveau prospect</b><span class="badge">Qualifié ✅</span></div>` +
+      rows.map(([k, v]) => `<div class="card-row"><span>${k}</span><span></span></div>`).join('');
+    el.querySelectorAll('.card-row span:last-child').forEach((s, i) => (s.textContent = rows[i][1]));
+    thread.appendChild(el); scroll(); blip(false);
+  }
+
+  /* ---------- Le parcours ---------- */
+  async function conversation() {
+    const day = document.createElement('div');
+    day.className = 'day'; day.textContent = "Aujourd'hui"; thread.appendChild(day);
+
+    await says('Yo Livio 👋', "Là, t'es dans la peau d'un de tes futurs prospects 😏",
+      'Je te pose 4 petites questions. Réponds avec tes mots, je comprends tout.');
+
+    // Q1 : volume de DM
+    await say('Tu reçois combien de DM de gens intéressés par ton coaching, par semaine ?');
+    const dm = parseNum(await askText('Ex : une trentaine'));
+    lead.dm = dm;
+    if (dm === null) {
+      await says('Pas évident à chiffrer, je comprends.', 'Prenons 30 DM par semaine. À 10 min chacun, ça fait 5 h passées à trier à la main.');
+    } else if (dm === 0) {
+      await say("Alors le funnel va surtout t'aider à en générer plus 😄");
+    } else {
+      const min = dm * 10, h = Math.round(min / 6) / 10;
+      await say(h < 1 ? `${dm} DM × 10 min, ça fait déjà ${min} min par semaine.` : `${dm} DM × 10 min = ${h} h par semaine à trier à la main.`);
+      if (h * 4 >= 4) await say(`Sur un mois, ça fait ${Math.round(h * 4)} h 😬`);
+    }
+    await say('Ici, le tri se fait tout seul. Même à 3 h du mat pendant que tu dors 😴');
+
+    // Q2 : appels sans budget
+    await say('Et sur 10 appels de découverte, combien de personnes ont vraiment le budget ?');
+    let ok = parseNum(await askText('Ex : 3 sur 10'));
+    if (ok !== null) ok = Math.max(0, Math.min(10, ok));
+    if (ok === null || ok <= 5) {
+      await says(ok === null ? 'Ok, je note.' : `Donc ${10 - ok} appels sur 10 qui finissent dans le vide.`,
+        "C'est pour ça qu'ici, la question du budget arrive AVANT l'appel.",
+        'Sous 300 € par mois, le prospect est filtré automatiquement. Tu gardes ton temps pour les bons.');
+    } else {
+      await says('Solide 💪', 'Le funnel garde ce niveau, sans que tu passes tes soirées en DM.');
+    }
+
+    // Q3 : blocage principal (démo de compréhension du langage naturel)
+    await say("Qu'est-ce qui te prend le plus la tête dans ta prospection aujourd'hui ?");
+    const pain = await askText('Dis-moi tout…');
+    const cat = decide(pain, {
+      temps: ['temps', 'heure', 'long', 'chronophage', 'repondre', 'dm', 'message', 'journee', 'soir'],
+      qualite: ['serieux', 'curieux', 'touriste', 'qualifi', 'motive', 'perdre', 'glandeur', 'pas pret', 'veulent pas'],
+      budget: ['budget', 'prix', 'cher', 'argent', 'thune', 'payer', 'moyens', 'tarif'],
+      ghost: ['ghost', 'repond plus', 'relance', 'disparai', 'vent', 'lapin', 'no show', 'viennent pas', 'absent'],
+      closing: ['clos', 'vendre', 'vente', 'convaincre', 'objection', 'appel', 'signer'],
+    }, 'autre');
+    const LABEL = { temps: 'Manque de temps', qualite: 'Prospects peu qualifiés', budget: 'Budget des prospects', ghost: 'Prospects qui disparaissent', closing: 'Closing', autre: 'Autre' };
+    lead.blocage = LABEL[cat];
+    await sleep(500);
+    insight(`🧠 Réponse comprise → « ${LABEL[cat]} »`);
+    const REPLY = {
+      temps: ['Le funnel fait le premier tri à ta place.', 'Tu ouvres seulement les profils qualifiés.'],
+      qualite: ['Ici, chaque prospect répond à tes questions avant de te parler.', 'Tu vois sa motivation noir sur blanc avant même de décrocher.'],
+      budget: ['La question du budget est posée dans le funnel.', 'Tu appelles seulement ceux qui peuvent investir.'],
+      ghost: ["Le prospect s'investit déjà 3 minutes avant l'appel. Il arrive chaud.", 'Et son email est récupéré à chaque fois, pour les relances.'],
+      closing: ["Tu arrives à l'appel avec sa fiche complète : frustration, objectif, budget.", 'Le closing devient une formalité.'],
+      autre: ['Je note.', 'Le funnel se règle sur ce point, on le construit ensemble.'],
+    };
+    await says(...REPLY[cat]);
+
+    // Q4 : ressenti + objection en vidéo
+    await say("Pour l'instant, ça te plaît ?");
+    const feel = await choose([{ label: 'Grave 🔥', value: 'oui' }, { label: 'Pas sûr 🤔', value: 'doute' }, { label: 'Non 😐', value: 'non' }]);
+    lead.ressenti = { oui: 'Emballé 🔥', doute: 'Hésitant 🤔', non: 'Sceptique 😐' }[feel];
+    if (feel === 'oui') {
+      await say('Attends, le meilleur arrive 😏');
+    } else {
+      await say("Dis-moi ce qui coince 👇");
+      const obj = await askText('Ce qui te fait hésiter…');
+      const o = decide(obj, {
+        prix: ['prix', 'cher', 'cout', 'budget', 'argent', 'payer', 'tarif'],
+        perso: ['moi', 'mon style', 'perso', 'image', 'authentique', 'robot', 'faux', 'humain'],
+        temps: ['temps', 'long', 'mettre en place', 'compliqu', 'gerer'],
+      }, 'autre');
+      await sleep(400);
+      insight(`🧠 Objection détectée → « ${{ prix: 'Prix', perso: 'Personnalisation', temps: 'Mise en place', autre: 'Hésitation' }[o]} »`);
+      await say("Je te réponds en vidéo, c'est plus simple 👇");
+      await playClip('objection');
+      await say("C'est plus clair comme ça ?");
+      const clear = await choose([{ label: 'Oui 👍', value: true }, { label: 'Toujours pas', value: false }]);
+      await say(clear ? 'Top 🙌' : 'Aucun souci, on en parle de vive voix juste après.');
+    }
+
+    // Email (toujours récupéré)
+    await say("Je t'envoie un récap de tout ça. C'est quoi ton mail ?");
+    let email = await askText('ton@email.com', 'email');
+    while (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      await say('Hmm, ça ressemble pas à un mail 😅 Réessaie ?');
+      email = await askText('ton@email.com', 'email');
+    }
+    lead.email = email;
+    try { localStorage.setItem('lead-demo', JSON.stringify(lead)); } catch (e) {}
+    await says('Reçu ✅', 'Au fait 👀 voilà ce que TU recevrais pour chaque prospect :');
+    await sleep(600);
+    leadCard();
+    await sleep(1400);
+    await say('Chaque fiche arrive dans ta boîte mail, en temps réel.');
+
+    // Le close
+    await say("Bon. J'ai une dernière question pour toi…", 600);
+    await sleep(800);
+    await playClip('close');
+    let nonCount = 0, answer;
+    for (;;) {
+      const opts = [{ label: 'Je prends 🔥', value: 'oui' }, { label: 'On en parle 📞', value: 'parler' }];
+      if (nonCount < 2) opts.push({ label: nonCount ? 'Toujours non' : 'Non', value: 'non' });
+      answer = await choose(opts);
+      if (answer !== 'non') break;
+      nonCount++;
+      await playClip('non');
+    }
+    if (answer === 'oui') {
+      confetti();
+      await says('YES 🔥🔥🔥', "Je t'appelle cette semaine. On lance la version avec TES vidéos.", 'Prépare-toi à ne plus jamais trier tes DM à la main 😎');
+    } else {
+      await says('Parfait 🤝', "Je t'appelle cette semaine, on regarde ça ensemble.");
+    }
+    await choose([{ label: 'Raccrocher 📵', value: 1 }]);
+    endCall();
+  }
+
+  function endCall() {
+    const s = Math.floor((Date.now() - t0) / 1000);
+    t0 = 0; loopVid.pause(); talkVid.pause();
+    stage.classList.add('hidden');
+    $('#chat').classList.remove('active');
+    $('#ended').classList.add('active');
+    $('#endDuration').textContent = 'Durée : ' + fmt(s);
+  }
+
+  /* ---------- Démarrage ---------- */
+  $('#decline').onclick = () => {
+    const t = $('#declineToast');
+    $('#incoming').classList.remove('shake'); void $('#incoming').offsetWidth; $('#incoming').classList.add('shake');
+    t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800);
+  };
+
+  $('#accept').onclick = async () => {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+    // L'intro démarre avec le son grâce à ce tap
+    talkVid.src = 'videos/intro.mp4'; talkVid.muted = false;
+    const playing = talkVid.play();
+    loopVid.play().catch(() => {});
+    t0 = Date.now();
+    stage.classList.remove('hidden'); toFull(); stage.classList.add('talking');
+    $('#incoming').classList.remove('active');
+    $('#chat').classList.add('active');
+    try { await playing; } catch (e) {
+      const btn = $('#tapPlay'); btn.classList.remove('hidden');
+      await new Promise((r) => (btn.onclick = () => { btn.classList.add('hidden'); talkVid.play(); r(); }));
+    }
+    await new Promise((r) => (talkVid.onended = r));
+    stage.classList.remove('talking');
+    await sleep(150);
+    toPip();
+    await sleep(700);
+    conversation();
+  };
+
+  $('#replay').onclick = () => location.reload();
+})();
