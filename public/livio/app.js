@@ -189,15 +189,15 @@
 
   /* ---------- Les ressources (maquette : titres provisoires, à remplacer par le blog et la newsletter) ---------- */
   const RES = {
-    temps: { t: 'Ma séance full body en 30 minutes', s: '3 fois par semaine, rien de plus.' },
-    regularite: { t: 'Pourquoi j’ai arrêté de me forcer', s: 'Ce qui m’a rendu régulier, enfin.' },
-    douleur: { t: 'Reprendre sans douleur', s: 'La tension avant la charge, expliquée simplement.' },
-    methode: { t: 'Mes 3 séances de la semaine', s: 'Le plan exact que je suis.' },
-    alimentation: { t: 'Manger sans compter', s: 'Ma méthode de l’assiette, sans appli ni balance.' },
-    skills: { t: 'Mon premier muscle-up', s: 'Les 4 étapes qui m’ont débloqué.' },
-    physique: { t: 'Le physique que je garde avec 3 séances', s: 'Moins d’entraînement, plus de résultats.' },
-    mental: { t: 'Quand la tête bloque', s: 'Ce qui m’a aidé à aimer m’entraîner.' },
-    entrainement: { t: 'Ma séance full body en 30 minutes', s: '3 fois par semaine, rien de plus.' },
+    temps: { f: 'Pour ton manque de temps', t: 'Ma séance full body en 30 minutes', s: 'Je la fais 3 fois par semaine, rien de plus.' },
+    regularite: { f: 'Pour ta régularité', t: 'Pourquoi j’ai arrêté de me forcer', s: 'Le changement qui m’a rendu régulier.' },
+    douleur: { f: 'Pour ta douleur', t: 'Reprendre sans douleur', s: 'Lent et contrôlé, expliqué simplement.' },
+    methode: { f: 'Pour savoir quoi faire', t: 'Mes 3 séances de la semaine', s: 'Le plan exact que je suis.' },
+    alimentation: { f: 'Pour ton alimentation', t: 'Manger sans compter', s: 'Ma méthode de l’assiette, sans appli ni balance.' },
+    skills: { f: 'Pour tes skills', t: 'Mon premier muscle-up', s: 'Les 4 étapes qui m’ont débloqué.' },
+    physique: { f: 'Pour ton physique', t: 'Le physique que je garde avec 3 séances', s: 'Moins d’entraînement, plus de résultats.' },
+    mental: { f: 'Pour ta tête', t: 'Quand la tête bloque', s: 'Ce qui m’a aidé à aimer m’entraîner.' },
+    entrainement: { f: 'Pour ton entraînement', t: 'Ma séance full body en 30 minutes', s: 'Je la fais 3 fois par semaine, rien de plus.' },
   };
   const card = (r, tag) => `<a class="res" href="#" onclick="return false"><span class="tag">${tag}</span><b>${r.t}</b><span>${r.s}</span></a>`;
 
@@ -216,7 +216,7 @@
   function outcomeLater(L, why) {
     const intro = {
       tard: 'Prends ton temps. En attendant, voilà de quoi avancer seul.',
-      budget: 'Le 1:1, c’est pas la seule façon d’avancer. Voilà ce que je te propose.',
+      budget: 'Il y a d’autres façons d’avancer ensemble. On commence par là.',
       seul: 'Avancer seul, ça se respecte. Voilà de quoi le faire bien.',
       salle: 'Ma méthode est au poids du corps, mais ces conseils marchent partout.',
     }[why];
@@ -224,7 +224,7 @@
     const el = show(`<p class="ack">Merci ${esc(L.prenom)}.</p><h2>Tu es au bon endroit.</h2>
       <p class="lead">${intro}</p>
       <div class="stack">
-        ${card(r, 'Pour toi')}
+        ${card(r, r.f)}
         <div class="row"><div><b>Ma lettre du dimanche</b><span>Inscrit avec ${esc(L.email)}</span></div><span class="ok">✓</span></div>
         <button class="row join" data-k="lives"><div><b>Les lives</b><span>On s’entraîne et on échange, en direct.</span></div><span class="plus">Rejoindre</span></button>
         <button class="row join" data-k="appli"><div><b>L’appli arrive</b><span>Ma méthode dans ta poche.</span></div><span class="plus">Être prévenu</span></button>
@@ -246,9 +246,9 @@
   function report(L) {
     const rows = [
       ['Objectif', L.objectif], ['Où il en est', L.niveau], ['Ce qui coince', L.blocage], ['Poids du corps', L.cali],
-      ['Commencer', L.quand], ['Budget', L.budget], ['Pourquoi maintenant', L.pourquoi], ['Intérêt', L.interet],
+      ['Commencer', L.quand], ['Format', L.format], ['Budget', L.budget], ['Pourquoi maintenant', L.pourquoi], ['Intérêt', L.interet],
     ].filter(([, v]) => v);
-    const verdict = { qualifie: 'Qualifié · appel découverte', tard: 'Pas maintenant · newsletter', budget: 'Budget sous 300 € · newsletter', seul: 'Préfère avancer seul · newsletter', salle: 'Préfère la salle · newsletter', curieux: 'Curieux · ressources' }[L.issue];
+    const verdict = { qualifie: `Qualifié · appel découverte · ${L.budget}`, tard: 'Pas maintenant · newsletter', budget: 'Budget sous 300 € · newsletter', seul: 'Préfère avancer seul · newsletter', salle: 'Préfère la salle · newsletter', curieux: 'Curieux · ressources' }[L.issue];
     return `<div class="rep"><p class="rep-top">Nouveau contact · ${new Date().toLocaleDateString('fr-FR')}</p>
       <h3>${esc(L.prenom)} <span>${esc(L.email)}</span></h3><p class="rep-v">${verdict}${L.offtopic ? ` · ${L.offtopic} réponse(s) hors sujet` : ''}</p>
       ${rows.map(([k, v]) => `<div class="rep-r"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
@@ -349,15 +349,23 @@
     L.quand = q6.label;
     if (q6.k === 'tard') return end('tard', () => outcomeLater(L, 'tard'));
 
-    progress(90);
+    progress(86);
     const q7 = await ask({
-      ack: 'Je préfère en parler franchement.',
-      title: 'Pour avancer ensemble en 1:1, tu pourrais investir combien par mois ?',
-      options: [{ k: 'lt300', l: 'Moins de 300 €' }, { k: '300', l: '300 à 500 €' }, { k: '500', l: 'Plus de 500 €' }, { k: 'seul', l: 'Je préfère avancer seul' }],
+      ack: q6.k === 'now' ? 'J’aime cette énergie.' : 'Ça laisse le temps de bien démarrer.',
+      title: 'Tu te vois avancer comment ?',
+      options: [{ k: 'seul', l: 'Seul, avec tes conseils' }, { k: 'suivi', l: 'Avec toi, qui me suis de près' }],
     });
-    L.budget = q7.label;
-    if (q7.k === 'lt300') return end('budget', () => outcomeLater(L, 'budget'));
+    L.format = q7.label;
     if (q7.k === 'seul') return end('seul', () => outcomeLater(L, 'seul'));
+
+    progress(92);
+    const q7b = await ask({
+      ack: 'Un suivi, c’est un engagement des deux côtés.',
+      title: 'Pour te proposer ce qui te va, tu avais quel budget en tête ?',
+      options: [{ k: 'lt300', l: 'Moins de 300 € par mois' }, { k: '300', l: '300 à 500 € par mois' }, { k: '500', l: '500 € et plus par mois' }],
+    });
+    L.budget = q7b.label;
+    if (q7b.k === 'lt300') return end('budget', () => outcomeLater(L, 'budget'));
 
     progress(96);
     const q8 = await ask({
