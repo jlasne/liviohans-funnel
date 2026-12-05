@@ -2,114 +2,42 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<meta name="theme-color" content="#0b0f0d">
-<title>[DEV] Funnel Livio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F1EA">
+<title>[DEV] Livio Hans · Candidature</title>
+<link rel="preload" href="/livio/fonts/instrument.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/livio/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/livio/style.css">
 </head>
 <body>
-<div id="app">
-  <div id="devBadge">DEV · Funnel Livio</div>
+<div id="devBadge"></div>
+<div id="progress"><i></i></div>
 
-  <!-- 1. Appel entrant -->
-  <section id="incoming" class="screen active">
-    <div class="incoming-bg" style="background-image:url(/img/pp-blur.jpg)"></div>
-    <div class="incoming-top">
-      <div class="lock">🔒 Chiffré de bout en bout</div>
-      <div class="avatar-wrap">
-        <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
-        <img class="avatar" src="/img/pp.jpg" alt="">
-      </div>
-      <h1>Maxime</h1>
-      <p class="sub">Appel vidéo entrant…</p>
-    </div>
-    <div class="incoming-actions">
-      <div class="act">
-        <button id="decline" class="round red" aria-label="Refuser">
-          <svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.996.996 0 010-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 00-2.67-1.85.996.996 0 01-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
-        </button>
-        <span>Refuser</span>
-      </div>
-      <div class="act">
-        <div id="slider" class="slider">
-                    <button id="accept" class="round green knob" aria-label="Glisse vers le haut pour répondre">
-            <svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
-          </button>
-        </div>
-        <span>Décrocher</span>
-      </div>
-    </div>
-    <div id="declineToast" class="toast">Glisse vers le haut ↑</div>
+<main id="page">
+  <header class="top">
+    <img class="me" src="/livio/img/livio.jpg" alt="Livio Hans">
+    <div class="who"><b>Livio Hans</b><span>Coaching 1:1 · sur candidature</span></div>
+  </header>
+
+  <section id="intro" class="intro">
+    <h1>Content que tu sois là.</h1>
+    <p>Quelques questions, moins de 2 minutes.<br>Je lis chaque réponse moi-même.</p>
   </section>
 
-  <!-- 2. Chat -->
-  <section id="chat" class="screen">
-    <header class="chat-head">
-      <img class="head-avatar" src="/img/pp.jpg" alt="">
-      <div class="head-txt">
-        <strong>Maxime</strong>
-        <span id="status">en ligne</span>
-      </div>
-      <div class="head-actions">
-        <div class="head-call"><span class="dot"></span><span id="timer">00:00</span></div>
-        <button id="hangup" class="hang" aria-label="Raccrocher"><svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.996.996 0 010-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 00-2.67-1.85.996.996 0 01-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></button>
-      </div>
-      <div id="progress"><i></i></div>
-    </header>
-    <main id="thread"></main>
-    <footer class="composer">
-      <div id="chips" class="chips"></div>
-      <form id="form" class="input-row" autocomplete="off">
-        <input id="input" type="text" maxlength="300" placeholder="Écris ta réponse…" enterkeyhint="send" disabled>
-        <button id="send" type="submit" aria-label="Envoyer" disabled>
-          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-        </button>
-      </form>
-    </footer>
-  </section>
+  <section id="stage" aria-live="polite"></section>
+</main>
 
-  <!-- 3. Vidéo (plein écran ou réduite) -->
-  <div id="stage" class="hidden">
-    <video id="loopVid" src="/videos/boucle.mp4?v=3" poster="/videos/boucle.jpg" muted loop playsinline preload="auto"></video>
-    <video id="talkVid" class="talk on" playsinline preload="auto"></video>
-    <video id="talkVid2" class="talk" playsinline preload="auto"></video>
-    <div id="stageConnect" class="stage-connect"><img src="/img/pp.jpg" alt=""><span class="sc-txt">Connexion…</span></div>
-    <div class="stage-ui">
-      <div class="stage-top">
-        <span class="stage-name">Maxime</span>
-        <span class="stage-time" id="stageTimer">00:00</span>
-      </div>
-      <button id="tapPlay" class="tap-play hidden">▶ Appuie pour écouter</button>
-    </div>
-  </div>
+<!-- Livio en petit, à côté : il parle, on continue de remplir -->
+<aside id="bubble" class="bubble" aria-label="Message vidéo de Livio">
+  <div class="cap" id="cap"></div>
+  <button class="vid" id="vidBtn" aria-label="Couper ou remettre le son">
+    <video id="vid" playsinline preload="auto"></video>
+    <img id="vidPoster" src="/livio/img/livio.jpg" alt="">
+    <span class="eq"><i></i><i></i><i></i></span>
+    <span class="snd" id="snd"></span>
+  </button>
+</aside>
 
-  <!-- 4. Fin -->
-  <section id="ended" class="screen">
-    <div class="end-av"><img class="avatar small" src="/img/pp.jpg" alt=""><span id="endBadge" class="end-badge">✓</span></div>
-    <h2>Appel terminé</h2>
-    <p id="endDuration" class="sub dark"></p>
-    <p id="endMsg" class="end-msg"></p>
-    <div id="endRecap" class="end-recap"></div>
-    <div class="end-actions">
-      <button id="endBook" class="btn">Réserver mon appel</button>
-      <button id="replay" class="btn ghost">Revivre l'appel</button>
-    </div>
-  </section>
-
-  <!-- Réservation (cal.com) -->
-  <div id="sheetBg" class="sheet-bg"></div>
-  <div id="sheet" class="sheet" role="dialog" aria-label="Réserver ton appel">
-    <div class="sheet-grip"></div>
-    <div class="sheet-bar">
-      <strong>Réserve ton appel</strong>
-      <a id="sheetOpen" target="_blank" rel="noopener">Ouvrir ↗</a>
-      <button id="sheetClose" aria-label="Fermer">✕</button>
-    </div>
-    <div class="sheet-body"><div class="sheet-loading"><i></i><i></i><i></i></div><iframe id="calFrame" title="Réservation"></iframe></div>
-  </div>
-
-  <canvas id="confetti"></canvas>
-</div>
 <script src="/livio/app.js"></script>
 </body>
 </html>
