@@ -97,3 +97,34 @@ button,input{font:inherit;color:inherit}
 .free.first{margin:0 0 6px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:4px 6px 4px 14px}
 .free.first:focus-within{border-color:var(--accent)}
 .or{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin:12px 2px 8px}
+
+/* ===== Version adoucie : plus d'air, moins de contraste, repère DEV discret ===== */
+:root{--bg:#F7F5F0;--card:rgba(255,255,255,.55);--ink:#2E2C28;--muted:#8C867D;--line:#ECE7DE;--accent:#6B7A63;--accent-soft:#EEF1EA}
+#devBadge{box-shadow:none}
+#devBadge::after{content:"dev";top:auto;bottom:calc(env(safe-area-inset-bottom) + 8px);left:10px;transform:none;background:rgba(46,44,40,.06);color:#A39D93;font:600 10px/1 system-ui,sans-serif;letter-spacing:.5px;padding:4px 7px;border-radius:6px;text-transform:uppercase}
+#progress{height:1px}
+#progress i{background:#B9C2B2}
+#page{padding-top:calc(env(safe-area-inset-top) + 32px)}
+.top{margin-bottom:30px;gap:10px}
+.me{width:34px;height:34px}
+.who b{font-weight:500;font-size:14px}
+.who span{font-size:12.5px}
+.intro{margin-bottom:28px}
+.intro h1{font-size:34px;line-height:1.08;letter-spacing:-.2px}
+.intro p{font-size:15px;line-height:1.5}
+.q h2{font-size:25px;line-height:1.15;margin-bottom:16px}
+.ack{font-size:17px;margin-bottom:8px}
+.opts{gap:8px}
+.opt{background:var(--card);border-color:var(--line);padding:13px 16px;font-size:15px;border-radius:12px;box-shadow:none}
+.opt .dot{width:16px;height:16px;border-width:1px;border-color:#D3CDC2}
+.opt.on{background:var(--accent-soft);border-color:#C9D1C2}
+.opt.on .dot{background:var(--accent);border-color:var(--accent)}
+.opt small{display:none}
+.free.first{background:var(--card);border-color:var(--line);border-radius:12px}
+.free button{width:32px;height:32px;background:var(--accent)}
+.free button.ready{opacity:.9}
+.or{font-size:11.5px;letter-spacing:1px;color:#ADA79D;margin:16px 2px 10px}
+.vid{width:64px;height:64px;box-shadow:0 6px 20px rgba(46,44,40,.10),0 0 0 3px var(--bg)}
+.bubble.talking .vid{box-shadow:0 6px 20px rgba(46,44,40,.10),0 0 0 3px var(--bg),0 0 0 4px #C9D1C2}
+.cap{font-size:12.5px;color:#5E5A53;border-color:var(--line);background:rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(46,44,40,.05)}
+.cap{background:#FDFCFA}
