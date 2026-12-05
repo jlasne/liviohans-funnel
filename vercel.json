@@ -24,5 +24,11 @@
     "deploymentEnabled": {
       "claude/loving-euler-furjap": false
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/livio/index.html"
+    }
+  ]
 }

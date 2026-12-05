@@ -43,7 +43,7 @@
 
   // Sonnerie : fichier audio (joue même téléphone en silencieux), lancée dès que le navigateur l'autorise
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  const ringAudio = new Audio('videos/ring.m4a' + V);
+  const ringAudio = new Audio('/videos/ring.m4a' + V);
   ringAudio.loop = true; ringAudio.preload = 'auto';
   let ringStopped = false, vibIv = null;
   function startRing() {
@@ -309,7 +309,7 @@
       }, 500);
     });
   }
-  const urlOf = (name) => `videos/${name}.mp4${V}`;
+  const urlOf = (name) => `/videos/${name}.mp4${V}`;
   const idleEl = () => talkEls.find((e) => e !== talkVid);
   // Charge un clip à l'avance dans le lecteur libre
   function preload(name) {
@@ -374,7 +374,7 @@
   async function peaks(name, n = 34) {
     // Forme d'onde réelle, calculée à partir du son du clip
     try {
-      const buf = await (await fetch(`videos/${name}.mp4${V}`)).arrayBuffer();
+      const buf = await (await fetch(`/videos/${name}.mp4${V}`)).arrayBuffer();
       const audio = await audioCtx.decodeAudioData(buf);
       const d = audio.getChannelData(0), size = Math.floor(d.length / n), out = [];
       for (let i = 0; i < n; i++) {
@@ -402,7 +402,7 @@
     el.innerHTML = `<button class="v-play" aria-label="Lecture">${PLAY_ICON}</button>
       <div class="v-body"><div class="v-wave">${wf.bars.map((h) => `<b style="--h:${h.toFixed(2)}"></b>`).join('')}<span class="v-head"></span></div>
       <div class="v-meta"><span class="v-dur">${wf.dur ? mmss(wf.dur) : ''}</span><span>${now()}</span></div></div>
-      <div class="v-av"><img src="img/pp.jpg" alt=""><span class="v-mic">${MIC_ICON}</span></div>`;
+      <div class="v-av"><img src="/img/pp.jpg" alt=""><span class="v-mic">${MIC_ICON}</span></div>`;
     thread.appendChild(el); lastSide = 'in'; scroll(); blip(false);
     const bars = el.querySelectorAll('.v-wave b'), head = el.querySelector('.v-head'), dur = el.querySelector('.v-dur'), btn = el.querySelector('.v-play');
     const upd = () => {
@@ -824,7 +824,7 @@
     talkEls.forEach((v) => { const pr = v.play(); if (pr) pr.catch(() => {}); v.pause(); });
     loopVid.play().catch(() => {});
     ['calcul', 'objection', 'close', 'non', OUI, RACCROCHE, INTRO].filter(Boolean).forEach((c) => {
-      const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `videos/${c}.mp4${V}`; document.head.appendChild(l);
+      const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `/videos/${c}.mp4${V}`; document.head.appendChild(l);
     });
     connect(declined, first);
   }

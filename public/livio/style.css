@@ -189,3 +189,4 @@ button.row{cursor:pointer}
 .rep-r span{font-size:12px;color:#A39D93;text-transform:uppercase;letter-spacing:.6px}
 .rep-r b{font-weight:400;font-size:15px}
 .nw{white-space:nowrap}
+body:not(.dev) #devBadge{display:none}

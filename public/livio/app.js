@@ -56,7 +56,9 @@
   setTimeout(startBubble, 900);
 
   /* ---------- Compréhension d'un texte libre (Jev, sinon DeepSeek, sinon repli local) ---------- */
-  const DEV = true; // version de travail : affiche l'aperçu du rapport envoyé à Livio
+  // Mode test : ajouter ?dev à l'adresse affiche l'étiquette DEV et l'aperçu du rapport envoyé à Livio
+  const DEV = /[?&]dev\b/.test(location.search);
+  if (DEV) document.body.classList.add('dev');
   const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   function localVerdict(text) {
     const t = norm(text.trim()), letters = t.replace(/[^a-z]/g, '');
