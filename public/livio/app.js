@@ -55,7 +55,7 @@
   ['pointerdown', 'keydown', 'scroll'].forEach((ev) => window.addEventListener(ev, () => bubble.classList.add('quiet'), { once: true, passive: true }));
   setTimeout(startBubble, 900);
 
-  /* ---------- Compréhension d'un texte libre (Jev, avec repli local) ---------- */
+  /* ---------- Compréhension d'un texte libre (Jev, sinon DeepSeek, sinon repli local) ---------- */
   const DEV = true; // version de travail : affiche l'aperçu du rapport envoyé à Livio
   const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   function localVerdict(text) {
@@ -70,11 +70,12 @@
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 3500);
     try {
-      const r = await fetch('/api/jev', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
-        body: JSON.stringify({ kind: 'choice', question, answer, options: Object.fromEntries(options.map((o) => [o.k, o.d || o.l])) }),
-      });
-      if (r.ok) { const j = await r.json(); if (j.choice) return j.choice; }
+      // Jev en priorité ; si sa clé manque, DeepSeek prend le relais
+      const body = JSON.stringify({ kind: 'choice', question, answer, options: Object.fromEntries(options.map((o) => [o.k, o.d || o.l])) });
+      for (const url of ['/api/jev', '/api/decide']) {
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal, body });
+        if (r.ok) { const j = await r.json(); if (j.choice) return j.choice; }
+      }
     } catch (e) {} finally { clearTimeout(t); }
     const lv = localVerdict(answer);
     if (lv) return lv;
