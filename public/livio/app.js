@@ -130,7 +130,7 @@
     $('#intro').classList.add('gone');
 
     const ACK = {
-      physique: 'Bon choix. C’est ce que je fais avec la plupart de mes coachés.',
+      physique: 'On veut tous ça. Bonne nouvelle : ça demande moins que tu crois.',
       reprise: 'Ça, je connais. J’ai tout cassé avant de comprendre.',
       skill: 'Les skills, mon petit plaisir.',
       mental: 'Merci de le dire aussi franchement.',
