@@ -34,42 +34,37 @@ h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.05;marg
 .sub{color:var(--muted);font-size:15px;margin-bottom:22px}
 section{margin-top:56px}
 
-/* Le flux */
-.flow{position:relative}
-.flow > .node{max-width:640px}
-.node{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px 16px;opacity:0;transform:translateY(12px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
-.node.in{opacity:1;transform:none}
-.node + .node, .node + .split, .split + .node{margin-top:34px}
-.node + .node::before, .node + .split::before{content:"";position:absolute;left:34px;top:-35px;width:1px;height:34px;background:var(--line)}
-.node + .node::after{content:"";position:absolute;left:31px;top:-6px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
-.node .h{display:flex;align-items:flex-start;gap:12px}
-.node .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-size:13px;font-weight:600}
-.node.start .n{background:var(--ink);color:var(--bg)}
-.node h3{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.15}
-.node .m{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);background:var(--bg);border:1px solid var(--line);padding:3px 9px;border-radius:99px}
-.node p.note{margin:10px 0 0 42px;font-size:14.5px;color:var(--muted)}
-.opts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0 42px}
-.opts span{font-size:13.5px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--bg)}
-.opts span.go{border-color:var(--c);color:var(--c);background:var(--c-soft)}
-.opts span.ok{border-color:var(--a);color:var(--a);background:var(--a-soft)}
-.exit{display:flex;align-items:center;gap:10px;margin:12px 0 0 42px;padding:9px 12px;border-radius:12px;border:1px dashed var(--b);background:var(--b-soft);font-size:14px}
-.exit span{flex:1}
-.exit b{font-weight:600;color:var(--b);white-space:nowrap}
-.tag{display:inline-flex;align-items:center;gap:6px;margin:12px 0 0 42px;font-size:13.5px;font-weight:600;color:var(--a);background:var(--a-soft);padding:6px 12px;border-radius:99px}
-.res{margin:12px 0 0 42px;border-top:1px solid var(--line)}
-.res div{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
-.res div span:first-child{color:var(--muted)}
-
-.split{position:relative;display:grid;grid-template-columns:1fr 1.35fr;gap:22px;align-items:start}
-.col > .lbl{font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin:0 0 10px 4px}
-.col .node + .node::before{left:34px}
-.end{margin-top:34px;position:relative;border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:12px;font-weight:600;opacity:0;transform:translateY(12px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
-.end.in{opacity:1;transform:none}
-.end::before{content:"";position:absolute;left:34px;top:-35px;width:1px;height:34px;background:var(--line)}
-.end i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:14px;flex:none}
-.end.A{background:var(--a-soft);color:var(--a)} .end.A i{background:var(--a)}
-.end.C{background:var(--c-soft);color:var(--c)} .end.C i{background:var(--c)}
-
+/* L'arbre */
+.treebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.treebar button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font:600 13.5px var(--sans);color:var(--ink);cursor:pointer}
+.treebar button:hover{border-color:var(--accent)}
+.treebar span{font-size:13.5px;color:var(--muted)}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;font-size:13px;color:var(--muted)}
+.lgd i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.tree-scroll{overflow:auto;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-radius:24px;cursor:grab}
+.tree-scroll.drag{cursor:grabbing;user-select:none}
+.tree{position:relative;transform-origin:0 0;transition:transform .45s var(--ease)}
+#tw{position:relative;padding:28px;box-sizing:content-box;transition:width .45s var(--ease),height .45s var(--ease)}
+.tree svg{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.tree path{fill:none;stroke:#D9D2C5;stroke-width:1.5;transition:stroke .3s,opacity .3s}
+.tree path.toB{stroke:#D8C3A6;stroke-dasharray:5 5}
+.tn{position:absolute;width:196px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:11px 13px 12px;cursor:pointer;transition:opacity .3s,box-shadow .3s,border-color .3s,transform .3s var(--ease)}
+.tn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.tn small{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.tn small b{width:20px;height:20px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-size:11px;letter-spacing:0}
+.tn h4{font-family:var(--serif);font-weight:400;font-size:19px;line-height:1.12;margin-top:6px}
+.tn p{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:5px}
+.tn.out{color:#fff;border:0}
+.tn.out small,.tn.out p{color:rgba(255,255,255,.82)}
+.tn.A{background:var(--a)} .tn.B{background:var(--b)} .tn.C{background:var(--c)}
+.tn.out small b{background:rgba(255,255,255,.22);color:#fff}
+.el{position:absolute;transform:translate(-50%,-50%);max-width:150px;font-size:11.5px;line-height:1.25;text-align:center;padding:4px 9px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--ink-2,#55524C);white-space:normal;transition:opacity .3s}
+.el.toB{border-style:dashed;border-color:#D8C3A6;color:var(--b);background:var(--b-soft)}
+.tree.focus .tn:not(.on),.tree.focus .el:not(.on){opacity:.28}
+.tree.focus path:not(.on){opacity:.25}
+.tree.focus path.on{stroke:var(--accent);stroke-width:2.5;stroke-dasharray:none}
+.tree.focus .tn.on{box-shadow:0 14px 30px -18px rgba(46,44,40,.5)}
+.hint{font-size:13px;color:var(--muted);margin-top:10px}
 /* Les issues */
 .outs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .out{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 22px 18px;border-top:4px solid var(--a)}
@@ -119,67 +114,12 @@ section{margin-top:56px}
   </div>
 
   <section style="margin-top:0">
-    <h2>Le parcours</h2>
-    <p class="sub">On lit de haut en bas. Les cadres en pointillés sont les sorties vers l'issue B.</p>
-
-    <div class="flow">
-      <div class="node start"><div class="h"><span class="n">→</span><div><h3>Lien en bio, puis liviohans.com</h3></div></div>
-        <p class="note">La vidéo de Livio démarre dans un coin, avec le son. On peut répondre tout de suite, sans la regarder.</p></div>
-
-      <div class="node"><div class="h"><span class="n">1</span><div><h3>Qu'est-ce qui t'amène ?</h3><span class="m">Champ libre d'abord, ou un clic</span></div></div>
-        <div class="opts"><span>Un corps qui me plaît</span><span>Reprendre sans me blesser</span><span>Débloquer un skill</span><span>C'est ma tête qui bloque</span><span class="go">Je découvre, je regarde → branche C</span></div></div>
-
-      <div class="node"><div class="h"><span class="n">2</span><div><h3>Et aujourd'hui, tu en es où ?</h3><span class="m">Un clic, ou une phrase</span></div></div>
-        <div class="opts"><span>Je débute</span><span>Je m'entraîne, mais je stagne</span><span>J'ai arrêté, ou je me suis blessé</span><span>Ça roule, je veux aller plus loin</span></div>
-        <p class="note">Livio répond en une phrase adaptée à l'objectif choisi.</p></div>
-
-      <div class="node"><div class="h"><span class="n">3</span><div><h3>Ton prénom et ton email</h3><span class="m">Tout le monde</span></div></div>
-        <span class="tag">✓ Inscrit à la lettre du dimanche</span>
-        <p class="note">Une faute de frappe dans l'email (gmial.com) est repérée et corrigée en un clic.</p></div>
-
-      <div class="split">
-        <div class="col">
-          <p class="lbl">Si « Je découvre »</p>
-          <div class="node"><div class="h"><span class="n">4</span><div><h3>Qu'est-ce qui t'intéresse le plus ?</h3><span class="m">Un clic, ou une phrase</span></div></div>
-            <div class="opts"><span>M'entraîner simplement</span><span>Manger sans compter</span><span>Les skills au poids du corps</span><span>L'état d'esprit</span></div></div>
-          <div class="end C"><i>C</i>Ressources sur mesure</div>
-        </div>
-
-        <div class="col">
-          <p class="lbl">Pour tous les autres</p>
-          <div class="node"><div class="h"><span class="n">4</span><div><h3>En une phrase, qu'est-ce qui coince ?</h3><span class="m">Champ libre seul, liste en secours</span></div></div>
-            <p class="note">La personne écrit avec ses mots. L'IA range la réponse dans une des 5 cases. Elle choisit aussi la ressource offerte.</p>
-            <div class="res">
-              <div><span>Le temps</span><span>Ma séance full body en 30 minutes</span></div>
-              <div><span>La régularité</span><span>Pourquoi j'ai arrêté de me forcer</span></div>
-              <div><span>Une douleur</span><span>Reprendre sans douleur</span></div>
-              <div><span>Je sais pas quoi faire</span><span>Mes 3 séances de la semaine</span></div>
-              <div><span>L'alimentation</span><span>Manger sans compter</span></div>
-            </div></div>
-
-          <div class="node"><div class="h"><span class="n">5</span><div><h3>Le poids du corps, ça te parle ?</h3><span class="m">Un clic</span></div></div>
-            <div class="opts"><span class="ok">J'en fais déjà</span><span class="ok">J'ai envie d'essayer</span></div>
-            <div class="exit"><span>Je préfère la salle</span><b>→ B</b></div></div>
-
-          <div class="node"><div class="h"><span class="n">6</span><div><h3>Tu te vois commencer quand ?</h3><span class="m">Un clic</span></div></div>
-            <div class="opts"><span class="ok">Maintenant</span><span class="ok">Dans le mois</span></div>
-            <div class="exit"><span>Plus tard, je me renseigne</span><b>→ B</b></div></div>
-
-          <div class="node"><div class="h"><span class="n">7</span><div><h3>Tu te vois avancer comment ?</h3><span class="m">Un clic</span></div></div>
-            <div class="opts"><span class="ok">Avec toi, qui me suis de près</span></div>
-            <div class="exit"><span>Seul, avec tes conseils</span><b>→ B</b></div></div>
-
-          <div class="node"><div class="h"><span class="n">8</span><div><h3>Tu avais quel budget en tête ?</h3><span class="m">Un clic · seulement pour le suivi</span></div></div>
-            <p class="note">Amené par : « Un suivi, c'est un engagement des deux côtés. »</p>
-            <div class="opts"><span class="ok">300 à 500 € par mois</span><span class="ok">500 € et plus par mois</span></div>
-            <div class="exit"><span>Moins de 300 € par mois</span><b>→ B</b></div></div>
-
-          <div class="node"><div class="h"><span class="n">9</span><div><h3>Dernière question. Pourquoi maintenant ?</h3><span class="m">Champ libre seul, liste en secours</span></div></div>
-            <div class="opts"><span>Un déclic récent</span><span>Un objectif avec une date</span><span>Ma santé</span><span>Marre de stagner</span></div></div>
-          <div class="end A"><i>A</i>Appel découverte avec Livio</div>
-        </div>
-      </div>
-    </div>
+    <h2>L'arbre de décision</h2>
+    <p class="sub">Chaque case est un écran. Chaque trait est une réponse. Clique une case pour voir le chemin qui y mène.</p>
+    <div class="treebar"><button id="flip" type="button">⇄ Inverser le sens</button><button id="zoom" type="button">Vue d’ensemble</button><button id="reset" type="button" hidden>Tout afficher</button>
+      <div class="lgd"><span><i style="background:var(--a)"></i>A · Appel</span><span><i style="background:var(--b)"></i>B · Pas maintenant</span><span><i style="background:var(--c)"></i>C · Ressources</span></div></div>
+    <div class="tree-scroll" id="ts"><div id="tw"><div class="tree" id="tree"><svg id="edges"></svg></div></div></div>
+    <p class="hint">Sur téléphone, glisse l'arbre avec le doigt.</p>
   </section>
 
   <section>
@@ -212,8 +152,66 @@ section{margin-top:56px}
   </section>
 </div>
 <script>
-(function(){var els=document.querySelectorAll('.node,.end');if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});els.forEach(function(e){io.observe(e)})})();
+(function(){
+var N={
+ q1:{c:0,k:'q',n:'1',m:'Libre ou clic',t:'Qu’est-ce qui t’amène ?',p:'Corps, reprise, skill, tête, ou « je découvre ».',to:[['q2','Tout le monde']]},
+ q2:{c:1,k:'q',n:'2',m:'Clic ou phrase',t:'Tu en es où ?',p:'Débute, stagne, arrêt ou blessure, ça roule.',to:[['ct','Tout le monde']]},
+ ct:{c:2,k:'q',n:'3',m:'Tout le monde',t:'Prénom et email',p:'Inscrit à la lettre du dimanche.',to:[['qi','Réponse 1 : « Je découvre »'],['q4','Réponse 1 : un objectif précis']]},
+ qi:{c:3,k:'q',n:'4',m:'Clic ou phrase',t:'Qu’est-ce qui t’intéresse ?',p:'Entraînement, alimentation, skills, état d’esprit.',to:[['C','Toutes les réponses']]},
+ q4:{c:3,k:'q',n:'4',m:'Champ libre',t:'Qu’est-ce qui coince ?',p:'Temps, régularité, douleur, méthode, alimentation. Choisit le conseil offert.',to:[['q5','Toutes les réponses']]},
+ q5:{c:4,k:'q',n:'5',m:'Un clic',t:'Le poids du corps, ça te parle ?',to:[['B1','Je préfère la salle'],['q6','J’en fais déjà · J’ai envie d’essayer']]},
+ q6:{c:5,k:'q',n:'6',m:'Un clic',t:'Commencer quand ?',to:[['B2','Plus tard, je me renseigne'],['q7','Maintenant · Dans le mois']]},
+ q7:{c:6,k:'q',n:'7',m:'Un clic',t:'Avancer comment ?',to:[['B3','Seul, avec tes conseils'],['q8','Avec toi, qui me suis de près']]},
+ q8:{c:7,k:'q',n:'8',m:'Un clic',t:'Quel budget en tête ?',p:'Amené par : « un engagement des deux côtés ».',to:[['B4','Moins de 300 € par mois'],['q9','300 à 500 € · 500 € et plus']]},
+ q9:{c:8,k:'q',n:'9',m:'Champ libre',t:'Pourquoi maintenant ?',p:'Déclic, date, santé, marre de stagner.',to:[['A','Toutes les réponses']]},
+ C:{c:4,k:'C',n:'C',m:'Issue C',t:'Ressources sur mesure',p:'3 ressources et la lettre du dimanche.'},
+ B1:{c:5,k:'B',n:'B',m:'Issue B · la salle',t:'Pas maintenant',p:'Ressource, lettre, lives, appli.'},
+ B2:{c:6,k:'B',n:'B',m:'Issue B · plus tard',t:'Pas maintenant',p:'Ressource, lettre, lives, appli.'},
+ B3:{c:7,k:'B',n:'B',m:'Issue B · seul',t:'Pas maintenant',p:'Ressource, lettre, lives, appli.'},
+ B4:{c:8,k:'B',n:'B',m:'Issue B · budget',t:'Pas maintenant',p:'Ressource, lettre, lives, appli.'},
+ A:{c:9,k:'A',n:'A',m:'Issue A',t:'Appel découverte',p:'L’agenda de Livio, 20 min. Rapport avec sa tranche de budget.'}
+};
+var W=196,GX=110,ROW=26,tree=document.getElementById('tree'),svg=document.getElementById('edges'),rtl=true,par={};
+Object.keys(N).forEach(function(id){(N[id].to||[]).forEach(function(e){par[e[0]]=id;});});
+Object.keys(N).forEach(function(id){var n=N[id],d=document.createElement('div');d.className='tn'+(n.k==='q'?'':' out '+n.k);d.dataset.id=id;
+  d.innerHTML='<small><b>'+n.n+'</b>'+n.m+'</small><h4>'+n.t+'</h4>'+(n.p?'<p>'+n.p+'</p>':'');tree.appendChild(d);n.el=d;});
+var labels=[];
+Object.keys(N).forEach(function(id){(N[id].to||[]).forEach(function(e){var l=document.createElement('span');l.className='el'+(N[e[0]].k==='B'?' toB':'');l.textContent=e[1];tree.appendChild(l);labels.push({a:id,b:e[0],el:l});});});
+function layout(){
+  var maxC=9,y=0,pos={};
+  function place(id){var n=N[id],h=n.el.offsetHeight,ch=n.to||[];
+    if(!ch.length){pos[id]=y+h/2;y+=h+ROW;return pos[id];}
+    var ys=ch.map(function(e){return place(e[0]);});pos[id]=(ys[0]+ys[ys.length-1])/2;return pos[id];}
+  place('q1');
+  var H=y-ROW,Wt=(maxC+1)*W+maxC*GX;
+  tree.style.width=Wt+'px';tree.style.height=H+'px';svg.setAttribute('width',Wt);svg.setAttribute('height',H);
+  Object.keys(N).forEach(function(id){var n=N[id],col=rtl?maxC-n.c:n.c;n.x=col*(W+GX);n.y=pos[id]-n.el.offsetHeight/2;n.cy=pos[id];n.el.style.left=n.x+'px';n.el.style.top=n.y+'px';});
+  var ps='';labels.forEach(function(L){var a=N[L.a],b=N[L.b],x1=rtl?a.x:a.x+W,x2=rtl?b.x+W:b.x,y1=a.cy,y2=b.cy,mx=(x1+x2)/2;
+    ps+='<path data-a="'+L.a+'" data-b="'+L.b+'" class="'+(b.k==='B'?'toB':'')+'" d="M'+x1+' '+y1+' C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'"/>';
+    var flat=Math.abs(y2-y1)<4;L.el.style.left=mx+'px';L.el.style.top=(flat?y1:(y1+y2)/2)+'px';L.el.style.maxWidth=(flat?GX+10:150)+'px';});
+  svg.innerHTML=ps;
+  applyZoom();
+}
+var fit=false;
+function applyZoom(){var ts=document.getElementById('ts'),tw=document.getElementById('tw'),w=parseFloat(tree.style.width),h=parseFloat(tree.style.height),k=fit?Math.min(1,(ts.clientWidth-56)/w):1;tree.style.transform='scale('+k+')';tw.style.width=(w*k)+'px';tw.style.height=(h*k)+'px';document.getElementById('zoom').textContent=fit?'Zoomer':'Vue d’ensemble';}
+document.getElementById('zoom').onclick=function(){fit=!fit;applyZoom();var t=document.getElementById('ts');if(!fit)t.scrollLeft=rtl?t.scrollWidth:0;};
+function focus(id){var on={},cur=id;while(cur){on[cur]=1;cur=par[cur];}
+  tree.classList.add('focus');document.getElementById('reset').hidden=false;
+  Object.keys(N).forEach(function(k){N[k].el.classList.toggle('on',!!on[k]);});
+  labels.forEach(function(L){L.el.classList.toggle('on',!!(on[L.a]&&on[L.b]));});
+  svg.querySelectorAll('path').forEach(function(p){p.classList.toggle('on',!!(on[p.dataset.a]&&on[p.dataset.b]));});}
+function clear(){tree.classList.remove('focus');document.getElementById('reset').hidden=true;}
+tree.addEventListener('click',function(e){var t=e.target.closest('.tn');if(t&&!moved)focus(t.dataset.id);});
+document.getElementById('reset').onclick=clear;
+document.getElementById('flip').onclick=function(){rtl=!rtl;var f=tree.classList.contains('focus')?[].reduce.call(tree.querySelectorAll('.tn.on'),function(a,b){return !a||N[b.dataset.id].c>N[a.dataset.id].c?b:a;},null):null;layout();if(f)focus(f.dataset.id);var t=document.getElementById('ts');t.scrollLeft=rtl?t.scrollWidth:0;};
+var ts=document.getElementById('ts'),down=null,moved=false;
+ts.addEventListener('mousedown',function(e){down={x:e.clientX,y:e.clientY,l:ts.scrollLeft,t:ts.scrollTop};moved=false;});
+window.addEventListener('mousemove',function(e){if(!down)return;var dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;ts.classList.add('drag');}ts.scrollLeft=down.l-dx;ts.scrollTop=down.t-dy;});
+window.addEventListener('mouseup',function(){down=null;ts.classList.remove('drag');setTimeout(function(){moved=false;},0);});
+function start(){layout();var t=document.getElementById('ts');t.scrollLeft=rtl?t.scrollWidth:0;}
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(start);start();
+window.addEventListener('resize',layout);
+})();
 </script>
 </body>
 </html>
