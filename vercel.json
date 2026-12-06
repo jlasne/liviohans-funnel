@@ -29,6 +29,10 @@
     {
       "source": "/",
       "destination": "/livio/index.html"
+    },
+    {
+      "source": "/map",
+      "destination": "/map/index.html"
     }
   ]
 }
