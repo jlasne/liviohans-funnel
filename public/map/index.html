@@ -39,8 +39,17 @@ section{margin-top:56px}
 .treebar button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font:600 13.5px var(--sans);color:var(--ink);cursor:pointer}
 .treebar button:hover{border-color:var(--accent)}
 .treebar span{font-size:13.5px;color:var(--muted)}
-.lgd{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;font-size:13px;color:var(--muted)}
-.lgd i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.exits{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.x{position:relative;text-align:left;border:0;border-radius:20px;padding:16px 18px 16px;color:#fff;cursor:pointer;font-family:var(--sans);transition:transform .3s var(--ease),box-shadow .3s var(--ease),opacity .3s}
+.x:hover{transform:translateY(-2px);box-shadow:0 18px 30px -20px rgba(46,44,40,.6)}
+.x.A{background:var(--a)} .x.B{background:var(--b)} .x.C{background:var(--c)}
+.x small{font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;opacity:.8}
+.x b{display:block;font-family:var(--serif);font-weight:400;font-size:27px;line-height:1.05;margin:4px 0 6px}
+.x span{display:block;font-size:13.5px;line-height:1.35;opacity:.88}
+.x em{position:absolute;top:14px;right:14px;font-style:normal;font-size:11.5px;font-weight:600;background:rgba(255,255,255,.2);padding:3px 9px;border-radius:99px}
+.exits.pick .x:not(.on){opacity:.4}
+.base{font-size:13.5px;color:var(--muted);margin-bottom:14px}
+@media (max-width:820px){.exits{grid-template-columns:1fr}}
 .tree-scroll{overflow:auto;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-radius:24px;cursor:grab}
 .tree-scroll.drag{cursor:grabbing;user-select:none}
 .tree{position:relative;transform-origin:0 0;transition:transform .45s var(--ease)}
@@ -109,7 +118,7 @@ section{margin-top:56px}
   <div class="stats">
     <div><b>9</b><span>écrans au maximum, pour un profil qualifié</span></div>
     <div><b>4</b><span>écrans pour un curieux</span></div>
-    <div><b>3</b><span>issues, toutes avec quelque chose à prendre</span></div>
+    <div><b>3</b><span>sorties : coaching high ticket, low ticket potentiel, newsletter gratuite</span></div>
     <div><b>100 %</b><span>des personnes qui laissent leur email reçoivent la lettre du dimanche</span></div>
   </div>
 
@@ -117,22 +126,28 @@ section{margin-top:56px}
     <h2>L'arbre de décision</h2>
     <p class="sub">Chaque case est un écran. Chaque trait est une réponse. Clique une case pour voir le chemin qui y mène.</p>
     <div class="treebar"><button id="flip" type="button">⇄ Inverser le sens</button><button id="zoom" type="button">Vue d’ensemble</button><button id="reset" type="button" hidden>Tout afficher</button>
-      <div class="lgd"><span><i style="background:var(--a)"></i>A · Appel</span><span><i style="background:var(--b)"></i>B · Pas maintenant</span><span><i style="background:var(--c)"></i>C · Ressources</span></div></div>
+</div>
+    <div class="exits" id="exits">
+      <button class="x A" data-x="A"><small>Sortie 1 · payant</small><b>Coaching high ticket</b><span>Appel découverte · 300&nbsp;€ et plus par mois</span><em>1 chemin</em></button>
+      <button class="x B" data-x="B1,B2,B3,B4"><small>Sortie 2 · payant, à venir</small><b>Low ticket potentiel</b><span>Les lives · salle, plus tard, seul, moins de 300&nbsp;€</span><em>4 chemins</em></button>
+      <button class="x C" data-x="C"><small>Sortie 3 · gratuit</small><b>Newsletter</b><span>Lettre du dimanche et ressources · les curieux</span><em>1 chemin</em></button>
+    </div>
+    <p class="base">Clique une sortie pour voir les chemins qui y mènent. La newsletter est gratuite et commune aux 3 sorties : tout le monde y entre à l'écran 3.</p>
     <div class="tree-scroll" id="ts"><div id="tw"><div class="tree" id="tree"><svg id="edges"></svg></div></div></div>
     <p class="hint">Sur téléphone, glisse l'arbre avec le doigt.</p>
   </section>
 
   <section>
-    <h2>Les 3 issues</h2>
-    <p class="sub">Chaque personne repart avec quelque chose. Livio reçoit un rapport à chaque fois.</p>
+    <h2>Les 3 sorties</h2>
+    <p class="sub">2 sorties payantes, 1 gratuite. Chaque personne repart avec quelque chose, et Livio reçoit un rapport.</p>
     <div class="outs">
-      <div class="out A"><span class="L">A</span><h3>Appel découverte</h3><p class="who">Objectif précis, poids du corps, démarrage sous un mois, envie d'un suivi, 300 € ou plus.</p>
+      <div class="out A"><span class="L">1</span><h3>Coaching high ticket</h3><p class="who">Objectif précis, poids du corps, démarrage sous un mois, envie d'un suivi, 300 € ou plus.</p>
         <ul><li>L'agenda de Livio s'ouvre, prénom et email déjà remplis</li><li>20 minutes, sans engagement</li><li>Sa ressource arrive par email</li><li>La lettre du dimanche</li></ul>
         <p class="rep"><b>Rapport :</b> « Qualifié · appel découverte · 500 € et plus par mois », puis toutes ses réponses.</p></div>
-      <div class="out B"><span class="L">B</span><h3>Pas maintenant</h3><p class="who">4 raisons : la salle, plus tard, seul, ou moins de 300 €.</p>
-        <ul><li>La ressource liée à ce qui coince</li><li>La lettre du dimanche, déjà active</li><li>Les lives, en 1 clic</li><li>L'appli, prévenu à la sortie</li></ul>
+      <div class="out B"><span class="L">2</span><h3>Low ticket potentiel</h3><p class="who">Les lives. 4 chemins : la salle, plus tard, seul, ou moins de 300 €. Une offre payante à créer pour eux.</p>
+        <ul><li>Les lives, en 1 clic : la future offre low ticket</li><li>L'appli, prévenu à la sortie</li><li>La ressource liée à ce qui coince</li><li>La lettre du dimanche, déjà active</li></ul>
         <p class="rep"><b>Rapport :</b> la raison, par exemple « Budget sous 300 € · newsletter ».</p></div>
-      <div class="out C"><span class="L">C</span><h3>Ressources sur mesure</h3><p class="who">Les curieux, qui découvrent l'univers de Livio.</p>
+      <div class="out C"><span class="L">3</span><h3>Newsletter</h3><p class="who">Gratuit. Les curieux, qui découvrent l'univers de Livio.</p>
         <ul><li>La ressource liée à son intérêt, en premier</li><li>2 autres ressources pour la suite</li><li>La lettre du dimanche</li></ul>
         <p class="rep"><b>Rapport :</b> « Curieux · ressources », et son intérêt.</p></div>
     </div>
@@ -146,7 +161,7 @@ section{margin-top:56px}
         <ol><li>Jev, sur OpenRouter (dès que la clé est active)</li><li>DeepSeek, utilisé aujourd'hui</li><li>Une liste de mots-clés, en dernier recours</li></ol></div>
       <div><h3>Les réponses hors sujet</h3><p>« banane » ou une insulte : Livio répond « Haha, là je t'ai perdu » et la liste apparaît. Au 2e essai raté, il ne reste que la liste. Le nombre de réponses hors sujet figure dans le rapport.</p></div>
       <div><h3>Une réponse inattendue</h3><p>« Je me marie en juin » ne rentre dans aucune case connue. Elle est gardée telle quelle et transmise à Livio dans le rapport.</p></div>
-      <div><h3>Le rapport à Livio</h3><p>Prénom, email, l'issue, puis chaque réponse avec les mots de la personne. Aperçu disponible en fin de parcours sur liviohans.com/?dev.</p></div>
+      <div><h3>Le rapport à Livio</h3><p>Prénom, email, la sortie, puis chaque réponse avec les mots de la personne. Aperçu disponible en fin de parcours sur liviohans.com/?dev.</p></div>
     </div>
     <p class="mock"><b>Encore fictif :</b> l’envoi du rapport et des emails, la newsletter, les lives, l'appli, les ressources, la vidéo de Livio et son agenda (celui de Jeremy pour l'instant).</p>
   </section>
@@ -164,12 +179,12 @@ var N={
  q7:{c:6,k:'q',n:'7',m:'Un clic',t:'Avancer comment ?',to:[['B3','Seul, avec tes conseils'],['q8','Avec toi, qui me suis de près']]},
  q8:{c:7,k:'q',n:'8',m:'Un clic',t:'Quel budget en tête ?',p:'Amené par : « un engagement des deux côtés ».',to:[['B4','Moins de 300 € par mois'],['q9','300 à 500 € · 500 € et plus']]},
  q9:{c:8,k:'q',n:'9',m:'Champ libre',t:'Pourquoi maintenant ?',p:'Déclic, date, santé, marre de stagner.',to:[['A','Toutes les réponses']]},
- C:{c:4,k:'C',n:'C',m:'Issue C',t:'Ressources sur mesure',p:'3 ressources et la lettre du dimanche.'},
- B1:{c:5,k:'B',n:'B',m:'Issue B · la salle',t:'Pas maintenant',p:'Ressource, lettre, lives, appli.'},
- B2:{c:6,k:'B',n:'B',m:'Issue B · plus tard',t:'Pas maintenant',p:'Ressource, lettre, lives, appli.'},
- B3:{c:7,k:'B',n:'B',m:'Issue B · seul',t:'Pas maintenant',p:'Ressource, lettre, lives, appli.'},
- B4:{c:8,k:'B',n:'B',m:'Issue B · budget',t:'Pas maintenant',p:'Ressource, lettre, lives, appli.'},
- A:{c:9,k:'A',n:'A',m:'Issue A',t:'Appel découverte',p:'L’agenda de Livio, 20 min. Rapport avec sa tranche de budget.'}
+ C:{c:4,k:'C',n:'3',m:'Sortie gratuite',t:'Newsletter',p:'Lettre du dimanche et 3 ressources. Rien à vendre.'},
+ B1:{c:5,k:'B',n:'2',m:'Low ticket · la salle',t:'Lives',p:'Invitation aux lives, ressource et newsletter.'},
+ B2:{c:6,k:'B',n:'2',m:'Low ticket · plus tard',t:'Lives',p:'Invitation aux lives, ressource et newsletter.'},
+ B3:{c:7,k:'B',n:'2',m:'Low ticket · seul',t:'Lives',p:'Invitation aux lives, ressource et newsletter.'},
+ B4:{c:8,k:'B',n:'2',m:'Low ticket · moins de 300 €',t:'Lives',p:'Invitation aux lives, ressource et newsletter.'},
+ A:{c:9,k:'A',n:'1',m:'Sortie high ticket',t:'Coaching 1:1',p:'Appel découverte de 20 min. Tranche 300 à 500 € ou 500 € et plus.'}
 };
 var W=196,GX=110,ROW=26,tree=document.getElementById('tree'),svg=document.getElementById('edges'),rtl=true,par={};
 Object.keys(N).forEach(function(id){(N[id].to||[]).forEach(function(e){par[e[0]]=id;});});
@@ -195,15 +210,17 @@ function layout(){
 var fit=false;
 function applyZoom(){var ts=document.getElementById('ts'),tw=document.getElementById('tw'),w=parseFloat(tree.style.width),h=parseFloat(tree.style.height),k=fit?Math.min(1,(ts.clientWidth-56)/w):1;tree.style.transform='scale('+k+')';tw.style.width=(w*k)+'px';tw.style.height=(h*k)+'px';document.getElementById('zoom').textContent=fit?'Zoomer':'Vue d’ensemble';}
 document.getElementById('zoom').onclick=function(){fit=!fit;applyZoom();var t=document.getElementById('ts');if(!fit)t.scrollLeft=rtl?t.scrollWidth:0;};
-function focus(id){var on={},cur=id;while(cur){on[cur]=1;cur=par[cur];}
+var lastF=null;
+function focus(id){lastF=id;var on={};String(id).split(',').forEach(function(x){var cur=x;while(cur){on[cur]=1;cur=par[cur];}});
   tree.classList.add('focus');document.getElementById('reset').hidden=false;
   Object.keys(N).forEach(function(k){N[k].el.classList.toggle('on',!!on[k]);});
   labels.forEach(function(L){L.el.classList.toggle('on',!!(on[L.a]&&on[L.b]));});
   svg.querySelectorAll('path').forEach(function(p){p.classList.toggle('on',!!(on[p.dataset.a]&&on[p.dataset.b]));});}
-function clear(){tree.classList.remove('focus');document.getElementById('reset').hidden=true;}
-tree.addEventListener('click',function(e){var t=e.target.closest('.tn');if(t&&!moved)focus(t.dataset.id);});
+function clear(){tree.classList.remove('focus');document.getElementById('reset').hidden=true;exits.classList.remove('pick');}
+var exits=document.getElementById('exits');exits.addEventListener('click',function(e){var b=e.target.closest('.x');if(!b)return;exits.classList.add('pick');exits.querySelectorAll('.x').forEach(function(x){x.classList.toggle('on',x===b);});focus(b.dataset.x);});
+tree.addEventListener('click',function(e){var t=e.target.closest('.tn');if(t&&!moved){exits.classList.remove('pick');focus(t.dataset.id);}});
 document.getElementById('reset').onclick=clear;
-document.getElementById('flip').onclick=function(){rtl=!rtl;var f=tree.classList.contains('focus')?[].reduce.call(tree.querySelectorAll('.tn.on'),function(a,b){return !a||N[b.dataset.id].c>N[a.dataset.id].c?b:a;},null):null;layout();if(f)focus(f.dataset.id);var t=document.getElementById('ts');t.scrollLeft=rtl?t.scrollWidth:0;};
+document.getElementById('flip').onclick=function(){rtl=!rtl;var f=tree.classList.contains('focus')?lastF:null;layout();if(f)focus(f);var t=document.getElementById('ts');t.scrollLeft=rtl?t.scrollWidth:0;};
 var ts=document.getElementById('ts'),down=null,moved=false;
 ts.addEventListener('mousedown',function(e){down={x:e.clientX,y:e.clientY,l:ts.scrollLeft,t:ts.scrollTop};moved=false;});
 window.addEventListener('mousemove',function(e){if(!down)return;var dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;ts.classList.add('drag');}ts.scrollLeft=down.l-dx;ts.scrollTop=down.t-dy;});
