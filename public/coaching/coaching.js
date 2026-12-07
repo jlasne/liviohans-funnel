@@ -40,11 +40,14 @@
 
   const queue = [
     { id: 'v1', who: 'camille', ex: 'Traction stricte', set: 'Série 1 sur 3', tempo: 'Tempo 3-3', when: 'Il y a 2 h', dur: '0:38', isNew: true,
-      note: 'Ma première sans élastique !!', ctx: [['La semaine dernière', 'élastique vert, 3 × 5'], ['Aujourd’hui', 'sans élastique, 3 × 2']] },
+      note: 'Ma première sans élastique !!', ctx: [['La semaine dernière', 'élastique vert, 3 × 5'], ['Aujourd’hui', 'sans élastique, 3 × 2']],
+      hist: [['Semaine 3', 'Élastique violet · 3 × 5', .45], ['Semaine 5', 'Élastique vert · 3 × 5', .7]], now: ['Semaine 7', 'Sans élastique · 3 × 2'] },
     { id: 'v2', who: 'karim', ex: 'Pompes', set: 'Série 2 sur 3', tempo: 'Tempo 4-4', when: 'Il y a 5 h', dur: '0:51', isNew: true,
-      note: 'L’épaule tire en bas du mouvement.', ctx: [['Douleur signalée', 'épaule droite, 6 sur 10'], ['Séance d’avant', 'épaule 5 sur 10']] },
+      note: 'L’épaule tire en bas du mouvement.', ctx: [['Douleur signalée', 'épaule droite, 6 sur 10'], ['Séance d’avant', 'épaule 5 sur 10']],
+      hist: [['Semaine 5', '3 × 12 · aucune gêne', 1], ['Semaine 8', '3 × 14 · gêne 5 sur 10', .8]], now: ['Semaine 9', '3 × 14 · gêne 6 sur 10'], amp: .65 },
     { id: 'v3', who: 'lea', ex: 'Squat gobelet', set: 'Série 3 sur 3', tempo: 'Tempo 4-4', when: 'Hier, 20 h', dur: '0:44',
-      note: 'Je descends assez bas ?', ctx: [['Charge', 'kettlebell 8 kg'], ['Semaine', '2 sur 12, phase Découvrir']] },
+      note: 'Je descends assez bas ?', ctx: [['Charge', 'kettlebell 8 kg'], ['Semaine', '2 sur 12, phase Découvrir']],
+      hist: [['Semaine 1', 'Poids du corps · 3 × 10', .5]], now: ['Semaine 2', 'Kettlebell 8 kg · 3 × 10'], amp: .75 },
   ];
   const answered = [];
 
@@ -131,6 +134,8 @@
           <div class="player"><div class="ov"><span>${p.name} · ${esc(v.ex)}</span><span>${v.dur}</span></div>
             <div class="fig">${fig}</div><span class="tempo">${esc(v.tempo)}</span><div class="tl"><i></i></div></div>
           <div class="ctx">${v.ctx.map(([a, b]) => `<span>${esc(a)} : <b>${esc(b)}</b></span>`).join('')}</div>
+          <button class="btn dark wide cmpbtn" data-cmp="${v.id}">Comparer avec ${v.hist.length > 1 ? 'les semaines' : 'la semaine'} d’avant</button>
+          <p class="or">ou réponds en vocal</p>
           <div class="reply">
             <div class="rec"><button class="mic" aria-label="Enregistrer une note vocale">${ico.mic}</button><div class="wave">${waves()}</div><span class="t">0:00</span></div>
             <div class="quick"><button>Belle exécution</button><button>Ralentis la descente</button><button>Gaine plus fort</button><button>On monte la charge</button></div>
@@ -164,6 +169,7 @@
       };
     });
     $$('[data-fiche]').forEach((b) => (b.onclick = () => toast('La fiche coaché arrive à la prochaine étape.')));
+    $$('[data-cmp]').forEach((b) => (b.onclick = () => openCompare(queue.find((x) => x.id === b.dataset.cmp))));
   }
 
   /* ---------- Vue coaché ---------- */
@@ -189,7 +195,11 @@
     return `<div class="c-hi"><small>Semaine 3 sur 12 · Découvrir</small><h1>Salut Thomas.</h1></div>
       <div class="week">${week}</div>
       ${sess}
-      <div class="card"><span class="lbl">${lastWord.fresh ? 'Nouveau · ' : ''}Le dernier mot de Livio</span>
+      ${lastWord.video ? `<div class="card"><span class="lbl">Nouveau · Le retour vidéo de Livio</span>
+        <div class="lvvid"><div class="mini"><span>${esc(lastWord.video.a)}</span>${fig}</div><div class="mini"><span>${esc(lastWord.video.b)}</span>${fig}</div>
+          <img src="/livio/img/livio.jpg" alt=""><em>${ico.play}</em><small>${lastWord.dur}</small></div>
+        <p class="lv-txt">« ${esc(lastWord.txt)} »</p></div>` : ''}
+      <div class="card" ${lastWord.video ? 'hidden' : ''}><span class="lbl">${lastWord.fresh ? 'Nouveau · ' : ''}Le dernier mot de Livio</span>
         <div class="voice"><img src="/livio/img/livio.jpg" alt=""><button class="play" aria-label="Écouter">${ico.play}</button><div class="wave">${waves(22)}</div><span class="t">${lastWord.dur}</span></div>
         <p class="lv-txt">« ${esc(lastWord.txt)} »</p></div>
       <div class="card"><span class="lbl">Ta progression · traction australienne</span>
@@ -266,7 +276,8 @@
       setTimeout(() => {
         st.filmed[i] = true; const ex = session.blocks[i];
         queue.unshift({ id: 'vt' + i, who: 'thomas', ex: ex.t, set: 'Série 2 sur 3', tempo: ex.d.split('·')[1].trim().replace('tempo', 'Tempo'), when: 'À l’instant', dur: '0:46', isNew: true,
-          note: 'Je pense que je triche sur la fin de la descente.', ctx: [['La dernière fois', ex.last], ['Objectif du jour', ex.goal]] });
+          note: 'Je pense que je triche sur la fin de la descente.', ctx: [['La dernière fois', ex.last], ['Objectif du jour', ex.goal]],
+          hist: [['Semaine 1', 'Premiers essais', .5], ['Semaine 2', ex.last, .75]], now: ['Semaine 3', ex.d.split('·')[0].trim() + ' · aujourd’hui'], amp: .85 });
         keep(); toast('Vidéo envoyée. Elle arrive chez Livio.');
       }, 1700);
     }));
@@ -288,6 +299,115 @@
   }
   function nextOpen(i) { for (let j = i + 1; j < session.blocks.length; j++) if (!st.done[j]) return j; return -1; }
   function keep() { const y = $('#scr').scrollTop; const body = { today: cToday, session: cSession, feedback: cFeedback, fin: cFin }[screen](); const s = $('#scr'); s.classList.remove('slide'); s.innerHTML = body; s.scrollTop = y; bindClient(); }
+
+  /* ---------- Comparer : façon logiciel de montage ---------- */
+  const cmp = { v: null, clips: [], sel: 0, t: 0, play: true, speed: 1, raf: 0, last: 0, rec: null, recS: 0, done: false };
+  const DUR = 16; // 2 répétitions lentes
+  const fmt = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
+
+  function openCompare(v) {
+    const p = byId[v.who];
+    cmp.v = v; cmp.sel = v.hist.length - 1; cmp.t = 0; cmp.play = true; cmp.speed = 1; cmp.done = false; cmp.recS = 0;
+    cmp.clips = [...v.hist.map(([w, d, a]) => ({ w, d, a, who: p.name })), { w: 'Ta démo', d: `${v.ex} · ${v.tempo.toLowerCase()}`, a: 1, demo: true, who: 'Livio' }];
+    const el = document.createElement('div'); el.className = 'cmp-ov'; el.id = 'cmpOv';
+    el.innerHTML = `<div class="cmp">
+      <header class="cmp-h"><div><small>Comparer</small><b>${p.name} · ${esc(v.ex)}</b></div>
+        <span class="keys"><kbd>←</kbd><kbd>→</kbd> changer de vidéo <kbd>Espace</kbd> lecture <kbd>Échap</kbd> fermer</span>
+        <button class="x" aria-label="Fermer">×</button></header>
+      <div class="cmp-b">
+        <section class="stage" id="stage">
+          <div class="pair"><div class="pan" id="panA"></div><div class="pan now" id="panB"></div>
+            <div class="cam"><img src="/livio/img/livio.jpg" alt=""><span><i></i><b id="recT">0:00</b></span></div></div>
+          <div class="tr">
+            <button class="tb" id="tPlay" aria-label="Lecture">${ico.pause}</button>
+            <button class="tb sm" id="tPrev" aria-label="Image précédente">‹</button><button class="tb sm" id="tNext" aria-label="Image suivante">›</button>
+            <div class="scrub" id="scrub"><i id="scrubI"></i></div><span class="tc" id="tc">0:00</span>
+            <div class="spd"><button data-s=".5">0,5×</button><button data-s="1" class="on">1×</button></div>
+          </div>
+          <div class="tl2"><div class="tl-lab"><span>Ses vidéos</span><span>Tes démos</span></div><div class="track" id="track"></div></div>
+        </section>
+        <aside class="side" id="side"></aside>
+      </div></div>`;
+    document.body.appendChild(el); document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => el.classList.add('on'));
+    $('.x', el).onclick = closeCompare;
+    $('#tPlay').onclick = () => { cmp.play = !cmp.play; $('#tPlay').innerHTML = cmp.play ? ico.pause : ico.play; };
+    $('#tPrev').onclick = () => step(-1); $('#tNext').onclick = () => step(1);
+    $$('.spd button', el).forEach((b) => (b.onclick = () => { cmp.speed = +b.dataset.s; $$('.spd button', el).forEach((x) => x.classList.toggle('on', x === b)); }));
+    const sc = $('#scrub'); const seek = (e) => { const r = sc.getBoundingClientRect(); cmp.t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * DUR; draw(); };
+    sc.onpointerdown = (e) => { cmp.play = false; $('#tPlay').innerHTML = ico.play; seek(e); sc.onpointermove = seek; sc.setPointerCapture(e.pointerId); };
+    sc.onpointerup = () => (sc.onpointermove = null);
+    renderPanels(); renderSide();
+    cmp.last = performance.now(); cmp.raf = requestAnimationFrame(loop);
+    addEventListener('keydown', keys);
+  }
+  function closeCompare() {
+    const el = $('#cmpOv'); if (!el) return;
+    cancelAnimationFrame(cmp.raf); clearInterval(cmp.rec); cmp.rec = null; removeEventListener('keydown', keys);
+    el.classList.remove('on'); document.body.style.overflow = ''; setTimeout(() => el.remove(), 300);
+  }
+  function keys(e) {
+    if (e.target.matches('textarea')) return;
+    if (e.key === 'Escape') closeCompare();
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); pick((cmp.sel + (e.key === 'ArrowRight' ? 1 : -1) + cmp.clips.length) % cmp.clips.length); }
+    else if (e.key === ' ') { e.preventDefault(); $('#tPlay').click(); }
+  }
+  function step(d) { cmp.play = false; $('#tPlay').innerHTML = ico.play; cmp.t = (cmp.t + d / 30 + DUR) % DUR; draw(); }
+  function pick(i) { cmp.sel = i; renderPanels(); }
+  function pan(c, tag) {
+    return `<div class="pv ${c.demo ? 'lv' : ''}"><div class="fig" data-a="${c.a}">${fig}</div>
+      <div class="ov"><span>${c.demo ? 'Livio' : esc(c.w)}</span></div><span class="tg">${tag}</span><span class="cap2">${esc(c.d)}</span></div>`;
+  }
+  function renderPanels() {
+    const v = cmp.v, c = cmp.clips[cmp.sel];
+    $('#panA').innerHTML = pan(c, c.demo ? 'Comme Livio' : 'Avant');
+    $('#panB').innerHTML = pan({ w: v.now[0], d: v.now[1], a: v.amp || 1, who: byId[v.who].name }, 'Aujourd’hui');
+    $('#track').innerHTML = cmp.clips.map((k, i) => `<button class="clip ${k.demo ? 'lv' : ''} ${i === cmp.sel ? 'on' : ''}" data-i="${i}" style="flex:${k.demo ? 1 : 1.3}"><b>${esc(k.w)}</b><small>${esc(k.d)}</small></button>`).join('')
+      + `<div class="clip pin" style="flex:1.3"><b>${esc(v.now[0])}</b><small>Aujourd’hui · à droite</small></div>`;
+    $$('#track .clip[data-i]').forEach((b) => (b.onclick = () => pick(+b.dataset.i)));
+    draw();
+  }
+  function draw() {
+    const ph = (cmp.t / DUR) * Math.PI * 4; // 2 répétitions
+    $$('#stage .fig').forEach((f) => { const a = +f.dataset.a; $('.mv', f).style.transform = `translateY(${(1 - Math.cos(ph)) * 9 * a}%)`; });
+    $('#scrubI').style.width = (cmp.t / DUR) * 100 + '%'; $('#tc').textContent = fmt(cmp.t);
+  }
+  function loop(now) {
+    const dt = (now - cmp.last) / 1000; cmp.last = now;
+    if (cmp.play) { cmp.t = (cmp.t + dt * cmp.speed) % DUR; draw(); }
+    cmp.raf = requestAnimationFrame(loop);
+  }
+  function renderSide() {
+    const v = cmp.v, p = byId[v.who], st = $('#stage');
+    if (cmp.done) {
+      $('#side').innerHTML = `<h3>Ton retour est prêt.</h3>
+        <div class="prev"><img src="/livio/img/livio.jpg" alt=""><span>Retour vidéo · ${fmt(cmp.recS)}</span><button class="lnk" id="redo">Refaire</button></div>
+        <p class="hint">${p.name} le reçoit dans son appli et sur WhatsApp, avec les 2 vidéos côte à côte.</p>
+        <textarea id="cmpTxt" placeholder="Un mot à garder en tête pour la prochaine séance…"></textarea>
+        <button class="btn dark wide" id="cmpSend">Envoyer à ${p.name}</button>`;
+      $('#redo').onclick = () => { cmp.done = false; renderSide(); };
+      $('#cmpSend').onclick = () => {
+        const txt = $('#cmpTxt').value.trim() || (v.who === 'camille' ? 'Regarde la semaine 3 à côté : même tension, sans élastique. Énorme.' : 'Regarde la différence avec la semaine d’avant, et ma démo à côté.');
+        if (p.id === 'thomas') lastWord = { txt, dur: fmt(cmp.recS), fresh: true, video: { a: cmp.clips[cmp.sel].demo ? 'Livio' : 'Toi · ' + cmp.clips[cmp.sel].w, b: 'Toi · ' + v.now[0] } };
+        closeCompare();
+        const i = queue.indexOf(v); if (i > -1) queue.splice(i, 1); answered.unshift(`${p.name} · ${v.ex} · retour vidéo`);
+        renderCoach(); toast(`Retour vidéo envoyé à ${p.name}.`);
+      };
+      return;
+    }
+    $('#side').innerHTML = `<h3>Ton retour</h3>
+      <ol class="steps"><li>Choisis la vidéo à mettre à côté, avec <kbd>←</kbd> <kbd>→</kbd> ou en bas.</li><li>Glisse ta démo si tu veux montrer le geste.</li><li>Enregistre : ton écran, ta tête et ta voix.</li></ol>
+      <button class="recbtn ${cmp.rec ? 'on' : ''}" id="recBtn"><i></i>${cmp.rec ? 'Arrêter l’enregistrement' : 'Enregistrer mon retour'}</button>
+      <p class="hint">${p.name} : « ${esc(v.note)} »</p>
+      <button class="lnk" id="dl">Télécharger ses ${v.hist.length + 1} vidéos pour Final Cut</button>`;
+    $('#dl').onclick = () => toast(`Maquette : ${v.hist.length + 1} vidéos de ${p.name}, triées par date.`);
+    $('#recBtn').onclick = () => {
+      if (cmp.rec) { clearInterval(cmp.rec); cmp.rec = null; st.classList.remove('recording'); cmp.done = true; renderSide(); return; }
+      cmp.recS = 0; st.classList.add('recording'); $('#recT').textContent = '0:00';
+      cmp.rec = setInterval(() => { cmp.recS++; $('#recT').textContent = fmt(cmp.recS); }, 1000);
+      renderSide();
+    };
+  }
 
   /* ---------- Bascule entre les 2 vues ---------- */
   const sw = $('#switch'), pill = $('i', sw);
