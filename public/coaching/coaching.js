@@ -51,6 +51,89 @@
   ];
   const answered = [];
 
+  /* Assiettes : pas de calories, on regarde couleurs, fibres, fait maison */
+  const FOOD = { g: '#7FA05A', dg: '#4F7A3A', b: '#E5CF9A', br: '#A8784A', s: '#E8957A', o: '#E39A4B', r: '#C9563F', y: '#E9C84F', w: '#F4EFE3', a: '#B5C96A' };
+  const PL = {
+    pesto: [['b', 40, 45, 18, 12, 20], ['b', 58, 52, 17, 11, -15], ['b', 47, 62, 16, 10, 10], ['g', 55, 40, 4, 4, 0], ['g', 38, 57, 3, 3, 0], ['y', 61, 63, 5, 3, 0]],
+    tray: [['o', 50, 50, 27, 21, 0], ['r', 42, 44, 8, 6, 10], ['w', 58, 58, 9, 6, 0], ['br', 52, 39, 6, 4, 0]],
+    bowl: [['s', 38, 40, 12, 9, -20], ['w', 61, 40, 12, 10, 0], ['g', 62, 62, 10, 8, 0], ['dg', 41, 62, 9, 7, 0], ['a', 50, 51, 6, 5, 0]],
+    roti: [['br', 42, 40, 13, 10, -10], ['o', 62, 45, 10, 9, 0], ['g', 50, 64, 15, 6, 10], ['dg', 37, 60, 4, 4, 0]],
+    burger: [['br', 47, 46, 17, 14, 0], ['y', 47, 40, 15, 6, 0], ['o', 68, 60, 10, 4, 30], ['o', 63, 68, 10, 4, -20], ['o', 71, 52, 9, 3, 10]],
+    lentilles: [['br', 44, 48, 16, 13, 0], ['o', 62, 44, 8, 5, 20], ['o', 61, 56, 8, 5, -20], ['w', 50, 65, 8, 7, 0], ['y', 50, 65, 4, 4, 0]],
+    omelette: [['y', 45, 46, 18, 14, 10], ['dg', 62, 58, 10, 8, 0], ['br', 38, 65, 9, 6, -10]],
+  };
+  const plate = (k) => `<svg viewBox="0 0 100 100" class="plate"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#E3DDD1"/><circle cx="50" cy="50" r="37" fill="none" stroke="#EFEAE0"/>${PL[k].map(([c, x, y, rx, ry, r]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${FOOD[c]}" transform="rotate(${r} ${x} ${y})"/>`).join('')}</svg>`;
+  const meals = [
+    { id: 'm1', who: 'karim', meal: 'Déjeuner', desc: 'Pâtes au pesto', when: 'Il y a 1 h', pl: 'pesto' },
+    { id: 'm2', who: 'camille', meal: 'Déjeuner', desc: 'Plat préparé du supermarché', when: 'Il y a 3 h', pl: 'tray' },
+    { id: 'm3', who: 'lea', meal: 'Dîner', desc: 'Saumon, riz complet, brocolis, avocat', when: 'Hier, 20 h', pl: 'bowl' },
+  ];
+  const thomasMeals = [
+    { id: 'tm1', who: 'thomas', meal: 'Dîner', day: 'Dimanche', desc: 'Poulet rôti, patates douces, haricots verts', pl: 'roti', reply: 'Parfait. 3 couleurs, tout est fait maison.' },
+    { id: 'tm2', who: 'thomas', meal: 'Déjeuner', day: 'Samedi', desc: 'Burger maison et frites', pl: 'burger', reply: 'Top le fait maison. Pour le pain, un pain au levain de boulangerie ?' },
+    { id: 'tm3', who: 'thomas', meal: 'Déjeuner', day: 'Vendredi', desc: 'Bowl lentilles, carottes, œuf', pl: 'lentilles', reply: 'Les lentilles, c’est plein de fibres. Continue.' },
+  ];
+  const MEAL_TIPS = ['Belle assiette', 'Plus de légumes', 'Moins de transformé', 'Plus de fibres', 'Plus de protéines', 'Varie les couleurs'];
+
+  /* Point du mois : 3 photos, le poids, 5 mesures. Toutes les 4 semaines. */
+  const MES = [['Poids', 'kg'], ['Tour de taille', 'cm'], ['Hanches', 'cm'], ['Poitrine', 'cm'], ['Bras', 'cm'], ['Cuisse', 'cm']];
+  const body = (pose, k = 1) => {
+    const f = '#CFC5B6';
+    const shape = pose === 'Profil'
+      ? `<circle cx="40" cy="16" r="9" fill="${f}"/><path d="M33 30 Q40 27 47 30 Q${49 + 6 * k} 58 47 82 L45 116 L36 116 L34 82 Q31 56 33 30 Z" fill="${f}"/><path d="M40 33 L41 70" stroke="${f}" stroke-width="7" stroke-linecap="round"/>`
+      : `<circle cx="40" cy="16" r="9" fill="${f}"/><path d="M22 32 Q40 26 58 32 L${40 + 12 * k} 66 L${40 + 14 * k} 82 L50 116 L43 116 L40 90 L37 116 L30 116 L${40 - 14 * k} 82 L${40 - 12 * k} 66 Z" fill="${f}"/><path d="M22 33 L17 72 M58 33 L63 72" stroke="${f}" stroke-width="6" stroke-linecap="round"/>`;
+    return `<svg viewBox="0 0 80 120" class="body">${shape}</svg>`;
+  };
+  const num = (x) => String(x).replace('.', ',');
+  const delta = (a, b) => { const d = Math.round((b - a) * 10) / 10; return d === 0 ? '=' : (d > 0 ? '+' : '−') + num(Math.abs(d)); };
+  const points = [
+    { id: 'p1', who: 'karim', w: 'Semaine 9', when: 'Ce matin', from: { w: 'Semaine 1', m: [74.0, 80, 94, 96, 32, 55] }, to: { m: [76.2, 80, 94.5, 100, 34.5, 57] }, k: [1, 1.04],
+      note: 'Je me trouve plus large des épaules, non ?' },
+  ];
+  const thomasStart = { w: 'Semaine 1', date: 'lundi 16 novembre', m: [82.4, 92, 101, 103, 34, 58] };
+  let thomasPoint = null;
+
+  /* Bibliothèque : la base libre de droits + les vidéos de Livio */
+  const LIB = [
+    ['Traction stricte', 'Tirer', 1], ['Traction australienne', 'Tirer', 1], ['Rowing haltère', 'Tirer', 0],
+    ['Pompes', 'Pousser', 1], ['Dips', 'Pousser', 1], ['Développé militaire', 'Pousser', 0],
+    ['Squat gobelet', 'Jambes', 1], ['Fente bulgare', 'Jambes', 0], ['Pistol squat assisté', 'Jambes', 0],
+    ['Soulevé de terre roumain', 'Charnière', 1], ['Hip thrust', 'Charnière', 0],
+    ['Planche', 'Gainage', 1], ['Hollow body', 'Gainage', 1], ['Dead bug', 'Gainage', 0],
+    ['Pigeon', 'Mobilité', 1], ['Suspension passive', 'Mobilité', 1], ['Chat-vache', 'Mobilité', 0], ['Rotation thoracique', 'Mobilité', 0],
+  ].map(([n, f, v], i) => ({ id: 'e' + i, n, f, v: !!v }));
+  const FAM = ['Tirer', 'Pousser', 'Jambes', 'Charnière', 'Gainage', 'Mobilité'];
+  const CUES = {
+    'Traction stricte': ['Épaules basses avant de tirer.', 'Poitrine vers la barre, coudes vers les hanches.', '3 secondes pour descendre, bras tendus en bas.'],
+    'Pompes': ['Mains sous les épaules, doigts écartés.', 'Coudes à 45°, la poitrine touche presque le sol.', 'Serre les fessiers du début à la fin.'],
+    'Squat gobelet': ['Kettlebell collée à la poitrine.', 'Genoux dans l’axe des pieds.', 'Descends tant que ton dos reste droit.'],
+  };
+  /* École : ce que Livio transmet, une leçon courte par semaine */
+  const SCHOOL = [
+    { id: 'warm', t: 'Bien démarrer une séance', d: 'Le warm-up et la mobilité', L: [
+      ['Pourquoi 8 minutes d’échauffement', '3 min', ['Ton corps passe du bureau à l’effort.', 'Moins de blessures, plus de force dès la 1re série.', '8 minutes suffisent.'], 'Montrer des muscle-ups mais pas savoir faire un squat, ça va pas.'],
+      ['Mon warm-up en 6 mouvements', '5 min', ['Cercles d’épaules, chat-vache, fente avec rotation.', 'Squat profond tenu, suspension, gainage.', 'Toujours le même : tu n’as plus à réfléchir.'], ''],
+      ['La mobilité, ton assurance pour durer', '4 min', ['6 minutes en fin de séance.', 'Hanches, épaules, colonne.', 'Le bonus du samedi, si tu as envie.'], 'Tes jambes font partie de ton corps.'],
+    ] },
+    { id: 'train', t: 'Mes principes d’entraînement', d: 'Ce qui fait 80 % du résultat', L: [
+      ['La surcharge progressive', '4 min', ['+1 répétition ou +2 kg, semaine après semaine.', 'Tu notes, tu compares, tu progresses.', 'Petit pas, mais chaque semaine.'], 'Quand tu progresses, c’est toujours plus fun.'],
+      ['La tension avant la charge', '3 min', ['Sentir le muscle avant d’ajouter du poids.', 'Mieux tenir sa traction, mieux gainer.', 'La charge vient ensuite, toute seule.'], ''],
+      ['Le tempo lent', '3 min', ['4 secondes pour monter, 4 pour descendre.', 'Le muscle travaille plus longtemps.', 'Impossible de tricher.'], 'Quand tu fais du lent, il y a plus de bullshit.'],
+      ['3 séances, proches de l’échec', '4 min', ['3 séances full body par semaine.', 'Les 2 dernières répétitions sont dures.', 'Les bonus, c’est pour le plaisir.'], ''],
+    ] },
+    { id: 'philo', t: 'Ma philosophie', d: 'Simple, fun, pour la vie', L: [
+      ['Simple bat optimisé', '4 min', ['Les 5 mouvements de base font le travail.', 'Le reste, c’est du détail.', 'Ce qui est optimisé n’est pas forcément bon.'], 'Si c’était simple et fun, ce serait comment ?'],
+      ['Manger comme nos arrière-grands-parents', '5 min', ['Des produits bruts, qui viennent de la nature.', 'Des couleurs et des fibres dans l’assiette.', 'Écoute ta faim. Zéro calcul.'], 'Je compte pas les calories, je me prends pas la tête et j’ai un bon physique.'],
+      ['Lâcher prise, low cortisol', '4 min', ['Dormir, marcher dehors, voir le soleil.', 'Une séance ratée ne casse rien.', 'Le calme fait aussi progresser.'], ''],
+      ['Une habitude pour 20 ans', '3 min', ['Tu construis une routine que tu aimes.', 'À la fin, tu sais faire seul.', 'Ta relation au sport t’appartient.'], 'Si tu peux pas le tenir toute ta vie, commence pas.'],
+    ] },
+  ];
+  const seen = { 'warm-0': 5, 'warm-1': 5, 'warm-2': 4, 'train-0': 4, 'train-1': 3, 'train-2': 2, 'train-3': 1, 'philo-0': 4, 'philo-1': 3, 'philo-2': 1, 'philo-3': 0 };
+  const tSeen = new Set(['warm-0', 'warm-1', 'warm-2', 'train-0']); // ce que Thomas a déjà vu
+  const WEEK_LESSON = ['train', 1]; // la leçon de la semaine 3 pour Thomas
+
+  const cuesOf = (n) => CUES[n] || ['Contrôle la descente, 3 secondes.', 'Garde le gainage du début à la fin.', 'Amplitude complète, sans élan.'];
+
   // Retour de Livio que Thomas voit sur son écran
   let lastWord = { txt: 'Sur ta traction australienne de vendredi : gainage parfait. Cette semaine, on garde 4 secondes à la descente.', dur: '0:24', fresh: false };
 
@@ -81,76 +164,82 @@
   const waves = (n = 26) => Array.from({ length: n }, (_, i) => `<i style="height:${25 + ((i * 37) % 60)}%;animation-delay:${(i % 7) * 0.09}s"></i>`).join('');
   const dots = (p) => Array.from({ length: p.plan }, (_, i) => `<i class="${i < p.done ? 'on' : ''}"></i>`).join('');
 
-  /* ---------- Vue Livio ---------- */
+  /* ---------- Vue Livio : une liste « À faire », 5 lignes coachés ---------- */
+  let ltab = 'today', libFam = 'Tout', libQ = '';
+  const todoIco = { news: ico.wa, video: '', point: '', meal: '' };
+  function todos() {
+    const L = [];
+    people.filter((p) => p.sig && !p.newsDone).forEach((p) => L.push({ type: 'news', id: 'n-' + p.id, p }));
+    queue.forEach((v) => L.push({ type: 'video', id: v.id, v, p: byId[v.who] }));
+    points.filter((x) => !x.done).forEach((x) => L.push({ type: 'point', id: x.id, x, p: byId[x.who] }));
+    meals.filter((m) => !m.reply).forEach((m) => L.push({ type: 'meal', id: m.id, m, p: byId[m.who] }));
+    return L;
+  }
   function renderCoach() {
-    const done = people.reduce((a, p) => a + p.done, 0), plan = people.reduce((a, p) => a + p.plan, 0);
-    const toCheck = people.filter((p) => p.sig).length;
-    const cards = people.map((p) => {
-      const sig = p.sig
-        ? `<div class="sig ${p.sig.tone}"><b>${esc(p.sig.t)}</b>${esc(p.sig.d)}</div>`
-        : `<div class="sig calm">Tout roule. Dernière nouvelle : ${esc(p.last.toLowerCase())}.</div>`;
-      const act = p.sig
-        ? `<a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(p.msg)}" target="_blank" rel="noopener">${ico.wa}Prendre des nouvelles</a>`
-        : `<button class="btn" data-fiche="${p.id}">Voir la fiche</button>`;
-      return `<article class="cc ${p.sig ? p.sig.tone : ''}" id="cc-${p.id}">
-        <div class="cc-top"><span class="av" style="background:${p.col}">${p.name[0]}</span>
-          <div><b>${p.name}, ${p.age} ans</b><small>${esc(p.job)}</small></div></div>
-        <div class="row"><span class="dots">${dots(p)}</span><span class="nw">${p.done} sur ${p.plan} en 7 jours</span><span class="ph ${p.isNew ? 'new' : ''}">${p.isNew ? 'Nouvelle · ' : ''}Semaine ${p.week} · ${p.phase}</span></div>
+    $('#coach').innerHTML = `<div class="wrap">
+      <nav class="lnav"><button data-lt="today" class="${ltab === 'today' ? 'on' : ''}">Aujourd’hui</button><button data-lt="lib" class="${ltab === 'lib' ? 'on' : ''}">Bibliothèque</button><button data-lt="school" class="${ltab === 'school' ? 'on' : ''}">École</button></nav>
+      ${({ today: coachToday, lib: coachLib, school: coachSchool })[ltab]()}</div>`;
+    $$('#coach [data-lt]').forEach((b) => (b.onclick = () => { ltab = b.dataset.lt; renderCoach(); scrollTo(0, 0); }));
+    ({ today: bindCoach, lib: bindLib, school: bindSchool })[ltab]();
+  }
+  function coachToday() {
+    const L = todos(), watch = people.filter((p) => p.sig).length;
+    const head = (t) => {
+      const p = t.p;
+      if (t.type === 'news') return [`<span class="ti news">${ico.wa}</span>`, `Prendre des nouvelles de ${p.name}`, p.sig.t];
+      if (t.type === 'video') return [`<span class="ti vid"></span>`, `${p.name} · ${t.v.ex}`, `Vidéo · ${t.v.when} · « ${t.v.note} »`];
+      if (t.type === 'point') return [`<span class="ti pt">${body('Face', t.x.k[1])}</span>`, `${p.name} · Point du mois`, `${t.x.w} · 3 photos, poids, 5 mesures`];
+      return [`<span class="ti ml">${plate(t.m.pl)}</span>`, `${p.name} · ${t.m.meal}`, `${t.m.desc} · ${t.m.when}`];
+    };
+    const rows = L.map((t) => { const [i, a, b] = head(t); return `<article class="td t-${t.type}" data-id="${t.id}">
+      <button class="th">${i}<span class="tt"><b>${esc(a)}</b><small>${esc(b)}</small></span>${ico.chev}</button><div class="tb2">${todoBody(t)}</div></article>`; }).join('');
+    const roster = [...people].sort((x, y) => !!y.sig - !!x.sig).map((p) => `<div class="pr" data-p="${p.id}">
+      <button class="prh"><span class="av sm" style="background:${p.col}">${p.name[0]}</span><span class="tt"><b>${p.name}</b><small>Semaine ${p.week}${p.isNew ? ' · nouvelle' : ''}</small></span>
+        <span class="st ${p.sig ? p.sig.tone : 'ok'}">${p.sig ? 'À regarder' : 'Tout va bien'}</span></button>
+      <div class="prb"><div class="row"><span class="dots">${dots(p)}</span><span class="nw">${p.done} séance${p.done > 1 ? 's' : ''} sur ${p.plan} en 7 jours</span></div>
         <p class="quote">« ${esc(p.quote)} »</p>
         <div class="feel">${p.feel.map(([t, c]) => `<span class="chip ${c}">${esc(t)}</span>`).join('')}${p.win ? `<span class="chip win">★ ${esc(p.win)}</span>` : ''}</div>
-        ${sig}
-        <div class="cc-act">${act}</div>
-      </article>`;
-    }).join('');
-
-    $('#coach').innerHTML = `<div class="wrap">
-      <section class="hello"><h1>Bonjour Livio.</h1>
-        <p>On est ${TODAY}. <b>${toCheck} coachés</b> attendent un mot de toi et <b>${queue.length} vidéos</b> attendent ton retour. Le reste roule.</p>
-        <div class="stats">
-          <div class="stat"><b>${done} / ${plan}</b><span>séances faites en 7 jours</span></div>
-          <div class="stat"><b>${queue.length}</b><span>vidéos à regarder</span></div>
-          <div class="stat"><b>${toCheck}</b><span>nouvelles à prendre</span></div>
-          <div class="stat"><b>5</b><span>coachés sur 3 mois</span></div>
-        </div></section>
+        ${p.sig ? `<div class="sig ${p.sig.tone}"><b>${esc(p.sig.t)}</b>${esc(p.sig.d)}</div>` : `<p class="muted sm">Dernière nouvelle : ${esc(p.last.toLowerCase())}.</p>`}
+      </div></div>`).join('');
+    return `<section class="hello"><h1>Bonjour Livio.</h1>
+        <p>${L.length ? `<b>${L.length} choses à faire</b> aujourd’hui. Commence par le haut.` : '<b>Tout est fait.</b> Profite.'}</p></section>
       <div class="grid">
-        <section><div class="h2"><h2>Tes coachés</h2><span>Ceux qui ont besoin de toi en premier.</span></div>
-          <div class="roster">${cards}</div></section>
-        <aside><div class="h2"><h2>À regarder</h2><span>${queue.length} vidéo${queue.length > 1 ? 's' : ''}</span></div>
-          <div class="queue" id="queue">${renderQueue()}</div>
-          ${answered.length ? `<ul class="done-list">${answered.map((a) => `<li>Retour envoyé à ${esc(a)}</li>`).join('')}</ul>` : ''}
-        </aside>
-      </div></div>`;
-    bindCoach();
+        <section><div class="h2"><h2>À faire</h2><span>Une chose à la fois.</span></div>
+          <div class="todo">${rows || '<div class="empty"><b>Tout est fait.</b>Les prochaines demandes arrivent ici.</div>'}</div>
+          ${answered.length ? `<details class="done-d"><summary>Fait aujourd’hui · ${answered.length}</summary><ul class="done-list">${answered.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}</section>
+        <aside><div class="h2"><h2>Tes coachés</h2><span>${watch ? watch + ' à regarder' : 'Tout va bien'}</span></div><div class="roster2">${roster}</div></aside>
+      </div>`;
   }
-
-  function renderQueue() {
-    if (!queue.length) return '<div class="empty"><b>Tout est regardé.</b>Les prochaines vidéos arrivent ici.</div>';
-    return queue.map((v) => {
-      const p = byId[v.who];
-      return `<article class="qi" data-id="${v.id}">
-        <button class="qh"><span class="thumb"><em>${v.dur}</em></span>
-          <span><b>${p.name}${v.isNew ? '<span class="new-dot"></span>' : ''}</b><small>${esc(v.ex)} · ${esc(v.set)} · ${esc(v.when)}</small><p>« ${esc(v.note)} »</p></span></button>
-        <div class="qb">
-          <div class="player"><div class="ov"><span>${p.name} · ${esc(v.ex)}</span><span>${v.dur}</span></div>
-            <div class="fig">${fig}</div><span class="tempo">${esc(v.tempo)}</span><div class="tl"><i></i></div></div>
-          <div class="ctx">${v.ctx.map(([a, b]) => `<span>${esc(a)} : <b>${esc(b)}</b></span>`).join('')}</div>
-          <button class="btn dark wide cmpbtn" data-cmp="${v.id}">Comparer avec ${v.hist.length > 1 ? 'les semaines' : 'la semaine'} d’avant</button>
-          <p class="or">ou réponds en vocal</p>
-          <div class="reply">
-            <div class="rec"><button class="mic" aria-label="Enregistrer une note vocale">${ico.mic}</button><div class="wave">${waves()}</div><span class="t">0:00</span></div>
-            <div class="quick"><button>Belle exécution</button><button>Ralentis la descente</button><button>Gaine plus fort</button><button>On monte la charge</button></div>
-            <textarea placeholder="Ou écris ton retour à ${p.name}…"></textarea>
-            <button class="btn dark send">Envoyer à ${p.name}</button>
-          </div></div>
-      </article>`;
-    }).join('');
+  function todoBody(t) {
+    const p = t.p;
+    if (t.type === 'news') return `<p class="muted">${esc(p.sig.d)}</p><p class="quote">« ${esc(p.quote)} »</p>
+      <textarea class="nmsg">${esc(p.msg)}</textarea>
+      <div class="acts"><a class="btn dark wa2" href="https://wa.me/?text=${encodeURIComponent(p.msg)}" target="_blank" rel="noopener">${ico.wa}Ouvrir WhatsApp</a><button class="btn" data-news="${p.id}">C’est fait</button></div>`;
+    if (t.type === 'video') { const v = t.v; return `
+      <div class="player"><div class="ov"><span>${p.name} · ${esc(v.ex)}</span><span>${v.dur}</span></div>
+        <div class="fig">${fig}</div><span class="tempo">${esc(v.tempo)}</span><div class="tl"><i></i></div></div>
+      <div class="ctx">${v.ctx.map(([a, b]) => `<span>${esc(a)} : <b>${esc(b)}</b></span>`).join('')}</div>
+      <button class="btn dark wide cmpbtn" data-cmp="${v.id}">Comparer et enregistrer mon retour</button>
+      <details class="vocal"><summary>Ou un retour vocal rapide</summary><div class="reply">
+        <div class="rec"><button class="mic" aria-label="Enregistrer une note vocale">${ico.mic}</button><div class="wave">${waves()}</div><span class="t">0:00</span></div>
+        <div class="quick"><button>Belle exécution</button><button>Ralentis la descente</button><button>Gaine plus fort</button><button>On monte la charge</button></div>
+        <textarea placeholder="Ou écris ton retour à ${p.name}…"></textarea>
+        <button class="btn dark send">Envoyer à ${p.name}</button></div></details>`; }
+    if (t.type === 'point') { const x = t.x; return `<p class="quote">« ${esc(x.note)} »</p>
+      <div class="kd">${[0, 1, 4].map((i) => `<div><small>${MES[i][0]}</small><b>${delta(x.from.m[i], x.to.m[i])} ${MES[i][1]}</b><span>depuis la ${x.from.w.toLowerCase()}</span></div>`).join('')}</div>
+      <button class="btn dark wide" data-point="${x.id}">Ouvrir le point de ${p.name}</button>`; }
+    const m = t.m; return `<div class="mealx">${plate(m.pl)}<div><b>${esc(m.desc)}</b><p class="muted sm">${esc(m.meal)} · ${esc(m.when)}</p></div></div>
+      <div class="quick tips">${MEAL_TIPS.map((x) => `<button>${x}</button>`).join('')}</div>
+      <textarea class="mtxt" placeholder="Un mot à ${p.name}, si tu veux…"></textarea>
+      <button class="btn dark wide" data-meal="${m.id}">Répondre à ${p.name}</button>`;
   }
-
   function bindCoach() {
-    $$('.qi').forEach((el) => {
+    const one = (sel, head) => $$(sel).forEach((el) => ($(head, el).onclick = () => { const was = el.classList.contains('open'); $$(sel + '.open').forEach((o) => o.classList.remove('open')); if (!was) el.classList.add('open'); }));
+    one('.td', '.th'); one('.pr', '.prh');
+    const done = (el, msg, fn) => { el.classList.add('gone'); setTimeout(() => { fn(); answered.unshift(msg); renderCoach(); }, 350); };
+    $$('.td.t-video').forEach((el) => {
       const v = queue.find((x) => x.id === el.dataset.id);
-      $('.qh', el).onclick = () => { const was = el.classList.contains('open'); $$('.qi.open').forEach((o) => o.classList.remove('open')); if (!was) el.classList.add('open'); };
-      const rec = $('.rec', el), mic = $('.mic', el), t = $('.t', el), ta = $('textarea', el);
+      const rec = $('.rec', el), mic = $('.mic', el), t = $('.t', el), ta = $('.reply textarea', el);
       let s = 0, k = null;
       mic.onclick = () => {
         if (k) { clearInterval(k); k = null; rec.classList.remove('on'); rec.classList.add('ready'); mic.classList.remove('on'); mic.innerHTML = ico.mic; return; }
@@ -163,24 +252,160 @@
         if (!s && !ta.value.trim()) { toast('Enregistre une note vocale ou écris un mot.'); return; }
         const p = byId[v.who];
         if (p.id === 'thomas') lastWord = { txt: ta.value.trim() || 'Note vocale de Livio sur ta vidéo.', dur: `0:${String(Math.max(s, 8)).padStart(2, '0')}`, fresh: true };
-        el.classList.add('gone');
-        setTimeout(() => { queue.splice(queue.indexOf(v), 1); answered.unshift(`${p.name} · ${v.ex}`); renderCoach(); }, 380);
-        toast(`Retour envoyé à ${p.name} sur WhatsApp.`);
+        done(el, `Vocal à ${p.name} · ${v.ex}`, () => queue.splice(queue.indexOf(v), 1)); toast(`Retour envoyé à ${p.name}.`);
       };
     });
-    $$('[data-fiche]').forEach((b) => (b.onclick = () => toast('La fiche coaché arrive à la prochaine étape.')));
+    $$('.td.t-news').forEach((el) => {
+      const ta = $('.nmsg', el), a = $('.wa2', el);
+      ta.oninput = () => (a.href = 'https://wa.me/?text=' + encodeURIComponent(ta.value));
+    });
+    $$('[data-news]').forEach((b) => (b.onclick = () => { const p = byId[b.dataset.news]; done(b.closest('.td'), `Nouvelles prises · ${p.name}`, () => (p.newsDone = true)); }));
+    $$('.td.t-meal').forEach((el) => {
+      $$('.tips button', el).forEach((b) => (b.onclick = () => b.classList.toggle('on')));
+      $('[data-meal]', el).onclick = () => {
+        const m = meals.find((x) => x.id === el.dataset.id), p = byId[m.who];
+        const tips = $$('.tips button.on', el).map((b) => b.textContent), txt = $('.mtxt', el).value.trim();
+        if (!tips.length && !txt) { toast('Choisis un conseil ou écris un mot.'); return; }
+        m.reply = [tips.join('. '), txt].filter(Boolean).join('. ') + '.';
+        done(el, `Assiette de ${p.name}`, () => {}); toast(`Réponse envoyée à ${p.name}.`);
+      };
+    });
     $$('[data-cmp]').forEach((b) => (b.onclick = () => openCompare(queue.find((x) => x.id === b.dataset.cmp))));
+    $$('[data-point]').forEach((b) => (b.onclick = () => openPoint(points.find((x) => x.id === b.dataset.point))));
+  }
+
+  /* ---------- Bibliothèque ---------- */
+  function coachLib() {
+    const nv = LIB.filter((e) => e.v).length;
+    const list = LIB.filter((e) => (libFam === 'Tout' || e.f === libFam) && e.n.toLowerCase().includes(libQ.toLowerCase()));
+    return `<section class="hello"><h1>Bibliothèque.</h1>
+        <p>Plus de 800 exercices de départ, issus d’une base libre de droits. <b>${nv} ont déjà ta vidéo.</b> Les autres attendent la tienne.</p></section>
+      <div class="libbar"><input id="libQ" type="search" placeholder="Chercher un exercice" value="${esc(libQ)}">
+        <div class="fams">${['Tout', ...FAM].map((f) => `<button class="${f === libFam ? 'on' : ''}" data-fam="${f}">${f}</button>`).join('')}</div>
+        <button class="btn dark" id="addEx">+ Ajouter un exercice</button></div>
+      <div class="lib">${list.map((e) => `<button class="ex ${e.v ? '' : 'free'} ${e.isNew ? 'fresh' : ''}" data-ex="${e.id}">
+        <span class="exv">${fig}${e.v ? '' : '<em>Photo de la base</em>'}</span>
+        <b>${esc(e.n)}</b><small>${e.f}</small><span class="badge">${e.isNew ? 'Nouveau · ta vidéo' : e.v ? 'Ta vidéo' : 'À filmer'}</span></button>`).join('') || '<div class="empty"><b>Rien trouvé.</b>Ajoute-le en 1 minute.</div>'}</div>`;
+  }
+  function bindLib() {
+    const q = $('#libQ'); q.oninput = () => { libQ = q.value; renderCoach(); const n = $('#libQ'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
+    $$('[data-fam]').forEach((b) => (b.onclick = () => { libFam = b.dataset.fam; renderCoach(); }));
+    $$('[data-ex]').forEach((b) => (b.onclick = () => openEx(LIB.find((e) => e.id === b.dataset.ex))));
+    $('#addEx').onclick = () => openAdd();
+  }
+  function modal(html, cls = '') {
+    const el = document.createElement('div'); el.className = 'cmp-ov'; el.id = 'mOv';
+    el.innerHTML = `<div class="cmp m2 ${cls}">${html}</div>`; document.body.appendChild(el); document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => el.classList.add('on'));
+    const close = () => { el.classList.remove('on'); document.body.style.overflow = ''; removeEventListener('keydown', esck); setTimeout(() => el.remove(), 300); };
+    const esck = (e) => e.key === 'Escape' && close(); addEventListener('keydown', esck);
+    el.onclick = (e) => e.target === el && close(); $$('.x', el).forEach((b) => (b.onclick = close));
+    return { el, close };
+  }
+  function openEx(e) {
+    const others = LIB.filter((x) => x.f === e.f && x.id !== e.id).map((x) => x.n);
+    const { el, close } = modal(`<header class="cmp-h"><div><small>${e.f}</small><b>${esc(e.n)}</b></div><button class="x" aria-label="Fermer">×</button></header>
+      <div class="exd"><div class="pv ${e.v ? 'lv' : ''}"><div class="fig" data-a="1">${fig}</div><div class="ov"><span>${e.v ? 'Ta vidéo · 0:35' : 'Photo de la base libre'}</span></div></div>
+        <div><span class="lbl">Les 3 consignes</span><ul class="cues">${cuesOf(e.n).map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+          <span class="lbl">Alternatives</span><p class="alt">Plus facile : <b>${esc(others[0] || '·')}</b><br>Plus dur : <b>${esc(others[1] || '·')}</b></p>
+          ${e.v ? '<p class="muted sm">Utilisé dans 3 programmes. Tes coachés voient ta vidéo pendant la séance.</p>'
+            : '<p class="muted sm">Texte et photo viennent de la base libre. Ta vidéo les remplacera.</p><button class="btn dark wide" id="filmEx">Filmer ma démo</button>'}</div></div>`);
+    const f = $('#filmEx', el); if (f) f.onclick = () => { close(); setTimeout(() => openAdd(e), 320); };
+  }
+  function openAdd(base) {
+    const opts = LIB.map((x) => `<option>${esc(x.n)}</option>`).join('');
+    const { el, close } = modal(`<header class="cmp-h"><div><small>Bibliothèque</small><b>${base ? 'Ta démo · ' + esc(base.n) : 'Ajouter un exercice'}</b></div><button class="x" aria-label="Fermer">×</button></header>
+      <div class="addf">
+        <div class="stp"><span>1</span><div><b>Ta vidéo</b><p class="muted sm">30 secondes, de profil, au tempo que tu demandes.</p>
+          <div class="acts"><button class="btn up" data-up="film">${ico.cam}Filmer</button><button class="btn up" data-up="file">Importer une vidéo</button></div><div class="upz"><i></i><span></span></div></div></div>
+        <div class="stp"><span>2</span><div><b>Le nom et la famille</b><input id="exN" value="${base ? esc(base.n) : ''}" placeholder="Ex. Traction en pronation">
+          <div class="fams sm">${FAM.map((f) => `<button class="${base && base.f === f ? 'on' : ''}" data-af="${f}">${f}</button>`).join('')}</div></div></div>
+        <div class="stp"><span>3</span><div><b>Tes 3 consignes</b>${[0, 1, 2].map((i) => `<input class="cu" placeholder="Consigne ${i + 1}" value="${base ? esc(cuesOf(base.n)[i]) : ''}">`).join('')}</div></div>
+        <div class="stp"><span>4</span><div><b>Les alternatives</b><label>Plus facile<select>${opts}</select></label><label>Plus dur<select>${opts}</select></label></div></div>
+        <button class="btn dark wide" id="saveEx">Enregistrer dans la bibliothèque</button></div>`);
+    let fam = base ? base.f : null, vid = false;
+    $$('[data-af]', el).forEach((b) => (b.onclick = () => { fam = b.dataset.af; $$('[data-af]', el).forEach((x) => x.classList.toggle('on', x === b)); }));
+    $$('[data-up]', el).forEach((b) => (b.onclick = () => {
+      const z = $('.upz', el); z.classList.add('on'); $('span', z).textContent = 'Envoi…'; requestAnimationFrame(() => ($('i', z).style.width = '100%'));
+      setTimeout(() => { vid = true; $('span', z).textContent = 'Vidéo prête · 0:32'; z.classList.add('ok'); }, 1500);
+    }));
+    $('#saveEx', el).onclick = () => {
+      const n = $('#exN', el).value.trim();
+      if (!n || !fam) { toast('Donne un nom et une famille.'); return; }
+      if (!vid) { toast('Ajoute ta vidéo d’abord.'); return; }
+      if (base) { base.v = true; base.isNew = true; } else LIB.unshift({ id: 'e' + Date.now(), n, f: fam, v: true, isNew: true });
+      libFam = 'Tout'; libQ = ''; close(); renderCoach(); toast(`${n} est dans ta bibliothèque.`);
+    };
+  }
+
+  function coachSchool() {
+    return `<section class="hello"><h1>École.</h1>
+        <p>Ce que tu transmets, une fois pour toutes. Chaque coaché reçoit <b>1 leçon courte par semaine</b>, au bon moment de son programme.</p></section>
+      ${SCHOOL.map((m) => `<section class="mod"><div class="h2"><h2>${esc(m.t)}</h2><span>${esc(m.d)}</span></div>
+        <div class="lessons">${m.L.map(([t, d], i) => { const n = seen[m.id + '-' + i]; return `<div class="les"><span class="lv-ico">${ico.play}</span><span class="tt"><b>${esc(t)}</b><small>Vidéo · ${d}</small></span>
+          <span class="seen"><span class="dots">${people.map((_, j) => `<i class="${j < n ? 'on' : ''}"></i>`).join('')}</span>${n} sur 5 l’ont vue</span></div>`; }).join('')}
+          <button class="addles" data-addles="${m.id}">+ Ajouter une leçon</button></div></section>`).join('')}`;
+  }
+  function bindSchool() {
+    $$('[data-addles]').forEach((b) => (b.onclick = () => {
+      const m = SCHOOL.find((x) => x.id === b.dataset.addles);
+      const { el, close } = modal(`<header class="cmp-h"><div><small>${esc(m.t)}</small><b>Nouvelle leçon</b></div><button class="x" aria-label="Fermer">×</button></header>
+        <div class="addf"><div class="stp"><span>1</span><div><b>Ta vidéo</b><p class="muted sm">2 à 5 minutes, face caméra. Comme un message à tes coachés.</p>
+          <div class="acts"><button class="btn up" data-up>${ico.cam}Filmer</button><button class="btn up" data-up>Importer</button></div><div class="upz"><i></i><span></span></div></div></div>
+        <div class="stp"><span>2</span><div><b>Le titre</b><input id="lt" placeholder="Ex. Pourquoi je dis non aux compléments"></div></div>
+        <div class="stp"><span>3</span><div><b>Les 3 choses à retenir</b>${[1, 2, 3].map((i) => `<input placeholder="À retenir ${i}">`).join('')}</div></div>
+        <div class="stp"><span>4</span><div><b>Quand l’envoyer</b><div class="fams sm"><button class="on">Semaine 1</button><button>Semaine 4</button><button>Semaine 8</button><button>Tout de suite</button></div></div></div>
+        <button class="btn dark wide" id="saveL">Ajouter à l’école</button></div>`);
+      $$('.fams button', el).forEach((x) => (x.onclick = () => $$('.fams button', el).forEach((y) => y.classList.toggle('on', y === x))));
+      $$('[data-up]', el).forEach((x) => (x.onclick = () => { const z = $('.upz', el); z.classList.add('on'); requestAnimationFrame(() => ($('i', z).style.width = '100%')); $('span', z).textContent = 'Envoi…'; setTimeout(() => { z.classList.add('ok'); $('span', z).textContent = 'Vidéo prête · 3:12'; }, 1500); }));
+      $('#saveL', el).onclick = () => { const t = $('#lt', el).value.trim(); if (!t) { toast('Donne un titre à ta leçon.'); return; } m.L.push([t, '3 min', ['', '', ''], '']); seen[m.id + '-' + (m.L.length - 1)] = 0; close(); renderCoach(); toast('Leçon ajoutée à l’école.'); };
+    }));
+  }
+
+  /* ---------- Point du mois, côté Livio ---------- */
+  function openPoint(x) {
+    const p = byId[x.who]; let pose = 'Face';
+    const { el, close } = modal(`<header class="cmp-h"><div><small>Point du mois · ${x.w}</small><b>${p.name}</b></div><button class="x" aria-label="Fermer">×</button></header>
+      <div class="cmp-b"><section>
+        <div class="poses">${['Face', 'Profil', 'Dos'].map((q) => `<button class="${q === pose ? 'on' : ''}" data-pose="${q}">${q}</button>`).join('')}</div>
+        <div class="pair ph2" id="phs"></div>
+        <table class="mes"><tr><th></th><th>${x.from.w}</th><th>${x.w}</th><th>Écart</th></tr>
+          ${MES.map(([l, u], i) => `<tr><td>${l}</td><td>${num(x.from.m[i])} ${u}</td><td>${num(x.to.m[i])} ${u}</td><td class="dl">${delta(x.from.m[i], x.to.m[i])}</td></tr>`).join('')}</table>
+      </section>
+      <aside class="side" id="pside"><h3>Ton retour</h3><p class="hint">${p.name} : « ${esc(x.note)} »</p>
+        <div class="quick tips">${['Belle évolution', 'C’est du muscle', 'Le miroir parle', 'On garde le cap'].map((t) => `<button>${t}</button>`).join('')}</div>
+        <textarea id="ptxt">${x.who === 'karim' ? '+2,2 kg et un tour de taille identique : c’est du muscle. Les bras +2,5 cm. Oui, tu es plus large des épaules.' : ''}</textarea>
+        <button class="btn dark wide" id="psend">Envoyer à ${p.name}</button></aside></div>`, 'pt');
+    const draw = () => { $('#phs', el).innerHTML = [[x.from.w, x.k[0]], [x.w, x.k[1]]].map(([w, k], i) => `<div class="photo ${i ? 'now' : ''}">${body(pose, k)}<span>${w}</span></div>`).join(''); };
+    draw();
+    $$('[data-pose]', el).forEach((b) => (b.onclick = () => { pose = b.dataset.pose; $$('[data-pose]', el).forEach((y) => y.classList.toggle('on', y === b)); draw(); }));
+    $$('.tips button', el).forEach((b) => (b.onclick = () => { const t = $('#ptxt', el); t.value = (t.value ? t.value.trim() + ' ' : '') + b.textContent + '.'; }));
+    $('#psend', el).onclick = () => {
+      const msg = `Hey ${p.name} ! J’ai regardé ton point du mois, mon retour est dans l’appli : https://liviohans.com/c/${p.id}-point`;
+      $('#pside', el).innerHTML = `<div class="okc">${ico.check}</div><h3>C’est dans l’appli de ${p.name}.</h3>
+        <div class="wa-prev"><small>Message WhatsApp prêt</small><p>${esc(msg)}</p></div>
+        <a class="btn dark wide wa2" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ico.wa}Prévenir ${p.name} sur WhatsApp</a>
+        <button class="lnk x" style="margin-top:12px">Fermer</button>`;
+      x.done = true; answered.unshift(`Point du mois · ${p.name}`);
+      $$('.x', el).forEach((b) => (b.onclick = () => { close(); renderCoach(); }));
+      if (x.who === 'thomas') thomasPoint.reply = $('#ptxt', el) ? '' : 'Livio a regardé ton point.';
+    };
   }
 
   /* ---------- Vue coaché ---------- */
   let screen = 'today';
+  const SCREENS = () => ({ today: cToday, session: cSession, feedback: cFeedback, fin: cFin, meals: cMeals, progress: cProgress, point: cPoint, learn: cLearn, lesson: cLesson });
+  const TABS = [['today', 'Aujourd’hui', '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'], ['meals', 'Assiettes', '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5"/>'],
+    ['progress', 'Progrès', '<path d="M4 18h3v-6H4zm6.5 0h3V8h-3zM17 18h3V4h-3z"/>'], ['learn', 'Apprendre', '<path d="M12 4 2 9l10 5 8-4v6h2V9zM6 13v4l6 3 6-3v-4l-6 3z"/>']];
+  const tabbar = () => TABS.map(([k, l, svg]) => `<button class="${screen === k ? 'on' : ''}" data-go="${k}"><svg viewBox="0 0 24 24">${svg}</svg>${l}</button>`).join('');
   function renderClient() {
-    const body = { today: cToday, session: cSession, feedback: cFeedback, fin: cFin }[screen]();
+    const body = SCREENS()[screen]();
+    const tabs = TABS.some(([k]) => k === screen);
     $('#client').innerHTML = `<div class="stagec">
       <div class="aside-note"><h2>Ce que voit Thomas sur son téléphone.</h2>
-        <p>Il ouvre l’appli, fait sa séance, filme une série et dit à Livio comment il s’est senti.</p>
-        <ul><li>Échauffement et mobilité à chaque séance.</li><li>4 exercices de base, avec l’objectif du jour.</li><li>Aucun chiffre à remplir chaque jour.</li></ul></div>
-      <div class="phone"><div class="notch"></div><div class="scr slide" id="scr">${body}</div></div></div>`;
+        <p>4 onglets, une seule chose à faire à la fois.</p>
+        <ul><li><b>Aujourd’hui</b> : la séance, le dernier mot de Livio.</li><li><b>Assiettes</b> : une photo, Livio répond.</li><li><b>Progrès</b> : le point du mois, photos, poids, mesures.</li><li><b>Apprendre</b> : l’école de Livio, 1 leçon par semaine.</li></ul></div>
+      <div class="phone ${tabs ? 'has-tabs' : ''}"><div class="notch"></div><div class="scr slide" id="scr">${body}</div>${tabs ? `<nav class="tabs">${tabbar()}</nav>` : ''}</div></div>`;
     bindClient();
   }
 
@@ -202,9 +427,60 @@
       <div class="card" ${lastWord.video ? 'hidden' : ''}><span class="lbl">${lastWord.fresh ? 'Nouveau · ' : ''}Le dernier mot de Livio</span>
         <div class="voice"><img src="/livio/img/livio.jpg" alt=""><button class="play" aria-label="Écouter">${ico.play}</button><div class="wave">${waves(22)}</div><span class="t">${lastWord.dur}</span></div>
         <p class="lv-txt">« ${esc(lastWord.txt)} »</p></div>
-      <div class="card"><span class="lbl">Ta progression · traction australienne</span>
+      ${(() => { const [mid, li] = WEEK_LESSON, m = SCHOOL.find((x) => x.id === mid), l = m.L[li]; const k = mid + '-' + li;
+        return tSeen.has(k) ? '' : `<button class="card lesw" data-lesson="${k}"><span class="lbl">La leçon de la semaine</span><span class="lesrow"><span class="lv-ico">${ico.play}</span><span class="tt"><b>${esc(l[0])}</b><small>${esc(m.t)} · ${l[1]}</small></span></span></button>`; })()}`;
+  }
+
+  function cMeals() {
+    return `<div class="c-hi"><small>Pas de calories, pas de pesée</small><h1>Tes assiettes.</h1></div>
+      <p class="muted intro2">Une photo, Livio te répond. Il regarde les couleurs, les fibres et le fait maison.</p>
+      <button class="btn dark wide" id="snap">${ico.cam}Prendre mon assiette en photo</button>
+      <div class="meals">${thomasMeals.map((m) => `<div class="meal">${plate(m.pl)}<div><small>${esc(m.day)} · ${esc(m.meal)}</small><b>${esc(m.desc)}</b>
+        ${m.reply ? `<p class="lvr"><img src="/livio/img/livio.jpg" alt="">${esc(m.reply)}</p>` : '<p class="wait">Livio regarde ton assiette.</p>'}</div></div>`).join('')}</div>`;
+  }
+
+  function cProgress() {
+    const last = thomasPoint || null, pose = st.pose || 'Face';
+    const ph = [[thomasStart.w, 1], last ? ['Aujourd’hui', 0.95] : null].map((x, i) => x ? `<div class="photo ${i ? 'now' : ''}">${body(pose, x[1])}<span>${x[0]}</span></div>` : `<div class="photo empty2"><span>Semaine 5</span><p>Ton prochain point</p></div>`).join('');
+    return `<div class="c-hi"><small>Semaine 3 sur 12</small><h1>Tes progrès.</h1></div>
+      <div class="card"><span class="lbl">Le point du mois</span>
+        ${last ? '<p><b>Envoyé à Livio aujourd’hui.</b> Il te répond sous 48 h.</p>' : `<p><b>Prochain : lundi 14 décembre.</b> 3 photos, ton poids et 5 mesures. 5 minutes.</p><button class="btn dark wide" data-go="point" style="margin-top:12px">Le faire maintenant</button>`}</div>
+      <div class="card"><span class="lbl">Dans le miroir</span>
+        <div class="poses sm">${['Face', 'Profil', 'Dos'].map((q) => `<button class="${q === pose ? 'on' : ''}" data-cpose="${q}">${q}</button>`).join('')}</div>
+        <div class="pair ph2">${ph}</div></div>
+      <div class="card"><span class="lbl">Tes mesures</span>
+        <table class="mes sm"><tr><th></th><th>Départ</th>${last ? '<th>Auj.</th><th>Écart</th>' : ''}</tr>
+          ${MES.map(([l, u], i) => `<tr><td>${l}</td><td>${num(thomasStart.m[i])} ${u}</td>${last ? `<td>${num(last.m[i])}</td><td class="dl">${delta(thomasStart.m[i], last.m[i])}</td>` : ''}</tr>`).join('')}</table>
+        <p class="muted sm" style="margin-top:10px">Le poids bouge avec l’eau et le muscle. Regarde surtout le tour de taille et le miroir.</p></div>
+      <div class="card"><span class="lbl">Ta force · traction australienne</span>
         <div class="prog">${[['S1', 6, 50], ['S2', 7, 70], ['S3', 8, 95]].map(([w, r, h]) => `<div><i style="height:${h * 0.42}px"></i>${w} · ${r}</div>`).join('')}</div>
-        <p class="muted" style="font-size:13px">3 × 6 en semaine 1, 3 × 8 aujourd’hui. Même tempo, 4 secondes.</p></div>`;
+        <p class="muted sm">3 × 6 en semaine 1, 3 × 8 aujourd’hui. Même tempo, 4 secondes.</p></div>`;
+  }
+
+  function cPoint() {
+    const shots = st.shots || {}, def = [81.6, 90, 100, 103.5, 34.5, 58];
+    return `<div class="top2"><button class="back" data-go="progress" aria-label="Retour">${ico.back}</button><div><b>Point du mois</b><small>5 minutes · le matin, à jeun, c’est l’idéal</small></div></div>
+      <div class="card"><span class="lbl">3 photos · même endroit, même lumière</span>
+        <div class="shots">${['Face', 'Profil', 'Dos'].map((q) => `<button class="shot ${shots[q] ? 'ok' : ''}" data-shot="${q}">${shots[q] ? body(q, 0.95) : ico.cam}<span>${q}</span></button>`).join('')}</div></div>
+      <div class="card"><span class="lbl">Ton poids et 5 mesures</span>
+        <div class="minputs">${MES.map(([l, u], i) => `<label>${l}<span><input inputmode="decimal" value="${num(def[i])}" data-m="${i}"> ${u}</span><small>départ ${num(thomasStart.m[i])}</small></label>`).join('')}</div></div>
+      <button class="btn dark wide" id="sendPt">Envoyer à Livio</button>`;
+  }
+
+  function cLearn() {
+    return `<div class="c-hi"><small>L’école de Livio</small><h1>Apprendre.</h1></div>
+      ${SCHOOL.map((m) => `<div class="card"><span class="lbl">${esc(m.t)}</span>
+        ${m.L.map(([t, d], i) => { const k = m.id + '-' + i, w = k === WEEK_LESSON.join('-'); return `<button class="lesrow ${tSeen.has(k) ? 'seen' : ''} ${w ? 'wk' : ''}" data-lesson="${k}"><span class="lv-ico">${tSeen.has(k) ? ico.check : ico.play}</span><span class="tt"><b>${esc(t)}</b><small>${w ? 'Cette semaine · ' : ''}${d}</small></span></button>`; }).join('')}</div>`).join('')}`;
+  }
+
+  function cLesson() {
+    const [mid, i] = st.lesson.split('-'), m = SCHOOL.find((x) => x.id === mid), [t, d, pts, q] = m.L[+i];
+    return `<div class="top2"><button class="back" data-go="learn" aria-label="Retour">${ico.back}</button><div><b>${esc(m.t)}</b><small>Vidéo · ${d}</small></div></div>
+      <button class="lesvid"><img src="/livio/img/livio.jpg" alt=""><em>${ico.play}</em><span>${d}</span></button>
+      <h2 class="lesh">${esc(t)}</h2>
+      ${q ? `<p class="lv-txt">« ${esc(q)} »</p>` : ''}
+      <div class="card"><span class="lbl">À retenir</span><ul class="cues">${pts.filter(Boolean).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      <button class="btn dark wide" id="lesDone">${tSeen.has(st.lesson) ? 'Déjà vue' : 'C’est vu'}</button>`;
   }
 
   function cSession() {
@@ -282,6 +558,22 @@
       }, 1700);
     }));
     $$('#client [data-pick]').forEach((b) => (b.onclick = () => { const k = b.dataset.pick; st.word = ($('#word') || {}).value || st.word; st[k] = st[k] === b.textContent ? null : b.textContent; keep(); }));
+    $$('#client [data-lesson]').forEach((b) => (b.onclick = () => { st.lesson = b.dataset.lesson; go('lesson'); }));
+    const ld = $('#lesDone'); if (ld) ld.onclick = () => { if (!tSeen.has(st.lesson)) { tSeen.add(st.lesson); seen[st.lesson] = (seen[st.lesson] || 0) + 1; toast('Leçon vue. Livio le voit aussi.'); } go('learn'); };
+    $$('#client [data-cpose]').forEach((b) => (b.onclick = () => { st.pose = b.dataset.cpose; keep(); }));
+    $$('#client [data-shot]').forEach((b) => (b.onclick = () => { st.shots = st.shots || {}; st.shots[b.dataset.shot] = true; keep(); }));
+    const sp = $('#sendPt'); if (sp) sp.onclick = () => {
+      if (Object.keys(st.shots || {}).length < 3) { toast('Il manque des photos.'); return; }
+      const m = $$('#client [data-m]').map((x) => parseFloat(x.value.replace(',', '.')) || 0);
+      thomasPoint = { m };
+      points.unshift({ id: 'pt', who: 'thomas', w: 'Semaine 3', when: 'À l’instant', from: { w: 'Semaine 1', m: thomasStart.m }, to: { m }, k: [1, 0.95], note: 'Je sens que ça bouge au niveau du ventre.' });
+      go('progress'); toast('Point envoyé à Livio.');
+    };
+    const snap = $('#snap'); if (snap) snap.onclick = () => {
+      if (thomasMeals[0].id === 'tm0') { toast('Ton assiette est déjà chez Livio.'); return; }
+      const m = { id: 'tm0', who: 'thomas', meal: 'Déjeuner', day: 'Aujourd’hui', when: 'À l’instant', desc: 'Omelette, épinards, pain complet', pl: 'omelette' };
+      thomasMeals.unshift(m); meals.unshift(m); keep(); toast('Photo envoyée à Livio.');
+    };
     const send = $('#sendFb');
     if (send) send.onclick = () => {
       st.word = $('#word').value.trim();
@@ -298,25 +590,31 @@
     };
   }
   function nextOpen(i) { for (let j = i + 1; j < session.blocks.length; j++) if (!st.done[j]) return j; return -1; }
-  function keep() { const y = $('#scr').scrollTop; const body = { today: cToday, session: cSession, feedback: cFeedback, fin: cFin }[screen](); const s = $('#scr'); s.classList.remove('slide'); s.innerHTML = body; s.scrollTop = y; bindClient(); }
+  function keep() { const y = $('#scr').scrollTop; const body = SCREENS()[screen](); const s = $('#scr'); s.classList.remove('slide'); s.innerHTML = body; s.scrollTop = y; bindClient(); }
 
   /* ---------- Comparer : façon logiciel de montage ---------- */
-  const cmp = { v: null, clips: [], sel: 0, t: 0, play: true, speed: 1, raf: 0, last: 0, rec: null, recS: 0, done: false };
+  const cmp = { v: null, clips: [], A: 0, B: 0, t: 0, play: true, speed: 1, raf: 0, last: 0, rec: null, recS: 0, stage: 'edit' };
   const DUR = 16; // 2 répétitions lentes
   const fmt = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
+  const shortLink = (p) => `liviohans.com/c/${p.id}-${Math.random().toString(36).slice(2, 6)}`;
 
   function openCompare(v) {
     const p = byId[v.who];
-    cmp.v = v; cmp.sel = v.hist.length - 1; cmp.t = 0; cmp.play = true; cmp.speed = 1; cmp.done = false; cmp.recS = 0;
-    cmp.clips = [...v.hist.map(([w, d, a]) => ({ w, d, a, who: p.name })), { w: 'Ta démo', d: `${v.ex} · ${v.tempo.toLowerCase()}`, a: 1, demo: true, who: 'Livio' }];
+    cmp.v = v; cmp.t = 0; cmp.play = true; cmp.speed = 1; cmp.stage = 'edit'; cmp.recS = 0;
+    cmp.clips = [
+      ...v.hist.map(([w, d, a]) => ({ w, d, a, tag: 'Avant' })),
+      { w: v.now[0], d: v.now[1], a: v.amp || 1, tag: 'Aujourd’hui', now: true },
+      { w: 'Ta démo', d: `${v.ex} · ${v.tempo.toLowerCase()}`, a: 1, tag: 'Démo de Livio', demo: true },
+    ];
+    cmp.A = v.hist.length - 1; cmp.B = v.hist.length;
     const el = document.createElement('div'); el.className = 'cmp-ov'; el.id = 'cmpOv';
     el.innerHTML = `<div class="cmp">
       <header class="cmp-h"><div><small>Comparer</small><b>${p.name} · ${esc(v.ex)}</b></div>
-        <span class="keys"><kbd>←</kbd><kbd>→</kbd> changer de vidéo <kbd>Espace</kbd> lecture <kbd>Échap</kbd> fermer</span>
+        <span class="keys"><kbd>←</kbd><kbd>→</kbd> gauche <kbd>⇧</kbd>+<kbd>←</kbd><kbd>→</kbd> droite <kbd>Espace</kbd> lecture <kbd>Échap</kbd> fermer</span>
         <button class="x" aria-label="Fermer">×</button></header>
       <div class="cmp-b">
         <section class="stage" id="stage">
-          <div class="pair"><div class="pan" id="panA"></div><div class="pan now" id="panB"></div>
+          <div class="pair"><div class="pan" id="panA" data-slot="A"></div><div class="pan" id="panB" data-slot="B"></div>
             <div class="cam"><img src="/livio/img/livio.jpg" alt=""><span><i></i><b id="recT">0:00</b></span></div></div>
           <div class="tr">
             <button class="tb" id="tPlay" aria-label="Lecture">${ico.pause}</button>
@@ -324,7 +622,7 @@
             <div class="scrub" id="scrub"><i id="scrubI"></i></div><span class="tc" id="tc">0:00</span>
             <div class="spd"><button data-s=".5">0,5×</button><button data-s="1" class="on">1×</button></div>
           </div>
-          <div class="tl2"><div class="tl-lab"><span>Ses vidéos</span><span>Tes démos</span></div><div class="track" id="track"></div></div>
+          <div class="tl2"><div class="tl-lab"><span>Glisse une vidéo sur la gauche ou la droite</span><span>${cmp.clips.length} vidéos</span></div><div class="track" id="track"></div></div>
         </section>
         <aside class="side" id="side"></aside>
       </div></div>`;
@@ -349,26 +647,51 @@
   function keys(e) {
     if (e.target.matches('textarea')) return;
     if (e.key === 'Escape') closeCompare();
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); pick((cmp.sel + (e.key === 'ArrowRight' ? 1 : -1) + cmp.clips.length) % cmp.clips.length); }
-    else if (e.key === ' ') { e.preventDefault(); $('#tPlay').click(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault(); const k = e.shiftKey ? 'B' : 'A', n = cmp.clips.length;
+      setSlot(k, (cmp[k] + (e.key === 'ArrowRight' ? 1 : -1) + n) % n);
+    } else if (e.key === ' ') { e.preventDefault(); $('#tPlay').click(); }
   }
   function step(d) { cmp.play = false; $('#tPlay').innerHTML = ico.play; cmp.t = (cmp.t + d / 30 + DUR) % DUR; draw(); }
-  function pick(i) { cmp.sel = i; renderPanels(); }
-  function pan(c, tag) {
+  function setSlot(k, i) { cmp[k] = i; renderPanels(); const pn = $('#pan' + k); pn.classList.remove('flash'); void pn.offsetWidth; pn.classList.add('flash'); }
+  function pan(c, side) {
     return `<div class="pv ${c.demo ? 'lv' : ''}"><div class="fig" data-a="${c.a}">${fig}</div>
-      <div class="ov"><span>${c.demo ? 'Livio' : esc(c.w)}</span></div><span class="tg">${tag}</span><span class="cap2">${esc(c.d)}</span></div>`;
+      <div class="ov"><span>${side} · ${c.demo ? 'Livio' : esc(c.w)}</span></div><span class="tg ${c.now ? 'now' : ''}">${c.tag}</span><span class="cap2">${esc(c.d)}</span>
+      <div class="drop">Déposer à ${side.toLowerCase()}</div></div>`;
   }
   function renderPanels() {
-    const v = cmp.v, c = cmp.clips[cmp.sel];
-    $('#panA').innerHTML = pan(c, c.demo ? 'Comme Livio' : 'Avant');
-    $('#panB').innerHTML = pan({ w: v.now[0], d: v.now[1], a: v.amp || 1, who: byId[v.who].name }, 'Aujourd’hui');
-    $('#track').innerHTML = cmp.clips.map((k, i) => `<button class="clip ${k.demo ? 'lv' : ''} ${i === cmp.sel ? 'on' : ''}" data-i="${i}" style="flex:${k.demo ? 1 : 1.3}"><b>${esc(k.w)}</b><small>${esc(k.d)}</small></button>`).join('')
-      + `<div class="clip pin" style="flex:1.3"><b>${esc(v.now[0])}</b><small>Aujourd’hui · à droite</small></div>`;
-    $$('#track .clip[data-i]').forEach((b) => (b.onclick = () => pick(+b.dataset.i)));
+    $('#panA').innerHTML = pan(cmp.clips[cmp.A], 'Gauche');
+    $('#panB').innerHTML = pan(cmp.clips[cmp.B], 'Droite');
+    $('#track').innerHTML = cmp.clips.map((k, i) => `<button class="clip ${k.demo ? 'lv' : ''} ${k.now ? 'nowc' : ''} ${i === cmp.A || i === cmp.B ? 'on' : ''}" data-i="${i}">
+      ${i === cmp.A ? '<em>G</em>' : ''}${i === cmp.B ? '<em>D</em>' : ''}<b>${esc(k.w)}</b><small>${esc(k.d)}</small></button>`).join('');
+    $$('#track .clip').forEach(dragClip);
     draw();
   }
+  // Glisser-déposer : souris et doigt
+  function dragClip(b) {
+    b.onpointerdown = (e) => {
+      if (e.button) return;
+      const i = +b.dataset.i, x0 = e.clientX, y0 = e.clientY; let ghost = null, over = null;
+      const move = (ev) => {
+        if (!ghost) {
+          if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+          ghost = b.cloneNode(true); ghost.className = 'clip ghost ' + (cmp.clips[i].demo ? 'lv' : ''); ghost.style.width = b.offsetWidth + 'px';
+          document.body.appendChild(ghost); $('#stage').classList.add('dragging');
+        }
+        ghost.style.transform = `translate(${ev.clientX - b.offsetWidth / 2}px,${ev.clientY - 24}px) rotate(-2deg)`;
+        const t = document.elementFromPoint(ev.clientX, ev.clientY); const pn = t && t.closest('.pan');
+        if (over !== pn) { over && over.classList.remove('over'); over = pn; over && over.classList.add('over'); }
+      };
+      const up = () => {
+        removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+        if (ghost) { ghost.remove(); $('#stage').classList.remove('dragging'); if (over) { over.classList.remove('over'); setSlot(over.dataset.slot, i); } }
+        else setSlot(i === cmp.A ? 'B' : 'A', i); // un simple clic : à gauche
+      };
+      addEventListener('pointermove', move); addEventListener('pointerup', up);
+    };
+  }
   function draw() {
-    const ph = (cmp.t / DUR) * Math.PI * 4; // 2 répétitions
+    const ph = (cmp.t / DUR) * Math.PI * 4;
     $$('#stage .fig').forEach((f) => { const a = +f.dataset.a; $('.mv', f).style.transform = `translateY(${(1 - Math.cos(ph)) * 9 * a}%)`; });
     $('#scrubI').style.width = (cmp.t / DUR) * 100 + '%'; $('#tc').textContent = fmt(cmp.t);
   }
@@ -377,50 +700,140 @@
     if (cmp.play) { cmp.t = (cmp.t + dt * cmp.speed) % DUR; draw(); }
     cmp.raf = requestAnimationFrame(loop);
   }
+  function label(c) { return c.demo ? 'Livio' : 'Toi · ' + c.w; }
   function renderSide() {
     const v = cmp.v, p = byId[v.who], st = $('#stage');
-    if (cmp.done) {
+    if (cmp.stage === 'sent') {
+      const link = shortLink(p);
+      const msg = `Hey ${p.name} ! Ton retour sur ${v.ex.toLowerCase()} est prêt. ${cmp.recS ? 'Une vidéo de ' + fmt(cmp.recS) + ', ' : ''}à regarder ici : https://${link}`;
+      $('#side').innerHTML = `<div class="okc">${ico.check}</div><h3>C’est dans l’appli de ${p.name}.</h3>
+        <p class="hint">Ton retour est rangé dans son journal, à côté de sa vidéo. Il reste à la prévenir.</p>
+        <div class="wa-prev"><small>Message WhatsApp prêt</small><p>${esc(msg)}</p></div>
+        <a class="btn dark wide wa2" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ico.wa}Prévenir ${p.name} sur WhatsApp</a>
+        <button class="lnk" id="cmpDone" style="margin-top:12px">Fermer</button>`;
+      $('.wa2').addEventListener('click', () => setTimeout(finish, 300));
+      $('#cmpDone').onclick = finish;
+      return;
+    }
+    if (cmp.stage === 'ready') {
       $('#side').innerHTML = `<h3>Ton retour est prêt.</h3>
-        <div class="prev"><img src="/livio/img/livio.jpg" alt=""><span>Retour vidéo · ${fmt(cmp.recS)}</span><button class="lnk" id="redo">Refaire</button></div>
-        <p class="hint">${p.name} le reçoit dans son appli et sur WhatsApp, avec les 2 vidéos côte à côte.</p>
-        <textarea id="cmpTxt" placeholder="Un mot à garder en tête pour la prochaine séance…"></textarea>
+        <div class="prev"><img src="/livio/img/livio.jpg" alt=""><span>Retour vidéo · ${fmt(cmp.recS)}<small>${esc(label(cmp.clips[cmp.A]))} | ${esc(label(cmp.clips[cmp.B]))}</small></span><button class="lnk" id="redo">Refaire</button></div>
+        <p class="hint">Ajoute un mot si tu veux. Il s’affiche sous la vidéo.</p>
+        <textarea id="cmpTxt" placeholder="La consigne à garder pour la prochaine séance…"></textarea>
         <button class="btn dark wide" id="cmpSend">Envoyer à ${p.name}</button>`;
-      $('#redo').onclick = () => { cmp.done = false; renderSide(); };
+      $('#redo').onclick = () => { cmp.stage = 'edit'; renderSide(); };
       $('#cmpSend').onclick = () => {
         const txt = $('#cmpTxt').value.trim() || (v.who === 'camille' ? 'Regarde la semaine 3 à côté : même tension, sans élastique. Énorme.' : 'Regarde la différence avec la semaine d’avant, et ma démo à côté.');
-        if (p.id === 'thomas') lastWord = { txt, dur: fmt(cmp.recS), fresh: true, video: { a: cmp.clips[cmp.sel].demo ? 'Livio' : 'Toi · ' + cmp.clips[cmp.sel].w, b: 'Toi · ' + v.now[0] } };
-        closeCompare();
-        const i = queue.indexOf(v); if (i > -1) queue.splice(i, 1); answered.unshift(`${p.name} · ${v.ex} · retour vidéo`);
-        renderCoach(); toast(`Retour vidéo envoyé à ${p.name}.`);
+        if (p.id === 'thomas') lastWord = { txt, dur: fmt(cmp.recS), fresh: true, video: { a: label(cmp.clips[cmp.A]), b: label(cmp.clips[cmp.B]) } };
+        cmp.stage = 'sent'; renderSide();
       };
       return;
     }
     $('#side').innerHTML = `<h3>Ton retour</h3>
-      <ol class="steps"><li>Choisis la vidéo à mettre à côté, avec <kbd>←</kbd> <kbd>→</kbd> ou en bas.</li><li>Glisse ta démo si tu veux montrer le geste.</li><li>Enregistre : ton écran, ta tête et ta voix.</li></ol>
+      <ol class="steps"><li>Glisse 2 vidéos de la timeline : une à gauche, une à droite. Ta démo aussi.</li><li>Lance, ralentis, mets en pause sur le bon moment.</li><li>Clique sur Enregistrer et parle. L’appli filme l’écran, ta caméra et ta voix.</li></ol>
       <button class="recbtn ${cmp.rec ? 'on' : ''}" id="recBtn"><i></i>${cmp.rec ? 'Arrêter l’enregistrement' : 'Enregistrer mon retour'}</button>
       <p class="hint">${p.name} : « ${esc(v.note)} »</p>
       <button class="lnk" id="dl">Télécharger ses ${v.hist.length + 1} vidéos pour Final Cut</button>`;
     $('#dl').onclick = () => toast(`Maquette : ${v.hist.length + 1} vidéos de ${p.name}, triées par date.`);
     $('#recBtn').onclick = () => {
-      if (cmp.rec) { clearInterval(cmp.rec); cmp.rec = null; st.classList.remove('recording'); cmp.done = true; renderSide(); return; }
+      if (cmp.rec) { clearInterval(cmp.rec); cmp.rec = null; st.classList.remove('recording'); cmp.stage = 'ready'; renderSide(); return; }
       cmp.recS = 0; st.classList.add('recording'); $('#recT').textContent = '0:00';
       cmp.rec = setInterval(() => { cmp.recS++; $('#recT').textContent = fmt(cmp.recS); }, 1000);
       renderSide();
     };
   }
+  function finish() {
+    const v = cmp.v, p = byId[v.who]; if (!$('#cmpOv')) return;
+    closeCompare();
+    const i = queue.indexOf(v); if (i > -1) queue.splice(i, 1); answered.unshift(`${p.name} · ${v.ex} · retour vidéo`);
+    renderCoach(); toast(`Retour vidéo envoyé à ${p.name}.`);
+  }
 
-  /* ---------- Bascule entre les 2 vues ---------- */
+  /* ---------- Fonctionnement : le workflow documenté ---------- */
+  function renderDoc() {
+    const flow = [
+      ['coache', 'Thomas', 'Il fait sa séance et filme une série.', 'Dans l’appli, bouton « Filmer une série ». La vidéo part directement, sans passer par WhatsApp.'],
+      ['coache', 'Thomas', 'Il dit comment il s’est senti.', 'Plaisir, douleur, un mot. 20 secondes.'],
+      ['app', 'L’appli', 'Elle range la vidéo.', 'Dans « À regarder » chez Livio, avec les vidéos des semaines d’avant sur le même exercice.'],
+      ['livio', 'Livio', 'Il compare.', 'Il glisse 2 vidéos côte à côte, ou sa démo, et met sur pause au bon moment.'],
+      ['livio', 'Livio', 'Il enregistre son retour.', 'Un bouton. L’appli filme l’écran de comparaison, sa caméra et sa voix. Il peut refaire, puis ajouter un mot.'],
+      ['app', 'L’appli', 'Elle publie le retour.', 'Dans le journal de Thomas, sous sa vidéo. La vidéo de Livio reste consultable 12 semaines.'],
+      ['livio', 'Livio', 'Il prévient Thomas.', 'Un message WhatsApp déjà écrit, avec le lien. Livio appuie sur Envoyer.'],
+      ['coache', 'Thomas', 'Il regarde le retour.', 'Il ouvre le lien, voit les 2 vidéos côte à côte avec Livio qui parle.'],
+    ];
+    $('#doc').innerHTML = `<div class="wrap doc">
+      <section class="hello"><h1>Comment ça marche.</h1>
+        <p>Un seul outil pour Livio et ses coachés. WhatsApp sert à prévenir. Voici chaque trajet, ce qui change, et ce qui reste à décider.</p></section>
+      <h2 class="dh">Le tableau de bord de Livio</h2>
+      <div class="grid3">
+        <div class="card"><b>1 liste « À faire »</b><p>Triée pour lui : nouvelles à prendre, vidéos, points du mois, assiettes. Il ouvre une ligne, répond, la ligne disparaît.</p></div>
+        <div class="card"><b>5 lignes « Tes coachés »</b><p>Chaque coaché affiche « Tout va bien » ou « À regarder ». Un clic déplie le détail.</p></div>
+        <div class="card"><b>Les alertes, pas les chiffres</b><p>8 jours sans nouvelles, une douleur au-dessus de 5 sur 10, une séance ratée 2 fois : l’appli fait remonter la ligne.</p></div>
+      </div>
+      <h2 class="dh">Le trajet d’une vidéo</h2>
+      <ol class="flow">${flow.map(([k, who, t, d], i) => `<li class="${k}"><span class="who">${who}</span><b>${i + 1}. ${t}</b><p>${d}</p></li>`).join('')}</ol>
+      <h2 class="dh">Aujourd’hui et demain</h2>
+      <div class="vs">
+        <div class="card"><span class="lbl">Aujourd’hui · 4 outils</span><ol class="steps"><li>Le coaché envoie sa vidéo sur WhatsApp.</li><li>Livio la télécharge et l’importe dans Final Cut.</li><li>Il range les vidéos côte à côte dans la timeline.</li><li>Il enregistre un Loom.</li><li>Il colle le lien Loom sur WhatsApp.</li></ol></div>
+        <div class="card good"><span class="lbl">Avec l’appli · 1 outil, plus WhatsApp pour prévenir</span><ol class="steps"><li>La vidéo arrive déjà rangée, à côté des semaines d’avant.</li><li>Livio glisse, compare, enregistre.</li><li>Il prévient en 1 appui sur WhatsApp.</li></ol>
+          <p class="hint">Final Cut reste possible : un bouton télécharge les vidéos du coaché, triées par date.</p></div>
+      </div>
+      <h2 class="dh">L’enregistrement du retour</h2>
+      <div class="grid3">
+        <div class="card"><b>Ce qui est filmé</b><p>L’écran de comparaison, sa caméra dans un rond, sa voix. Comme Loom, sans quitter l’appli.</p></div>
+        <div class="card"><b>La première fois</b><p>Le navigateur demande l’accès à la caméra et au micro. Livio accepte une fois.</p></div>
+        <div class="card"><b>La durée</b><p>1 à 3 minutes conseillées. Il peut refaire avant d’envoyer.</p></div>
+      </div>
+      <h2 class="dh">Prévenir le coaché : 2 options</h2>
+      <div class="vs">
+        <div class="card good"><span class="lbl">Recommandé pour commencer</span><b>Message WhatsApp déjà écrit</b><p>L’appli ouvre WhatsApp avec le message et le lien. Livio appuie sur Envoyer. Gratuit, et le message part de son numéro, comme aujourd’hui.</p></div>
+        <div class="card"><span class="lbl">Plus tard</span><b>Envoi automatique</b><p>Le message part tout seul, sans action de Livio. Il faut un compte WhatsApp Business, payé à chaque message envoyé. Tarif à vérifier.</p></div>
+      </div>
+      <h2 class="dh">Les assiettes</h2>
+      <ol class="flow">${[
+        ['coache', 'Thomas', 'Il photographie son assiette.', 'Onglet « Assiettes », 1 photo. Ni calories, ni pesée.'],
+        ['livio', 'Livio', 'Il répond en 10 secondes.', 'Des réponses toutes prêtes : plus de légumes, moins de transformé, plus de fibres. Un mot s’il veut.'],
+        ['coache', 'Thomas', 'Il voit le retour sous sa photo.', 'Son fil d’assiettes devient son carnet. Il voit ses progrès semaine après semaine.'],
+      ].map(([k, who, t, d], i) => `<li class="${k}"><span class="who">${who}</span><b>${i + 1}. ${t}</b><p>${d}</p></li>`).join('')}</ol>
+      <h2 class="dh">Le point du mois</h2>
+      <ol class="flow">${[
+        ['app', 'L’appli', 'Elle rappelle le point toutes les 4 semaines.', 'Une notification, le matin, à jeun.'],
+        ['coache', 'Thomas', 'Il prend 3 photos, son poids, 5 mesures.', 'Face, profil, dos, avec une silhouette pour se placer pareil chaque fois. 3 minutes.'],
+        ['livio', 'Livio', 'Il compare au premier point.', 'Photos côte à côte, tableau des écarts. Il répond en 2 lignes.'],
+        ['coache', 'Thomas', 'Il suit son évolution dans « Progrès ».', 'Le miroir et les mesures, sans graphique de poids au jour le jour.'],
+      ].map(([k, who, t, d], i) => `<li class="${k}"><span class="who">${who}</span><b>${i + 1}. ${t}</b><p>${d}</p></li>`).join('')}</ol>
+      <h2 class="dh">La bibliothèque d’exercices</h2>
+      <div class="vs">
+        <div class="card"><span class="lbl">Au départ</span><b>Une base libre de droits</b><p>800 exercices, nom, consignes, groupe musculaire. Base « free-exercise-db », licence libre pour les textes. Les images sont à vérifier avant usage.</p></div>
+        <div class="card good"><span class="lbl">Ensuite</span><b>Les vidéos de Livio</b><p>Il ajoute un exercice en 4 étapes : nom, famille, sa vidéo, 3 consignes. Ou il part d’un exercice de la base et filme sa démo. Ses 15 exercices clés d’abord.</p></div>
+      </div>
+      <h2 class="dh">L’école</h2>
+      <div class="grid3">
+        <div class="card"><b>3 modules</b><p>Bien démarrer une séance. Mes principes d’entraînement. Ma philosophie.</p></div>
+        <div class="card"><b>1 leçon par semaine</b><p>Vidéo de 3 à 5 minutes, débloquée au bon moment du programme. Elle s’affiche sur l’accueil du coaché.</p></div>
+        <div class="card"><b>« Vu par »</b><p>Livio voit qui a regardé chaque leçon. Il ajoute une leçon en filmant depuis l’appli.</p></div>
+      </div>
+      <h2 class="dh">Ce que la maquette simule</h2>
+      <ul class="sim"><li>Les vidéos sont des silhouettes animées.</li><li>L’enregistrement compte le temps, sans filmer.</li><li>Rien n’est stocké : recharger la page remet tout à zéro.</li><li>Le bouton WhatsApp ouvre un vrai message, sans destinataire.</li></ul>
+      <h2 class="dh">À valider avec Livio</h2>
+      <ul class="sim q"><li>Ses coachés acceptent-ils de filmer dans l’appli plutôt que sur WhatsApp ?</li><li>Préfère-t-il prévenir lui-même sur WhatsApp, ou un envoi automatique ?</li><li>Combien de temps garder les vidéos : 12 semaines, puis seulement un avant et un après ?</li><li>Le point du mois : toutes les 4 semaines lui convient ?</li><li>Quels sont ses 15 exercices clés à filmer en premier ?</li></ul>
+    </div>`;
+  }
+
+  /* ---------- Bascule entre les vues ---------- */
   const sw = $('#switch'), pill = $('i', sw);
+  const HASH = { coach: '#', client: '#coache', doc: '#fonctionnement' };
   function setPill() { const b = $('button.on', sw); pill.style.width = b.offsetWidth + 'px'; pill.style.transform = `translateX(${b.offsetLeft - 3}px)`; }
   $$('button', sw).forEach((b) => (b.onclick = () => {
     $$('button', sw).forEach((x) => x.classList.toggle('on', x === b)); setPill();
     $$('.view').forEach((v) => v.classList.toggle('on', v.id === b.dataset.v));
-    if (b.dataset.v === 'coach') renderCoach(); else renderClient();
-    scrollTo(0, 0); history.replaceState(null, '', b.dataset.v === 'client' ? '#coache' : '#');
+    ({ coach: renderCoach, client: renderClient, doc: renderDoc })[b.dataset.v]();
+    scrollTo(0, 0); history.replaceState(null, '', HASH[b.dataset.v]);
   }));
   addEventListener('resize', setPill);
   document.fonts && document.fonts.ready.then(setPill);
 
-  renderCoach(); renderClient(); setPill();
-  if (location.hash === '#coache') $('[data-v="client"]', sw).click();
+  renderCoach(); renderClient(); renderDoc(); setPill();
+  const start = Object.keys(HASH).find((k) => HASH[k] === location.hash && k !== 'coach');
+  if (start) $(`[data-v="${start}"]`, sw).click();
 })();
