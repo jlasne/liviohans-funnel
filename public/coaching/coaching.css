@@ -818,3 +818,5 @@ i.low{background:#A88458}i.low svg{fill:#fff}
 .cnote{font-size:13.5px;background:var(--accent-soft);border-radius:10px;padding:8px 10px;margin:0 0 10px;line-height:1.4}
 .cnote b{font-weight:600}
 .plinks.cl{margin:-2px 0 10px}.plinks.cl .plk{border:0;font:inherit;font-size:12.5px;padding:4px 10px;cursor:pointer}
+.vs.first .card b{display:block;font-size:15px;font-weight:600;margin:4px 0 8px}.vs.first p{font-size:14px;line-height:1.45;margin:0 0 8px}.vs.first .quote{margin:4px 0 8px}
+@media (max-width:760px){.vs.first{grid-template-columns:1fr}}

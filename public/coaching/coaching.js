@@ -1158,15 +1158,6 @@
       ['Nous', 'Ouvrir les comptes techniques', 'Vidéos, base de données, hébergement. 5 à 25 € par mois pour 5 coachés.'],
       ['Nous', 'Recueillir l’accord des coachés', 'Photos, poids, messages et vocaux. Données hébergées en Europe.'],
     ];
-    const next = [
-      ['Montrer la maquette à Livio', 'Il valide les écrans et les seuils des pastilles.'],
-      ['Passer sur WhatsApp Business', 'Puis tester le branchement avec 1 conversation.'],
-      ['Construire la V1', 'Séances, vidéos, retours, assiettes, point du mois, messages.'],
-      ['Livio filme en parallèle', '15 exercices et 3 leçons.'],
-      ['Tester 2 semaines avec 1 coaché', 'On corrige avant d’ouvrir aux autres.'],
-      ['Ouvrir aux 5 coachés', 'Everfit reste ouvert 1 mois en parallèle, puis on l’arrête.'],
-      ['Brancher l’IA sur l’historique', 'Résumé de la semaine par coaché, brouillons de réponse, recherche dans tous les vocaux.'],
-    ];
     $('#doc').innerHTML = `<div class="wrap doc">
       <section class="hello"><h1>Comment ça marche.</h1>
         <p>Un seul outil. Le coaché s’entraîne, l’appli range, Livio répond. WhatsApp reste le fil de discussion.</p></section>
@@ -1175,12 +1166,19 @@
         <div class="sw-h">${Object.entries(LANES).map(([k, t]) => `<span class="${k}">${t}</span>`).join('')}</div>
         <ol>${steps.map(([k, t], i) => `<li class="${k}"><em>${LANES[k]}</em><i>${i + 1}</i><b>${t}</b></li>`).join('')}</ol>
       </div>
+      <h2 class="dh">La 1re fois d’un coaché</h2>
+      <div class="vs first">
+        <div class="card"><span class="lbl">L’appli explique</span><b>Chaque exercice nouveau arrive avec tout.</b>
+          <ul class="cues"><li>La démo de Livio, d’office avant la 1re série</li><li>Les 3 consignes d’exécution</li><li>Les 3 erreurs fréquentes</li><li>La note de Livio sous l’exercice</li></ul></div>
+        <div class="card"><span class="lbl">Livio donne l’envie</span><b>Plus besoin de longs retours pour tout expliquer.</b>
+          <p>Son 1er message dit juste : trop content, ça fait plaisir, on va bien s’amuser ensemble.</p>
+          <p class="quote">« Bienvenue Léa ! Trop content de t’avoir avec nous. Retiens juste une chose : on se prend pas la tête. Le reste, on l’ajuste ensemble. »</p>
+          <p class="muted sm">Les retours précis viennent ensuite, au fil des vidéos.</p></div>
+      </div>
       <h2 class="dh">Pour lancer l’outil</h2>
       <ul class="pre">${pre.map(([w, t, d]) => `<li><span class="by ${w === 'Livio' ? 'l' : 'n'}">${w}</span><b>${t}</b><p>${d}</p></li>`).join('')}</ul>
       <div class="card base"><span class="lbl">La bibliothèque d’exercices</span><b>On part d’une base libre : free-exercise-db.</b>
         <p>800 exercices, textes libres de droits. On traduit les noms et les consignes en français. Les images de cette base ont des droits flous : Livio les remplace par ses vidéos, en commençant par ses 15 exercices clés.</p></div>
-      <h2 class="dh">Les prochaines étapes</h2>
-      <ol class="next">${next.map(([t, d]) => `<li><b>${t}</b><p>${d}</p></li>`).join('')}</ol>
     </div>`;
   }
 
