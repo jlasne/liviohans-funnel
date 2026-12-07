@@ -936,3 +936,10 @@ i.low{background:#A88458}i.low svg{fill:#fff}
 .s2-exsel select,.s2-wa select{font:inherit;font-size:14px;color:var(--ink,#1F1E1B);padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:#fff}
 .s2-wa{flex-wrap:wrap}.s2-wa select{font-size:12.5px;padding:6px 8px;max-width:150px}
 .swn{font-size:13.5px;color:var(--muted);margin:10px 2px 0}
+
+.cost ul{list-style:none;margin:10px 0 8px;padding:0}
+.cost li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.cost li span{display:flex;flex-direction:column;gap:2px}
+.cost li b{font-size:15px}.cost li small{font-size:12.5px;color:var(--muted)}
+.cost li em{font-style:normal;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cost li.tot{border-bottom:0;padding-top:14px}.cost li.tot b,.cost li.tot em{font-size:17px}

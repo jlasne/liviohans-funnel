@@ -1207,7 +1207,7 @@
       ['Livio', 'Filmer ses 15 exercices clés', 'Ceux de ses séances A, B et C. 40 secondes chacun.'],
       ['Livio', 'Filmer les 11 leçons de l’école', '3 à 5 minutes chacune. 3 leçons suffisent pour démarrer.'],
       ['Livio', 'Mettre le programme de chaque coaché', 'Dans la fiche du coaché : 1 programme par personne, repris d’un autre puis ajusté.'],
-      ['Nous', 'Ouvrir les comptes techniques', 'Vidéos, base de données, hébergement. 5 à 25 € par mois pour 5 coachés.'],
+      ['Nous', 'Ouvrir les comptes techniques', 'Vidéos, base de données, hébergement. 6 à 26 € par mois pour 5 coachés.'],
       ['Nous', 'Recueillir l’accord des coachés', 'Photos, poids, messages et vocaux. Données hébergées en Europe.'],
     ];
     $('#doc').innerHTML = `<div class="wrap doc">
@@ -1228,6 +1228,17 @@
           <p class="quote">« Bienvenue Léa ! Trop content de t’avoir avec nous. Retiens juste une chose : on se prend pas la tête. Le reste, on l’ajuste ensemble. »</p>
           <p class="muted sm">Les retours précis viennent ensuite, au fil des vidéos.</p></div>
       </div>
+      <h2 class="dh">Ce que ça coûte</h2>
+      <div class="card cost"><span class="lbl">5 coachés · par mois</span>
+        <ul>${[
+          ['L’appli', 'Les pages que Livio et les coachés ouvrent', '0 €'],
+          ['La base de données', 'Comptes, programmes, messages, photos', '0 à 20 €'],
+          ['Les vidéos', 'Stockage et lecture, en Europe', '≈ 5 €'],
+          ['WhatsApp', 'Messages reçus et réponses sous 24 h : gratuits', '≈ 0 €'],
+          ['Les vocaux en texte', 'Environ 3 h de vocaux par mois', '≈ 1 €'],
+        ].map(([t, d, p]) => `<li><span><b>${t}</b><small>${d}</small></span><em>${p}</em></li>`).join('')}
+          <li class="tot"><span><b>Total</b><small>Soit 1 à 5 € par coaché</small></span><em>6 à 26 €</em></li></ul>
+        <p class="muted sm">À 50 coachés : environ 85 € par mois. Le prix monte avec les vidéos, le reste bouge peu.</p></div>
       <h2 class="dh">Pour lancer l’outil</h2>
       <ul class="pre">${pre.map(([w, t, d]) => `<li><span class="by ${w === 'Livio' ? 'l' : 'n'}">${w}</span><b>${t}</b><p>${d}</p></li>`).join('')}</ul>
       <div class="card base"><span class="lbl">La bibliothèque d’exercices</span><b>On part d’une base libre : free-exercise-db.</b>
