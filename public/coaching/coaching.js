@@ -83,6 +83,10 @@
     { id: 'tm2', who: 'thomas', meal: 'Déjeuner', day: 'Samedi', desc: 'Burger maison et frites', pl: 'burger', reply: 'Top le fait maison. Pour le pain, un pain au levain de boulangerie ?' },
     { id: 'tm3', who: 'thomas', meal: 'Déjeuner', day: 'Vendredi', desc: 'Bowl lentilles, carottes, œuf', pl: 'lentilles', reply: 'Les lentilles, c’est plein de fibres. Continue.' },
   ];
+  const MW = { camille: ['tray', 'pesto', 'tray', 'bowl'], thomas: ['roti', 'burger', 'lentilles', 'omelette'], karim: ['pesto', 'roti', 'bowl'], lea: ['bowl', 'lentilles', 'roti'] };
+  const MWS = { camille: '8 photos · 3 plats préparés, gardes de nuit', thomas: '11 photos · 9 faits maison', karim: '6 photos · surtout des pâtes le midi', lea: '4 photos · tout fait maison' };
+  const mealSent = {};
+  let thomasWeek = null;
   const MEAL_TIPS = ['Belle assiette', 'Plus de légumes', 'Moins de transformé', 'Plus de fibres', 'Plus de protéines', 'Varie les couleurs'];
 
   /* Point du mois : 3 photos, le poids, 5 mesures. Toutes les 4 semaines. */
@@ -173,7 +177,7 @@
       { kind: 'mob', t: 'Mobilité de fin', d: '6 min', moves: [['Pigeon', '1 min par côté'], ['Suspension passive', '3 × 20 s'], ['Respiration au sol', '1 min']] },
     ],
   };
-  const st = { open: 0, done: {}, sets: {}, filmed: {}, feel: null, pain: null, zone: null, word: '', seanceDone: false, sleep: null, demo: null, seen: {} };
+  const st = { open: 0, done: {}, sets: {}, filmed: {}, feel: null, pain: null, zone: null, word: '', seanceDone: false, sleep: null, demo: null, seen: {}, up: {} };
 
   /* ---------- Outils ---------- */
   const toast = (t) => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.k); toast.k = setTimeout(() => el.classList.remove('on'), 2600); };
@@ -199,26 +203,33 @@
       <span class="tkv">${x.dots ? `<span class="dots">${dots(p)}</span>` : x.bars ? nights(x.bars) : ''}<span><b>${x.v}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</span></span></div>`).join('')}</div>`;
 
   /* ---------- Vue Livio : une liste « À faire », 5 lignes coachés ---------- */
-  let ltab = 'today', libFam = 'Tout', libQ = '';
+  let ltab = 'today', libFam = 'Tout', libQ = '', fTab = 'msg', cTab = 'lib', openId = null;
+  const PRIO = [];
+  const MIN = { msg: 2, news: 2, video: 3, point: 5, meals: 4 };
   const todoIco = { news: ico.wa, video: '', point: '', meal: '' };
   function todos() {
     const L = [];
-    people.filter((p) => p.sig && !p.newsDone).forEach((p) => L.push({ type: 'news', id: 'n-' + p.id, p }));
+    people.filter((p) => convos[p.id].unread).forEach((p) => L.push({ type: 'msg', id: 'c-' + p.id, p }));
+    people.filter((p) => p.sig && !p.newsDone && !convos[p.id].unread).forEach((p) => L.push({ type: 'news', id: 'n-' + p.id, p }));
     queue.forEach((v) => L.push({ type: 'video', id: v.id, v, p: byId[v.who] }));
     points.filter((x) => !x.done).forEach((x) => L.push({ type: 'point', id: x.id, x, p: byId[x.who] }));
-    meals.filter((m) => !m.reply).forEach((m) => L.push({ type: 'meal', id: m.id, m, p: byId[m.who] }));
-    return L;
+    if (Object.keys(MW).some((id) => !mealSent[id])) L.push({ type: 'meals', id: 'meals' });
+    // L'ordre des coachés est fixé le matin : la liste ne saute pas quand Livio avance
+    const who = (t) => (t.p ? t.p.id : '~');
+    L.map(who).forEach((k) => { if (!PRIO.includes(k)) PRIO.push(k); });
+    PRIO.sort((x, y) => (x === '~') - (y === '~'));
+    return PRIO.flatMap((k) => L.filter((t) => who(t) === k));
   }
   function renderCoach() {
-    if (ltab === 'msg') convos[msgP].unread = false;
+    if (ltab === 'people' && fTab === 'msg') convos[progP].unread = false;
     $('#coach').innerHTML = `<div class="wrap">
-      <div class="lrow"><nav class="lnav"><button data-lt="today" class="${ltab === 'today' ? 'on' : ''}">Aujourd’hui</button><button data-lt="msg" class="${ltab === 'msg' ? 'on' : ''}">Messages${(() => { const n = Object.values(convos).filter((c) => c.unread).length; return n ? ` <span class="nb">${n}</span>` : ''; })()}</button><button data-lt="prog" class="${ltab === 'prog' ? 'on' : ''}">Programmes</button><button data-lt="lib" class="${ltab === 'lib' ? 'on' : ''}">Bibliothèque</button><button data-lt="school" class="${ltab === 'school' ? 'on' : ''}">École</button></nav><button class="recg" id="recg"><i></i>Enregistrer une vidéo</button></div>
-      ${({ today: coachToday, msg: coachMsg, prog: coachProg, lib: coachLib, school: coachSchool })[ltab]()}</div>`;
+      <div class="lrow"><nav class="lnav"><button data-lt="today" class="${ltab === 'today' ? 'on' : ''}">Aujourd’hui${todos().length ? ` <span class="nb">${todos().length}</span>` : ''}</button><button data-lt="people" class="${ltab === 'people' ? 'on' : ''}">Coachés</button><button data-lt="content" class="${ltab === 'content' ? 'on' : ''}">Contenus</button></nav><button class="recg" id="recg"><i></i>Enregistrer une vidéo</button></div>
+      ${({ today: coachToday, people: coachPeople, content: coachContent })[ltab]()}</div>`;
     $$('#coach [data-lt]').forEach((b) => (b.onclick = () => { ltab = b.dataset.lt; renderCoach(); scrollTo(0, 0); }));
     $('#recg').onclick = () => pickStudio();
-    $$('#coach [data-goprog]').forEach((b) => (b.onclick = () => { progP = b.dataset.goprog; progS = 0; progPh = null; progMenu = -1; ltab = 'prog'; renderCoach(); scrollTo(0, 0); }));
-    $$('#coach [data-gomsg]').forEach((b) => (b.onclick = () => { msgP = b.dataset.gomsg; ltab = 'msg'; renderCoach(); scrollTo(0, 0); }));
-    ({ today: bindCoach, msg: bindMsg, prog: bindProg, lib: bindLib, school: bindSchool })[ltab]();
+    $$('#coach [data-goprog]').forEach((b) => (b.onclick = () => { progP = b.dataset.goprog; progS = 0; progPh = null; progMenu = -1; ltab = 'people'; fTab = 'prog'; renderCoach(); scrollTo(0, 0); }));
+    $$('#coach [data-gomsg]').forEach((b) => (b.onclick = () => { progP = b.dataset.gomsg; ltab = 'people'; fTab = 'msg'; renderCoach(); scrollTo(0, 0); }));
+    ({ today: bindCoach, people: bindPeople, content: bindContent })[ltab]();
   }
   function coachToday() {
     const L = todos(), watch = people.filter((p) => p.sig).length;
@@ -227,10 +238,15 @@
       if (t.type === 'news') return [`<span class="ti news">${ico.wa}</span>`, `Prendre des nouvelles de ${p.name}`, p.sig.t];
       if (t.type === 'video') return [`<span class="ti vid"></span>`, `${p.name} · ${t.v.ex}`, `Vidéo · ${t.v.when} · « ${t.v.note} »`];
       if (t.type === 'point') return [`<span class="ti pt">${body('Face', t.x.k[1])}</span>`, `${p.name} · Point du mois`, `${t.x.w} · 3 photos, poids, 5 mesures`];
-      return [`<span class="ti ml">${plate(t.m.pl)}</span>`, `${p.name} · ${t.m.meal}`, `${t.m.desc} · ${t.m.when}`];
+      if (t.type === 'msg') { const c = convos[p.id], m = [...c.m].reverse().find((x) => x.f === 'c'); return [`<span class="ti news">${ico.wa}</span>`, `Répondre à ${p.name}`, m.v ? `Vocal · ${m.v} · ${m.at}` : `« ${m.x} »`]; }
+      return [`<span class="ti ml">${plate('bowl')}</span>`, 'Les assiettes de la semaine', `${Object.keys(MW).filter((id) => !mealSent[id]).length} coachés · 1 mot chacun`];
     };
-    const rows = L.map((t) => { const [i, a, b] = head(t); return `<article class="td t-${t.type}" data-id="${t.id}">
-      <button class="th">${i}<span class="tt"><b>${esc(a)}</b><small>${esc(b)}</small></span>${ico.chev}</button><div class="tb2">${todoBody(t)}</div></article>`; }).join('');
+    if (!L.some((t) => t.id === openId)) openId = L.length ? L[0].id : null;
+    const mins = L.reduce((n, t) => n + MIN[t.type], 0), nd = answered.length;
+    const gid = (t) => (t.p ? t.p.id : '~');
+    const rows = L.map((t, n) => { const [i, a, b] = head(t), g = gid(t), grp = L.filter((x) => gid(x) === g);
+      return (!n || gid(L[n - 1]) !== g ? `<p class="tdg">${t.p ? `<span class="av xs" style="background:${t.p.col}">${t.p.name[0]}</span>${t.p.name}` : 'Pour tous'}<small>${grp.length} chose${grp.length > 1 ? 's' : ''} · ${grp.reduce((m, x) => m + MIN[x.type], 0)} min</small></p>` : '') + `<article class="td t-${t.type}${t.id === openId ? ' open' : ''}" data-id="${t.id}">
+      <button class="th">${i}<span class="tt"><b>${esc(a)}</b><small>${esc(b)}</small></span><span class="mn">${MIN[t.type]} min</span>${ico.chev}</button><div class="tb2">${todoBody(t)}</div></article>`; }).join('');
     const roster = [...people].sort((x, y) => !!y.sig - !!x.sig).map((p) => `<div class="pr" data-p="${p.id}">
       <button class="prh"><span class="av sm" style="background:${p.col}">${p.name[0]}</span><span class="tt"><b>${p.name}</b><small class="trkm">${trkMini(p)}<span>Semaine ${p.week}${p.isNew ? ' · nouvelle' : ''}</span></small></span>
         <span class="st ${p.sig ? p.sig.tone : 'ok'}">${p.sig ? 'À regarder' : 'Tout va bien'}</span></button>
@@ -241,7 +257,8 @@
         <div class="acts prq"><button class="btn sm" data-goprog="${p.id}">Son programme</button><button class="btn sm" data-gomsg="${p.id}">Lui écrire</button></div>
       </div></div>`).join('');
     return `<section class="hello"><h1>Bonjour Livio.</h1>
-        <p>${L.length ? `<b>${L.length} choses à faire</b> aujourd’hui. Commence par le haut.` : '<b>Tout est fait.</b> Profite.'}</p></section>
+        <p>${L.length ? `<b>${L.length} choses · ≈ ${mins} min.</b> Commence par le haut : la suivante s’ouvre toute seule.` : '<b>Tout est fait.</b> Profite.'}</p>
+        <div class="dayp"><i style="width:${Math.round((nd / (nd + L.length || 1)) * 100)}%"></i></div><small class="dayl">${nd} faite${nd > 1 ? 's' : ''} sur ${nd + L.length}</small></section>
       <div class="grid">
         <section><div class="h2"><h2>À faire</h2><span>Une chose à la fois.</span></div>
           <div class="todo">${rows || '<div class="empty"><b>Tout est fait.</b>Les prochaines demandes arrivent ici.</div>'}</div>
@@ -270,15 +287,41 @@
     if (t.type === 'point') { const x = t.x; return `<p class="quote">« ${esc(x.note)} »</p>
       <div class="kd">${[0, 1, 4].map((i) => `<div><small>${MES[i][0]}</small><b>${delta(x.from.m[i], x.to.m[i])} ${MES[i][1]}</b><span>depuis la ${x.from.w.toLowerCase()}</span></div>`).join('')}</div>
       <button class="btn dark wide" data-point="${x.id}">Ouvrir le point de ${p.name}</button>`; }
-    const m = t.m; return `<div class="mealx">${plate(m.pl)}<div><b>${esc(m.desc)}</b><p class="muted sm">${esc(m.meal)} · ${esc(m.when)}</p></div></div>
-      <div class="quick tips">${MEAL_TIPS.map((x) => `<button>${x}</button>`).join('')}</div>
-      <textarea class="mtxt" placeholder="Un mot à ${p.name}, si tu veux…"></textarea>
-      <button class="btn dark wide" data-meal="${m.id}">Répondre à ${p.name}</button>`;
+    if (t.type === 'msg') { const c = convos[p.id], m = [...c.m].reverse().find((x) => x.f === 'c');
+      return `${p.sig ? `<div class="sig ${p.sig.tone}"><b>${esc(p.sig.t)}</b>${esc(p.sig.d)}</div>` : ''}
+      <p class="lastm"><small>${m.v ? `Vocal · ${m.v} · transcrit` : 'Message'} · ${esc(m.at)}</small>« ${esc(m.x)} »</p>
+      <textarea class="nmsg" placeholder="Ta réponse à ${p.name}…">${esc(msgDraft[p.id] ?? (p.msg || ''))}</textarea>
+      <div class="acts"><button class="btn dark wa2" data-reply="${p.id}">${ico.wa}Envoyer sur WhatsApp</button><button class="btn" data-gomsg="${p.id}">Toute la conversation</button></div>
+      ${p.sig ? `<button class="lnk" data-goprog="${p.id}">Adapter son programme</button>` : ''}`; }
+    return `${Object.keys(MW).map((id) => { const x = byId[id]; return mealSent[id] ? `<p class="mw sent">${ico.check}${x.name} · envoyé</p>` : `<div class="mw" data-mw="${id}">
+        <div class="mwh"><span class="av sm" style="background:${x.col}">${x.name[0]}</span><span class="tt"><b>${x.name}</b><small>${esc(MWS[id])}</small></span></div>
+        <div class="mwp">${MW[id].map((k) => plate(k)).join('')}</div>
+        <div class="quick tips">${['Belle semaine', 'Plus de légumes', 'Moins de transformé', 'Plus de fibres'].map((y) => `<button>${y}</button>`).join('')}</div>
+        <div class="mwr"><input class="mwt" placeholder="Un mot sur sa semaine…"><button class="btn dark" data-mws="${id}">Envoyer</button></div></div>`; }).join('')}
+      <p class="muted sm">Julien : aucune photo cette semaine. Vous en parlez quand il revient.</p>`;
   }
   function bindCoach() {
     const one = (sel, head) => $$(sel).forEach((el) => ($(head, el).onclick = () => { const was = el.classList.contains('open'); $$(sel + '.open').forEach((o) => o.classList.remove('open')); if (!was) el.classList.add('open'); }));
-    one('.td', '.th'); one('.pr', '.prh');
-    const done = (el, msg, fn) => { el.classList.add('gone'); setTimeout(() => { fn(); answered.unshift(msg); renderCoach(); }, 350); };
+    one('.td', '.th');
+    $$('.pr .prh').forEach((h) => (h.onclick = () => { progP = h.parentNode.dataset.p; fTab = 'suivi'; ltab = 'people'; renderCoach(); scrollTo(0, 0); }));
+    $$('.td .th').forEach((h) => h.addEventListener('click', () => (openId = h.parentNode.classList.contains('open') ? h.parentNode.dataset.id : null)));
+    const done = (el, msg, fn) => { el.classList.add('gone'); setTimeout(() => { fn(); answered.unshift(msg); openId = null; renderCoach(); }, 350); };
+    $$('[data-reply]').forEach((b) => (b.onclick = () => {
+      const p = byId[b.dataset.reply], x = $('.nmsg', b.closest('.td')).value.trim();
+      if (!x) { toast('Écris un mot à ' + p.name + '.'); return; }
+      done(b.closest('.td'), `Réponse à ${p.name}`, () => { convos[p.id].m.push({ f: 'l', x, at: 'À l’instant' }); convos[p.id].unread = false; p.newsDone = true; msgDraft[p.id] = ''; });
+      toast(`Envoyé sur WhatsApp à ${p.name}.`);
+    }));
+    $$('.td.t-meals .mw[data-mw]').forEach((el) => {
+      $$('.tips button', el).forEach((b) => (b.onclick = () => b.classList.toggle('on')));
+      $('[data-mws]', el).onclick = () => {
+        const id = el.dataset.mw, txt = [...$$('.tips button.on', el).map((b) => b.textContent), $('.mwt', el).value.trim()].filter(Boolean).join('. ');
+        if (!txt) { toast('Choisis un conseil ou écris un mot.'); return; }
+        mealSent[id] = txt + '.'; if (id === 'thomas') thomasWeek = mealSent[id];
+        toast(`Retour sur la semaine envoyé à ${byId[id].name}.`);
+        if (Object.keys(MW).every((k) => mealSent[k])) done(el.closest('.td'), 'Assiettes de la semaine', () => {}); else renderCoach();
+      };
+    });
     $$('.td.t-video').forEach((el) => {
       const v = queue.find((x) => x.id === el.dataset.id);
       const rec = $('.rec', el), mic = $('.mic', el), t = $('.t', el), ta = $('.reply textarea', el);
@@ -297,18 +340,8 @@
         done(el, `Vocal à ${p.name} · ${v.ex}`, () => queue.splice(queue.indexOf(v), 1)); toast(`Retour envoyé à ${p.name}.`);
       };
     });
-    $$('[data-write]').forEach((b) => (b.onclick = () => { const id = b.dataset.write; msgDraft[id] = $('.nmsg', b.closest('.td')).value; msgP = id; ltab = 'msg'; renderCoach(); scrollTo(0, 0); }));
+    $$('[data-write]').forEach((b) => (b.onclick = () => { const id = b.dataset.write; msgDraft[id] = $('.nmsg', b.closest('.td')).value; progP = id; ltab = 'people'; fTab = 'msg'; renderCoach(); scrollTo(0, 0); }));
     $$('[data-news]').forEach((b) => (b.onclick = () => { const p = byId[b.dataset.news]; done(b.closest('.td'), `Nouvelles prises · ${p.name}`, () => (p.newsDone = true)); }));
-    $$('.td.t-meal').forEach((el) => {
-      $$('.tips button', el).forEach((b) => (b.onclick = () => b.classList.toggle('on')));
-      $('[data-meal]', el).onclick = () => {
-        const m = meals.find((x) => x.id === el.dataset.id), p = byId[m.who];
-        const tips = $$('.tips button.on', el).map((b) => b.textContent), txt = $('.mtxt', el).value.trim();
-        if (!tips.length && !txt) { toast('Choisis un conseil ou écris un mot.'); return; }
-        m.reply = [tips.join('. '), txt].filter(Boolean).join('. ') + '.';
-        done(el, `Assiette de ${p.name}`, () => {}); toast(`Réponse envoyée à ${p.name}.`);
-      };
-    });
     $$('[data-cmp]').forEach((b) => (b.onclick = () => openCompare(queue.find((x) => x.id === b.dataset.cmp))));
     $$('[data-point]').forEach((b) => (b.onclick = () => openPoint(points.find((x) => x.id === b.dataset.point))));
   }
@@ -335,6 +368,7 @@
   let msgP = 'camille';
   const msgDraft = {};
   function coachMsg() {
+    msgP = progP;
     const list = ['camille', 'karim', 'lea', 'thomas', 'julien'].map((id) => { const p = byId[id], c = convos[id], last = c.m[c.m.length - 1];
       return `<button class="cv ${id === msgP ? 'on' : ''}" data-cv="${id}"><span class="av sm" style="background:${p.col}">${p.name[0]}</span>
         <span class="tt"><b>${p.name}</b><small>${last.f === 'l' ? 'Toi : ' : ''}${last.v ? 'Note vocale · ' + last.v : esc(last.x)}</small></span>
@@ -345,8 +379,7 @@
       <time>${m.wait ? 'Part dès sa réponse' : esc(m.at)}</time></div>`).join('');
     const win = c.open ? `<p class="win ok"><i></i>Fenêtre ouverte encore ${c.open}. Tu écris librement, c’est gratuit.</p>`
       : `<p class="win"><i></i>Dernier message de ${p.name} il y a ${c.since}. Un message modèle part d’abord, ≈ 0,03 €. Dès qu’il répond, ton mot part tout seul.</p>`;
-    return `<section class="hello"><h1>Messages.</h1><p>Les conversations WhatsApp de tes coachés, à côté de leurs séances. Les vocaux arrivent transcrits.</p></section>
-      <div class="msg"><div class="cvs">${list}</div>
+    return `<div class="msg one">
         <section class="th2"><header><span class="av sm" style="background:${p.col}">${p.name[0]}</span><span class="tt"><b>${p.name}</b><small>WhatsApp · Semaine ${p.week}</small></span></header>
           <div class="bbs" id="bbs">${bub}</div>${win}
           <div class="cmp2"><textarea id="mtx" rows="2" placeholder="Écris à ${p.name}…">${esc(msgDraft[msgP] || '')}</textarea>
@@ -390,6 +423,8 @@
   PG.julien.S.forEach((s) => s.rows.forEach((r) => (r.sets = 2)));
   PG.julien.S[0].rows[0].note = 'Semaine de reprise : 2 séries, on retrouve le rythme.';
   Object.assign(PG.thomas.S[0].rows[3], { note: 'Ta 1re fois : 2 haltères de 8 kg, pas plus. On apprend le geste.' });
+  PG.karim.S[0].rows[2].up = '+2 kg';
+  PG.camille.S[1].rows[0].up = '+1 répétition par série';
   PG.lea.S.pop();
   PG.lea.S[0].rows[2] = row('Squat gobelet', 3, '10', '4-4', 'Kettlebell 8 kg', '2 min', { note: 'Descends jusqu’à ce que tes cuisses soient parallèles au sol.' });
   PG.lea.rule = 1;
@@ -416,7 +451,7 @@
         <button data-act="lnk">Ajouter un lien</button><button data-act="note">${r.note ? 'Modifier la note' : 'Ajouter une note'}</button>
         <button data-act="swap">Remplacer l’exercice</button><button data-act="dup">Dupliquer</button><button data-act="rm" class="dng">Retirer de la séance</button></div>` : '';
     return `<div class="prow" data-r="${i}"><span class="ord">${i + 1}</span>
-      <span class="tt"><b>${esc(r.n)}</b><small>${e ? e.f : 'Hors bibliothèque'}${e && e.v ? ' · ta vidéo' : ' · <em class="tofilm">ta vidéo manque</em>'}${isNewFor(r.n, pid) ? ' · <em class="nwx">nouveau : démo d’office</em>' : ''}</small></span>
+      <span class="tt"><b>${esc(r.n)}</b><small>${e ? e.f : 'Hors bibliothèque'}${e && e.v ? ' · ta vidéo' : ' · <em class="tofilm">ta vidéo manque</em>'}${isNewFor(r.n, pid) ? ' · <em class="nwx">nouveau : démo d’office</em>' : ''}${r.up ? ` · <em class="upx">${byId[pid].name} a validé ${esc(r.up)} pour la prochaine fois</em>` : ''}</small></span>
       <span class="pm"><button data-mv="-1" aria-label="Monter">↑</button><button data-mv="1" aria-label="Descendre">↓</button><button data-menu aria-label="Plus d’actions">⋯</button></span>${menu}
       <span class="pf"><label>Séries<input data-k="sets" value="${r.sets}" inputmode="numeric"></label><label>Répétitions<input data-p="reps" value="${esc(v.reps)}"></label><label>Tempo<input data-p="tempo" value="${esc(v.tempo)}"></label><label>Charge<input data-p="load" value="${esc(v.load)}"></label><label>Repos<input data-k="rest" value="${esc(r.rest)}"></label></span>
       ${r.note || r.noteOpen ? `<label class="pnote">Note pour ${byId[pid].name}<input data-k="note" value="${esc(r.note)}" placeholder="Ex. Pied arrière sur une chaise."></label>` : ''}
@@ -438,8 +473,7 @@
       } else { body += rowHtml(rows[i], i, rows, progP); i++; }
     }
     const nw = [...new Set(pr.S.flatMap((x) => x.rows.map((r) => r.n)).filter((n) => isNewFor(n, progP)))];
-    return `<section class="hello"><h1>Programmes.</h1><p>Un programme par coaché. <b>Choisis la personne</b>, ajuste ses séances. Elle voit le changement à sa prochaine séance.</p></section>
-      <nav class="pps">${people.map((x) => `<button data-pp="${x.id}" class="${x.id === progP ? 'on' : ''}"><i class="av sm" style="background:${x.col}">${x.name[0]}</i><span><b>${x.name}</b><small>Semaine ${x.week} · ${x.phase}</small></span>${x.sig ? '<em class="dot"></em>' : ''}</button>`).join('')}</nav>
+    return `
       <div class="card pgh"><div class="pgt"><div><span class="lbl">Programme de ${p.name}</span><b>Semaine ${p.week} sur ${pr.weeks} · ${pr.S.length} séances par semaine</b></div>
           <button class="btn sm" id="pgCopy">Reprendre d’un autre coaché</button></div>
         <div class="phbar">${PHN.map((t, k) => `<div class="${k === cur ? 'on' : k < cur ? 'past' : ''}"><small>Semaines ${k * 4 + 1} à ${k * 4 + 4}</small><b>${t}</b>${k === cur ? `<i style="left:${((p.week - 1) % 4) * 25 + 12}%"></i>` : ''}</div>`).join('')}</div></div>
@@ -456,10 +490,6 @@
           <button class="btn dark" id="pgSave">Enregistrer pour ${p.name}</button>
         </section>
         <aside>
-          <div class="card ctxc"><span class="lbl">Ce que tu sais de ${p.name}</span>
-            ${p.sig ? `<div class="sig ${p.sig.tone}"><b>${esc(p.sig.t)}</b>${esc(p.sig.d)}</div>` : ''}
-            <p class="quote">« ${esc(p.quote)} »</p><p class="muted sm">${esc(EQ[p.id])}</p>
-            <button class="lnk" data-gomsg="${p.id}">Lui écrire</button></div>
           <div class="card"><span class="lbl">Sa progression</span><div class="quick rules">${RULES.map(([t], k) => `<button data-rule="${k}" class="${pr.rule === k ? 'on' : ''}">${t}</button>`).join('')}</div>
             <p class="muted sm">${RULES[pr.rule][1]}</p></div>
           <div class="card"><span class="lbl">Nouveaux pour ${p.name}</span>${nw.length ? `<p class="muted sm">Démo d’office avant la 1re série.</p><ul class="nwl">${nw.map((n) => { const e = LIB.find((x) => x.n === n); return `<li><b>${esc(n)}</b><small>${e && e.v ? 'Ta démo est prête' : 'Ta démo manque'}</small>${!e || !e.v ? `<button class="btn sm dark" data-film="${esc(n)}">Filmer ma démo</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="muted sm">Tous ces exercices sont déjà connus.</p>'}</div>
@@ -477,7 +507,6 @@
   const libOrNew = (n) => LIB.find((x) => x.n === n) || (() => { const e = { id: 'e' + Date.now(), n, f: 'Mobilité', v: false }; LIB.push(e); return e; })();
   function bindProg() {
     const p = byId[progP], pr = PG[progP], s = pr.S[progS], rows = s.rows;
-    $$('[data-pp]').forEach((b) => (b.onclick = () => { progP = b.dataset.pp; progS = 0; progPh = null; progMenu = -1; renderCoach(); }));
     $('#sName').oninput = (e) => (s.name = e.target.value);
     $$('[data-ps]').forEach((b) => (b.onclick = () => { progS = +b.dataset.ps; progMenu = -1; renderCoach(); }));
     $$('[data-ph]').forEach((b) => (b.onclick = () => { progPh = +b.dataset.ph; renderCoach(); }));
@@ -511,6 +540,7 @@
     $$('[data-rule]').forEach((b) => (b.onclick = () => { pr.rule = +b.dataset.rule; renderCoach(); }));
     $$('.nwl [data-film]').forEach((b) => (b.onclick = () => openAdd(libOrNew(b.dataset.film), () => renderCoach())));
     $('#pgCopy').onclick = openCopy;
+    $$('#coach [data-ft]').forEach((b) => (b.onclick = () => { fTab = b.dataset.ft; renderCoach(); }));
     $('#pgSave').onclick = () => toast(`Enregistré. ${p.name} voit sa nouvelle séance demain matin.`);
   }
   function openCopy() {
@@ -566,6 +596,37 @@
     };
   }
 
+  function coachPeople() {
+    const p = byId[progP], pr = PG[progP], c = convos[progP];
+    const ups = pr.S.flatMap((x) => x.rows.filter((r) => r.up).map((r) => [x.k, r]));
+    const body = fTab === 'msg' ? coachMsg() : fTab === 'prog' ? coachProg() : `<div class="grid pg"><section>
+        <div class="card"><span class="lbl">Ses 7 derniers jours</span>${trkFull(p)}</div>
+        <div class="card"><span class="lbl">Ce que ${p.name} dit</span><p class="quote">« ${esc(p.quote)} »</p><div class="feel">${p.feel.map(([t, k]) => `<span class="chip ${k}">${esc(t)}</span>`).join('')}${p.win ? `<span class="chip win">★ ${esc(p.win)}</span>` : ''}</div></div>
+        <div class="card"><span class="lbl">Ses assiettes de la semaine</span>${MW[p.id] ? `<div class="mwp">${MW[p.id].map((k) => plate(k)).join('')}</div><p class="muted sm">${esc(MWS[p.id])}${mealSent[p.id] ? ` · ton retour : « ${esc(mealSent[p.id])} »` : ''}</p>` : '<p class="muted sm">Aucune photo cette semaine.</p>'}</div>
+      </section><aside>
+        <div class="card"><span class="lbl">Progressions validées par ${p.name}</span>${ups.length ? `<ul class="nwl">${ups.map(([k, r]) => `<li><b>${esc(r.n)}</b><small>Séance ${k} · ${esc(r.up)} la prochaine fois</small></li>`).join('')}</ul>` : '<p class="muted sm">Aucune cette semaine.</p>'}</div>
+        <div class="card"><span class="lbl">Son point du mois</span><p><b>${esc(p.ph.v)}</b></p><p class="muted sm">${esc(p.ph.d || 'Prochain point dans 3 semaines')}</p></div>
+        <div class="card"><span class="lbl">Son matériel</span><p class="muted sm">${esc(EQ[p.id])}</p></div>
+      </aside></div>`;
+    return `<nav class="pps">${people.map((x) => `<button data-pp="${x.id}" class="${x.id === progP ? 'on' : ''}"><i class="av sm" style="background:${x.col}">${x.name[0]}</i><span><b>${x.name}</b><small>Semaine ${x.week} · ${x.phase}</small></span>${x.sig || convos[x.id].unread ? '<em class="dot"></em>' : ''}</button>`).join('')}</nav>
+      <div class="fh"><span class="av" style="background:${p.col}">${p.name[0]}</span><div class="tt"><h1>${p.name}</h1><small>${p.age} ans · ${esc(p.job)} · Semaine ${p.week} sur 12 · ${p.phase} · ${pr.S.length} séances par semaine</small></div>
+        ${p.sig ? `<div class="sig ${p.sig.tone}"><b>${esc(p.sig.t)}</b>${esc(p.sig.d)}</div>` : ''}</div>
+      <nav class="lnav sm ftab"><button data-ft="msg" class="${fTab === 'msg' ? 'on' : ''}">Échanges${c.unread ? ' <span class="nb">1</span>' : ''}</button><button data-ft="prog" class="${fTab === 'prog' ? 'on' : ''}">Programme</button><button data-ft="suivi" class="${fTab === 'suivi' ? 'on' : ''}">Suivi</button></nav>
+      ${body}`;
+  }
+  function bindPeople() {
+    $$('[data-pp]').forEach((b) => (b.onclick = () => { if (fTab === 'msg' && $('#mtx')) msgDraft[progP] = $('#mtx').value; progP = b.dataset.pp; progS = 0; progPh = null; progMenu = -1; renderCoach(); }));
+    $$('#coach [data-ft]').forEach((b) => (b.onclick = () => { fTab = b.dataset.ft; renderCoach(); }));
+    ({ msg: bindMsg, prog: bindProg, suivi: () => {} })[fTab]();
+  }
+  function coachContent() {
+    return `<nav class="lnav sm ctab"><button data-ct="lib" class="${cTab === 'lib' ? 'on' : ''}">Bibliothèque</button><button data-ct="school" class="${cTab === 'school' ? 'on' : ''}">École</button></nav>
+      ${cTab === 'lib' ? coachLib() : coachSchool()}`;
+  }
+  function bindContent() {
+    $$('[data-ct]').forEach((b) => (b.onclick = () => { cTab = b.dataset.ct; renderCoach(); }));
+    (cTab === 'lib' ? bindLib : bindSchool)();
+  }
   function coachLib() {
     const nv = LIB.filter((e) => e.v).length;
     const list = LIB.filter((e) => (libFam === 'Tout' || e.f === libFam) && e.n.toLowerCase().includes(libQ.toLowerCase()));
@@ -738,10 +799,11 @@
 
   function cMeals() {
     return `<div class="c-hi"><small>Pas de calories, pas de pesée</small><h1>Tes assiettes.</h1></div>
-      <p class="muted intro2">Une photo, Livio te répond. Il regarde les couleurs, les fibres et le fait maison.</p>
+      <p class="muted intro2">Une photo par repas, si tu veux. Le dimanche, Livio te fait un retour sur ta semaine : les couleurs, les fibres, le fait maison.</p>
+      <div class="card wk"><span class="lbl">Le retour de Livio sur ta semaine</span><p class="lvr"><img src="/livio/img/livio.jpg" alt="">${esc(thomasWeek || 'Belle semaine : 9 repas sur 11 faits maison. Pour la suivante, un légume de plus le midi.')}</p><small class="muted">${thomasWeek ? 'À l’instant' : 'Dimanche dernier'}</small></div>
       <button class="btn dark wide" id="snap">${ico.cam}Prendre mon assiette en photo</button>
       <div class="meals">${thomasMeals.map((m) => `<div class="meal">${plate(m.pl)}<div><small>${esc(m.day)} · ${esc(m.meal)}</small><b>${esc(m.desc)}</b>
-        ${m.reply ? `<p class="lvr"><img src="/livio/img/livio.jpg" alt="">${esc(m.reply)}</p>` : '<p class="wait">Livio regarde ton assiette.</p>'}</div></div>`).join('')}</div>`;
+        </div></div>`).join('')}</div>`;
   }
 
   function cProgress() {
@@ -807,6 +869,8 @@
           ${pr && pr.links.length ? `<div class="plinks cl">${pr.links.map((l) => `<button class="plk" data-go="learn">${ico.play}${esc(l)}</button>`).join('')}</div>` : ''}
           <p class="alt">Trop dur : <b>${esc(b.alt[0])}</b>. Trop facile : <b>${esc(b.alt[1])}</b>.</p>
           <div class="sets">${sets}</div>
+          ${st.done[i] && b.goal ? (st.up[i] == null ? `<div class="upq"><b>3 séries réussies.</b> La prochaine fois : ${esc(b.goal)} ?<div class="acts"><button class="btn dark" data-upq="${i}-y">Oui, on monte</button><button class="btn" data-upq="${i}-n">Je garde</button></div></div>`
+            : `<div class="upq ok">${st.up[i] === 'y' ? `C’est noté : ${esc(b.goal)} la prochaine fois. Livio est prévenu.` : 'Tu gardes. On réessaie la prochaine fois.'}</div>`) : ''}
           <button class="film ${st.filmed[i] ? 'sent' : ''}" data-film="${i}"><i></i>${st.filmed[i] ? ico.check + '<span>Vidéo envoyée à Livio</span>' : ico.cam + '<span>Filmer une série pour Livio</span>'}</button>`;
       } else {
         inner = `<div class="mlist">${b.moves.map(([a, c]) => `<div>${esc(a)}<span>${esc(c)}</span></div>`).join('')}</div>
@@ -864,8 +928,13 @@
       st.sets[b.dataset.set] = !st.sets[b.dataset.set];
       const i = b.dataset.set.split('-')[0];
       const all = [0, 1, 2].every((s) => st.sets[i + '-' + s]);
-      if (all) { st.done[i] = true; st.open = nextOpen(+i); } else delete st.done[i];
+      if (all) { st.done[i] = true; if (!(session.blocks[i].goal && st.up[i] == null)) st.open = nextOpen(+i); } else delete st.done[i];
       keep();
+    }));
+    $$('#client [data-upq]').forEach((b) => (b.onclick = () => {
+      const [i, a] = b.dataset.upq.split('-'), k = session.blocks[+i]; st.up[i] = a;
+      const r = PG.thomas.S[0].rows.find((x) => x.n === k.t); if (r) r.up = a === 'y' ? k.goal : null;
+      st.open = nextOpen(+i); keep(); toast(a === 'y' ? 'Noté. Livio le voit dans ton programme.' : 'Tu gardes la même charge.');
     }));
     $$('#client [data-ok]').forEach((b) => (b.onclick = () => { const i = +b.dataset.ok; st.done[i] = true; st.open = nextOpen(i); keep(); }));
     $$('#client [data-demo]').forEach((b) => (b.onclick = () => { st.demo = +b.dataset.demo; go('demo'); }));
@@ -897,7 +966,7 @@
     const snap = $('#snap'); if (snap) snap.onclick = () => {
       if (thomasMeals[0].id === 'tm0') { toast('Ton assiette est déjà chez Livio.'); return; }
       const m = { id: 'tm0', who: 'thomas', meal: 'Déjeuner', day: 'Aujourd’hui', when: 'À l’instant', desc: 'Omelette, épinards, pain complet', pl: 'omelette' };
-      thomasMeals.unshift(m); meals.unshift(m); byId.thomas.mc++; byId.thomas.ml = 'Dernière à l’instant'; keep(); toast('Photo envoyée à Livio.');
+      thomasMeals.unshift(m); meals.unshift(m); byId.thomas.mc++; byId.thomas.ml = 'Dernière à l’instant'; keep(); toast('Photo ajoutée à ta semaine.');
     };
     const send = $('#sendFb');
     if (send) send.onclick = () => {
@@ -1154,7 +1223,7 @@
       ['Nous', 'Brancher WhatsApp à l’appli', 'Vérifier que la France permet d’utiliser le même numéro sur le téléphone et dans l’appli.'],
       ['Livio', 'Filmer ses 15 exercices clés', 'Ceux de ses séances A, B et C. 40 secondes chacun.'],
       ['Livio', 'Filmer les 11 leçons de l’école', '3 à 5 minutes chacune. 3 leçons suffisent pour démarrer.'],
-      ['Livio', 'Mettre le programme de chaque coaché', 'Onglet Programmes : 1 programme par personne, repris d’un autre puis ajusté.'],
+      ['Livio', 'Mettre le programme de chaque coaché', 'Dans la fiche du coaché : 1 programme par personne, repris d’un autre puis ajusté.'],
       ['Nous', 'Ouvrir les comptes techniques', 'Vidéos, base de données, hébergement. 5 à 25 € par mois pour 5 coachés.'],
       ['Nous', 'Recueillir l’accord des coachés', 'Photos, poids, messages et vocaux. Données hébergées en Europe.'],
     ];
