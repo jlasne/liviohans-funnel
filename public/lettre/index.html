@@ -12,112 +12,156 @@
 <link rel="preload" href="/livio/fonts/instrument.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/livio/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Test A/B/C de la page lien en bio. 3 versions, une seule affichée par visiteur :
-   C = écran verrouillé avec les notifs de Livio, F = story vidéo, I = grille de profil. */
+/* Test A/B/C de la page lien en bio. Une version par visiteur, sur un seul écran, sans défilement.
+   C = écran verrouillé avec les notifs de Livio, F = story vidéo, I = trois vidéos (séance, assiette, mental). */
 @font-face{font-family:"Instrument";src:url(/livio/fonts/instrument.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Instrument";src:url(/livio/fonts/instrument-italic.woff2) format("woff2");font-style:italic;font-display:swap}
 @font-face{font-family:"Bricolage";src:url(/livio/fonts/bricolage.woff2) format("woff2");font-weight:400 600;font-display:swap}
-:root{color-scheme:light;--ink:#2E2C28;--muted:#8C867D;--line:#ECE7DE;--accent:#6B7A63;--deep:#2E3B2C;--lime:#D9E7C2;--serif:"Instrument",Georgia,serif;--sans:"Bricolage",system-ui,-apple-system,sans-serif;--ease:cubic-bezier(.22,.8,.24,1);--safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top)}
+:root{color-scheme:light;--ink:#2E2C28;--muted:#8C867D;--accent:#6B7A63;--accent-d:#4E5B47;--deep:#2E3B2C;--lime:#D9E7C2;--serif:"Instrument",Georgia,serif;--sans:"Bricolage",system-ui,-apple-system,sans-serif;--ease:cubic-bezier(.22,.8,.24,1);--spring:cubic-bezier(.34,1.56,.64,1);--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top)}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{background:#1E201B;color:var(--ink);font:16px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#1E201B;color:var(--ink);font:16px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 h1,h2,.ask{text-wrap:balance}p{text-wrap:pretty}
-.v{display:none}
+.v{display:none;height:100%}
 body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
-.screen{position:relative;max-width:480px;margin:0 auto;min-height:100svh;overflow:hidden}
+.screen{position:relative;max-width:480px;height:100svh;margin:0 auto;overflow:hidden}
 
-/* Formulaire commun */
-.f{display:flex;gap:6px;background:#fff;border-radius:26px;padding:5px 5px 5px 16px;box-shadow:0 6px 24px -10px rgba(0,0,0,.35)}
-.f input{flex:1;border:none;background:none;outline:none;font-size:16px;color:var(--ink);padding:9px 0}
+/* ---------- Champ email + bouton vivant (commun) ---------- */
+.f{position:relative;display:flex;gap:6px;align-items:center;background:#fff;border-radius:18px;padding:5px 5px 5px 16px;box-shadow:0 8px 26px -12px rgba(0,0,0,.45);transition:box-shadow .25s,transform .25s var(--spring)}
+.f:focus-within{box-shadow:0 0 0 3px rgba(217,231,194,.9),0 8px 26px -12px rgba(0,0,0,.45)}
+.f input{flex:1;border:none;background:none;outline:none;font-size:16px;color:var(--ink);padding:10px 0}
 .f input::placeholder{color:#9C968C}
-.f button{flex:none;border:none;border-radius:20px;background:var(--accent);color:#fff;padding:0 16px;font-weight:500;font-size:15px;cursor:pointer;min-height:42px;transition:opacity .2s,transform .15s}
-.f button:active{transform:scale(.97)}.f button:disabled{opacity:.55}
-.f:focus-within{box-shadow:0 0 0 3px rgba(217,231,194,.8),0 6px 24px -10px rgba(0,0,0,.35)}
-.hint{margin-top:8px;font-size:13.5px;line-height:1.35}
+.go{position:relative;flex:none;border:none;border-radius:13px;background:var(--accent);color:#fff;font-weight:600;font-size:15px;min-height:44px;padding:0 16px;cursor:pointer;overflow:hidden;
+  box-shadow:0 4px 0 var(--accent-d);transform:translateY(-2px);transition:transform .08s,box-shadow .08s,background .25s,width .35s var(--ease)}
+.go:active{transform:translateY(2px);box-shadow:0 0 0 var(--accent-d)}
+.go::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);animation:shine 5s 2.5s infinite}
+@keyframes shine{0%,72%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}
+.go .lbl{display:inline-flex;align-items:center;gap:6px}
+.go .arr{display:inline-block;width:0;overflow:hidden;transition:width .3s var(--spring)}
+.f.ready .go{background:#5E8A4E;box-shadow:0 4px 0 #3F6334;animation:pop .45s var(--spring)}
+.f.ready .go .arr{width:14px}
+@keyframes pop{0%{transform:translateY(-2px) scale(1)}40%{transform:translateY(-2px) scale(1.08)}100%{transform:translateY(-2px) scale(1)}}
+.f.sending .go{pointer-events:none}
+.f.sending .go .lbl{opacity:0}
+.f.sending .go::before{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.f.ok .go{background:#5E8A4E}
+.f.ok .go .lbl{opacity:0}
+.f.ok .go::before{content:"";position:absolute;left:50%;top:50%;width:12px;height:7px;margin:-6px 0 0 -6px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg) scale(0);animation:tick .35s var(--spring) forwards}
+@keyframes tick{to{transform:rotate(-45deg) scale(1)}}
+.f.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.hint{margin-top:8px;font-size:13.5px;line-height:1.35;min-height:0}
 .hint button{background:none;border:none;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:600}
 .fine{margin-top:9px;font-size:12.5px;text-align:center}
+.burst{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:30;animation:fly .9s var(--ease) forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 
-/* ===== C : dimanche 8:00 ===== */
-.v-c .screen{color:#fff;background:#3a3f44}
+/* ---------- C : dimanche 8:00 ---------- */
+.v-c .screen{color:#fff;background:#6d7680}
 .v-c .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
-.v-c .screen::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,0) 30%,rgba(0,0,0,.1) 55%,rgba(0,0,0,.62) 100%)}
-.v-c .in{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;text-align:center;padding:calc(var(--safe-t) + 34px) 14px calc(var(--safe-b) + 18px)}
-.v-c .day{font-size:16px;font-weight:500;text-shadow:0 1px 8px rgba(0,0,0,.25)}
-.v-c .time{font-family:var(--serif);font-size:clamp(84px,26vw,108px);line-height:.92;letter-spacing:-2px;text-shadow:0 2px 20px rgba(0,0,0,.2)}
+.v-c .screen::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,0) 26%,rgba(0,0,0,.08) 50%,rgba(0,0,0,.66) 100%)}
+.v-c .in{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;text-align:center;padding:calc(var(--st) + clamp(18px,5svh,40px)) 14px calc(var(--sb) + 16px)}
+.v-c .day{font-size:16px;font-weight:500;text-shadow:0 1px 8px rgba(0,0,0,.25);animation:rise .8s var(--ease) both}
+.v-c .time{font-family:var(--serif);font-size:clamp(70px,min(26vw,13svh),110px);line-height:.95;letter-spacing:-2px;text-shadow:0 2px 20px rgba(0,0,0,.2);font-variant-numeric:tabular-nums;animation:rise .8s .1s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
 .v-c .stack{margin-top:auto;display:flex;flex-direction:column;gap:8px;text-align:left}
-.v-c .n{display:flex;gap:11px;background:rgba(245,242,235,.8);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:var(--ink);border-radius:18px;padding:11px 13px;animation:drop .7s var(--ease) both}
-.v-c .n:nth-child(2){animation-delay:.6s}.v-c .n:nth-child(3){animation-delay:1.2s}
-@keyframes drop{from{opacity:0;transform:translateY(-14px) scale(.97)}}
+.v-c .n{display:flex;gap:11px;background:rgba(245,242,235,.8);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);color:var(--ink);border-radius:18px;padding:11px 13px;opacity:0;transform:translateY(-26px) scale(.94)}
+.v-c .n.on{animation:notif .65s var(--spring) forwards}
+@keyframes notif{0%{opacity:0;transform:translateY(-26px) scale(.94)}100%{opacity:1;transform:none}}
+.v-c .n.on img{animation:bump .5s .2s var(--spring)}
+@keyframes bump{50%{transform:scale(1.15)}}
 .v-c .n img{width:38px;height:38px;border-radius:10px;object-fit:cover;flex:none}
 .v-c .n div{flex:1}
 .v-c .n p:first-child{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:600}
 .v-c .n p:first-child span{font-weight:400;color:var(--muted);font-size:12.5px;white-space:nowrap}
 .v-c .n p+p{font-size:14px;color:#4D4A44;line-height:1.35;margin-top:1px}
-.v-c .ask{margin:18px 0 12px;font-family:var(--serif);font-size:27px;line-height:1.08;text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.v-c .ask{margin:16px 0 12px;font-family:var(--serif);font-size:27px;line-height:1.08;text-shadow:0 1px 12px rgba(0,0,0,.35);animation:rise .8s .2s var(--ease) both}
 .v-c .ask em{color:var(--lime)}
-.v-c .fine,.v-c .hint{color:rgba(255,255,255,.82)}
+.v-c form{animation:rise .8s .3s var(--ease) both}
+.v-c .fine,.v-c .hint{color:rgba(255,255,255,.85)}
 
-/* ===== F : la story ===== */
-.v-f .screen{color:#fff;background:#111;height:100svh;min-height:560px}
+/* ---------- F : la story ---------- */
+.v-f .screen{color:#fff;background:#111}
 .v-f video,.v-f .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.v-f .screen::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 18%,rgba(0,0,0,0) 42%,rgba(0,0,0,.88) 100%)}
-.v-f .in{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding:calc(var(--safe-t) + 10px) 12px calc(var(--safe-b) + 14px)}
+.v-f .screen::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 16%,rgba(0,0,0,0) 44%,rgba(0,0,0,.86) 100%)}
+.v-f .in{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding:calc(var(--st) + 10px) 12px calc(var(--sb) + 14px)}
 .v-f .bars{display:flex;gap:4px}
 .v-f .bars i{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
 .v-f .bars i:first-child{background:#fff}
-.v-f .bars i:nth-child(2)::after{content:"";display:block;height:100%;width:0;background:#fff;animation:fill 7.5s linear infinite}
-@keyframes fill{to{width:100%}}
+.v-f .bars b{display:block;height:100%;width:0;background:#fff}
 .v-f .who{display:flex;align-items:center;gap:9px;margin-top:10px;font-size:14px;font-weight:600}
 .v-f .who img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid #fff}
 .v-f .who span{font-weight:400;opacity:.75}
 .v-f .bot{margin-top:auto}
-.v-f .sticker{display:inline-block;background:#fff;color:var(--ink);border-radius:16px;padding:13px 15px;transform:rotate(-2deg);box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:94%;animation:stick .6s .5s var(--ease) both}
-@keyframes stick{from{opacity:0;transform:rotate(-2deg) scale(.9)}}
+.v-f .float{animation:float 5s 2.6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(.6deg)}}
+.v-f .sticker{display:inline-block;background:#fff;color:var(--ink);border-radius:18px;padding:14px 16px;transform:rotate(-2deg);box-shadow:0 14px 34px rgba(0,0,0,.35);max-width:94%;opacity:0}
+.v-f .sticker.on{animation:stick .7s var(--spring) forwards}
+@keyframes stick{0%{opacity:0;transform:rotate(-6deg) scale(.7)}100%{opacity:1;transform:rotate(-2deg) scale(1)}}
 .v-f .sticker b{display:block;font-family:var(--serif);font-weight:400;font-size:27px;line-height:1.04}
+.v-f .sticker b span{display:inline-block;opacity:0;transform:translateY(8px)}
+.v-f .sticker.on b span{animation:word .45s var(--ease) forwards}
+@keyframes word{to{opacity:1;transform:none}}
 .v-f .sticker b em{color:var(--accent)}
-.v-f .sticker ul{list-style:none;margin-top:8px;display:flex;flex-direction:column;gap:3px;font-size:14px;color:#4D4A44}
+.v-f .sticker ul{list-style:none;margin-top:8px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:#4D4A44}
+.v-f .sticker li{opacity:0;transform:translateX(-8px)}
+.v-f .sticker.on li{animation:word .45s var(--ease) forwards}
 .v-f .sticker li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:2px}
-.v-f .f{margin-top:16px;background:rgba(0,0,0,.25);border:1.5px solid rgba(255,255,255,.8);box-shadow:none;padding-left:16px}
-.v-f .f input{color:#fff}.v-f .f input::placeholder{color:rgba(255,255,255,.88)}
-.v-f .f button{background:#fff;color:var(--ink);width:42px;padding:0;display:grid;place-items:center}
-.v-f .f button svg{width:19px;height:19px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
-.v-f .fine,.v-f .hint{color:rgba(255,255,255,.72)}
+.v-f .f{margin-top:16px;background:rgba(0,0,0,.28);border:1.5px solid rgba(255,255,255,.85);box-shadow:none;padding-left:16px;border-radius:26px}
+.v-f .f:focus-within{box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.v-f .f input{color:#fff}.v-f .f input::placeholder{color:rgba(255,255,255,.9)}
+.v-f .go{width:44px;padding:0;border-radius:50%;background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(255,255,255,.45)}
+.v-f .go .lbl svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;transition:transform .3s var(--spring)}
+.v-f .go .arr{display:none}
+.v-f .f.ready .go{background:#C9E29B;color:var(--deep);box-shadow:0 3px 0 #9DB873}
+.v-f .f.ready .go .lbl svg{transform:rotate(-12deg) scale(1.1)}
+.v-f .go.hop{animation:hop .9s var(--spring)}
+@keyframes hop{0%,100%{transform:translateY(-2px)}25%{transform:translateY(-12px) rotate(-10deg)}45%{transform:translateY(-2px) rotate(0)}60%{transform:translateY(-7px) rotate(6deg)}75%{transform:translateY(-2px)}}
+.v-f .psst{position:absolute;right:2px;bottom:calc(100% + 10px);background:#fff;color:var(--ink);font-size:13.5px;font-weight:500;padding:7px 11px;border-radius:12px 12px 4px 12px;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0;transform:translateY(6px) scale(.9);transform-origin:bottom right;pointer-events:none;transition:opacity .3s,transform .4s var(--spring);white-space:nowrap}
+.v-f .psst.on{opacity:1;transform:none}
+.v-f .fine,.v-f .hint{color:rgba(255,255,255,.75)}
 
-/* ===== I : la grille ===== */
-.v-i{background:#fff}
-.v-i .screen{background:#fff;padding:calc(var(--safe-t) + 18px) 0 calc(var(--safe-b) + 28px)}
-.v-i .hd{display:flex;align-items:center;gap:16px;padding:0 16px}
-.v-i .hd img{width:80px;height:80px;border-radius:50%;object-fit:cover;padding:3px;background:conic-gradient(#6B7A63,#C9E29B,#E7B7A6,#6B7A63);flex:none}
-.v-i .hd b{font-size:17px}
-.v-i .hd p{font-size:13.5px;color:#5E5A53;line-height:1.3;margin-top:2px}
-.v-i h1{font-family:var(--serif);font-weight:400;font-size:31px;line-height:1.05;padding:16px 16px 0}
+/* ---------- I : trois vidéos ---------- */
+.v-i,.v-i .screen{background:#F7F5F0}
+.v-i .in{height:100%;display:flex;flex-direction:column;padding:calc(var(--st) + clamp(14px,3svh,28px)) 18px calc(var(--sb) + 16px)}
+.v-i .hd{display:flex;align-items:center;gap:12px;animation:rise .7s var(--ease) both}
+.v-i .hd img{width:52px;height:52px;border-radius:50%;object-fit:cover;padding:2.5px;background:conic-gradient(from 200deg,#6B7A63,#C9E29B,#E7B7A6,#6B7A63)}
+.v-i .hd b{font-weight:600;font-size:15.5px}
+.v-i .hd span{display:block;font-size:13px;color:var(--muted)}
+.v-i h1{font-family:var(--serif);font-weight:400;font-size:clamp(28px,8vw,34px);line-height:1.04;margin-top:clamp(12px,2.5svh,22px);animation:rise .7s .08s var(--ease) both}
 .v-i h1 em{color:var(--accent)}
-.v-i .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:16px}
-.v-i .g>div{aspect-ratio:4/5;overflow:hidden;position:relative;background:#EEE}
-.v-i .g img{width:100%;height:100%;object-fit:cover;display:block}
-.v-i .tag{position:absolute;left:6px;bottom:6px;background:rgba(255,255,255,.92);color:var(--ink);font-size:11.5px;padding:3px 8px;border-radius:10px}
-.v-i .g .card{grid-column:span 2;aspect-ratio:auto;background:var(--accent);color:#fff;padding:14px;display:flex;flex-direction:column;justify-content:center}
-.v-i .card b{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.05}
-.v-i .card small{font-size:12.5px;opacity:.85;margin-top:3px}
-.v-i .card .f{margin-top:10px;flex-direction:column;background:none;box-shadow:none;padding:0;gap:6px;border-radius:0}
-.v-i .card .f input{background:#fff;border-radius:10px;padding:11px 12px}
-.v-i .card .f button{background:var(--deep);border-radius:10px;min-height:44px}
-.v-i .card .hint{color:#fff}
-.v-i .perks{padding:16px 16px 0;display:flex;flex-direction:column;gap:6px;font-size:14px;color:#5E5A53}
-.v-i .perks b{color:var(--ink);font-weight:600}
+.v-i .lead{margin-top:6px;font-size:14.5px;color:var(--muted);animation:rise .7s .14s var(--ease) both}
+.v-i .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:clamp(12px,2.4svh,20px);height:clamp(150px,calc(100svh - 370px),380px)}
+.v-i .t{position:relative;border-radius:16px;overflow:hidden;background:#DDD7CB;opacity:0;transform:translateY(16px) scale(.96);animation:tile .7s var(--spring) forwards;box-shadow:0 10px 22px -14px rgba(46,44,40,.5)}
+.v-i .t:nth-child(1){animation-delay:.2s}.v-i .t:nth-child(2){animation-delay:.32s}.v-i .t:nth-child(3){animation-delay:.44s}
+@keyframes tile{to{opacity:1;transform:none}}
+.v-i .t video,.v-i .t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.v-i .t::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.55))}
+.v-i .t span{position:absolute;left:9px;right:9px;bottom:8px;z-index:1;color:#fff;font-size:13px;font-weight:600;line-height:1.15}
+.v-i .t span small{display:block;font-weight:400;font-size:11.5px;opacity:.85}
+.v-i .bottom{margin-top:auto}
+.v-i .perk{display:flex;align-items:center;gap:10px;font-size:14px;color:#5E5A53;margin-bottom:12px;animation:rise .7s .5s var(--ease) both}
+.v-i .perk i{flex:none;width:30px;height:30px;border-radius:50%;background:#E6EBDF;display:grid;place-items:center}
+.v-i .perk svg{width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round}
+.v-i .perk b{color:var(--ink);font-weight:600}
+.v-i form{animation:rise .7s .58s var(--ease) both;border:1px solid #E6E0D3}
 .v-i .fine{color:#A39D93}
+.v-i .hint{color:#7C6F5E}
 
-/* Confirmation commune */
+/* ---------- Confirmation (commune) ---------- */
 .done{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(20,22,18,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .done.on{display:flex;animation:fade .3s both}
 @keyframes fade{from{opacity:0}}
-.sheet{width:100%;max-width:480px;background:#F7F5F0;border-radius:22px 22px 0 0;padding:26px 22px calc(var(--safe-b) + 22px);animation:up .5s var(--ease) both}
-@keyframes up{from{transform:translateY(40px);opacity:0}}
-.sheet img{width:54px;height:54px;border-radius:50%;object-fit:cover}
+.sheet{width:100%;max-width:480px;background:#F7F5F0;border-radius:22px 22px 0 0;padding:26px 22px calc(var(--sb) + 22px);animation:up .55s var(--spring) both}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.sheet img{width:54px;height:54px;border-radius:50%;object-fit:cover;animation:bump .6s .3s var(--spring)}
 .sheet h2{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.05;margin-top:12px}
 .sheet p{color:var(--muted);margin-top:8px;font-size:15.5px}
-.sheet a{display:block;text-align:center;margin-top:18px;border-radius:12px;padding:14px;background:var(--accent);color:#fff;text-decoration:none;font-weight:500}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.sheet a{display:block;text-align:center;margin-top:18px;border-radius:13px;padding:14px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;box-shadow:0 4px 0 var(--accent-d);transition:transform .08s,box-shadow .08s}
+.sheet a:active{transform:translateY(4px);box-shadow:none}
+@media (max-height:600px){.v-c .n:nth-child(3){display:none}.v-c .ask{font-size:23px;margin:12px 0 10px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important}}
 </style>
 </head>
 <body>
@@ -125,17 +169,17 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
 <!-- C : dimanche 8:00 -->
 <section class="v v-c" aria-label="La lettre de Livio">
   <div class="screen">
-    <img class="bg" src="/lettre/media/plage-full.jpg" alt="Livio sur la plage">
+    <video class="bg" muted loop playsinline preload="none" poster="/lettre/media/plage-loop.jpg" data-src="/lettre/media/plage-loop.mp4"></video>
     <div class="in">
-      <p class="day">Dimanche</p>
-      <p class="time">8:00</p>
+      <p class="day" id="cDay">Dimanche</p>
+      <p class="time" id="cTime">8:00</p>
       <div class="stack">
         <div class="n"><img src="/livio/img/livio.jpg" alt=""><div><p>Livio Hans <span>maintenant</span></p><p>Ta séance de la semaine, 1 conseil nutrition, 1 conseil mental.</p></div></div>
-        <div class="n"><img src="/livio/img/livio.jpg" alt=""><div><p>Livio Hans <span>il y a 2 j</span></p><p>Une place de coaching se libère. Tu as 48 h avant l’annonce.</p></div></div>
-        <div class="n"><img src="/livio/img/livio.jpg" alt=""><div><p>Livio Hans <span>sem. dernière</span></p><p>Live jeudi : ton invitation arrive avant tout le monde.</p></div></div>
+        <div class="n"><img src="/livio/img/livio.jpg" alt=""><div><p>Livio Hans <span>maintenant</span></p><p>Une place de coaching se libère. Tu as 48 h avant l’annonce.</p></div></div>
+        <div class="n"><img src="/livio/img/livio.jpg" alt=""><div><p>Livio Hans <span>maintenant</span></p><p>Live jeudi : ton invitation arrive avant tout le monde.</p></div></div>
       </div>
       <p class="ask">Ces messages, <em>dans ta boîte mail.</em></p>
-      <form class="f" novalidate><input type="email" inputmode="email" autocomplete="email" placeholder="Ton email" maxlength="120" enterkeyhint="go" aria-label="Ton email"><button type="submit">Je m’inscris</button></form>
+      <form class="f" novalidate><input type="email" inputmode="email" autocomplete="email" placeholder="Ton email" maxlength="120" enterkeyhint="go" aria-label="Ton email"><button class="go" type="submit"><span class="lbl">Je m’inscris<span class="arr">→</span></span></button></form>
       <p class="hint" hidden></p>
       <p class="fine">1 email, le dimanche. Désinscription en 1 clic.</p>
     </div>
@@ -148,12 +192,12 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
     <img class="poster" src="/lettre/media/story.jpg" alt="">
     <video muted loop playsinline preload="none" poster="/lettre/media/story.jpg" data-src="/lettre/media/story.mp4"></video>
     <div class="in">
-      <div class="bars"><i></i><i></i><i></i></div>
+      <div class="bars"><i></i><i><b id="fBar"></b></i><i></i></div>
       <div class="who"><img src="/livio/img/livio.jpg" alt="">liviohans <span>· dimanche</span></div>
       <div class="bot">
-        <div class="sticker"><b>Chaque dimanche, <em>dans ta boîte mail.</em></b>
-          <ul><li>1 séance, 1 conseil nutrition, 1 conseil mental</li><li>Les places de coaching 48 h avant tout le monde</li><li>Les invitations aux lives en premier</li></ul></div>
-        <form class="f" novalidate><input type="email" inputmode="email" autocomplete="email" placeholder="Réponds avec ton email…" maxlength="120" enterkeyhint="send" aria-label="Ton email"><button type="submit" aria-label="Je m’inscris"><svg viewBox="0 0 24 24"><path d="M3 11.5 21 3l-8.5 18-2-7.5z"/></svg></button></form>
+        <div class="float"><div class="sticker"><b><span>Chaque</span> <span>dimanche,</span> <em><span>dans</span> <span>ta</span> <span>boîte</span> <span>mail.</span></em></b>
+          <ul><li>1 séance, 1 conseil nutrition, 1 conseil mental</li><li>Les places de coaching 48 h avant tout le monde</li><li>Les invitations aux lives en premier</li></ul></div></div>
+        <form class="f" novalidate><span class="psst" aria-hidden="true">Psst, ton email ici</span><input type="email" inputmode="email" autocomplete="email" placeholder="Réponds avec ton email…" maxlength="120" enterkeyhint="send" aria-label="Ton email"><button class="go" type="submit" aria-label="Je m’inscris"><span class="lbl"><svg viewBox="0 0 24 24"><path d="M3 11.5 21 3l-8.5 18-2-7.5z"/></svg><span class="arr"></span></span></button></form>
         <p class="hint" hidden></p>
         <p class="fine">1 email, le dimanche. Désinscription en 1 clic.</p>
       </div>
@@ -161,27 +205,24 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
   </div>
 </section>
 
-<!-- I : la grille -->
+<!-- I : trois vidéos -->
 <section class="v v-i" aria-label="La lettre de Livio">
-  <div class="screen">
-    <div class="hd"><img src="/livio/img/livio.jpg" alt="Livio Hans"><div><b>liviohans</b><p>Ce que tu vois ici, en version longue. Chaque dimanche, par email.</p></div></div>
+  <div class="screen"><div class="in">
+    <div class="hd"><img src="/livio/img/livio.jpg" alt="Livio Hans"><div><b>Livio Hans</b><span>@liviohans</span></div></div>
     <h1>Un physique qui suit. <em>Une tête qui suit aussi.</em></h1>
-    <div class="g">
-      <div><img src="/lettre/media/anneaux.jpg" alt=""><span class="tag">séance</span></div>
-      <div class="card"><b>La lettre du dimanche</b><small>5 minutes de lecture</small>
-        <form class="f" novalidate><input type="email" inputmode="email" autocomplete="email" placeholder="Ton email" maxlength="120" enterkeyhint="go" aria-label="Ton email"><button type="submit">Je m’inscris</button></form>
-        <p class="hint" hidden></p>
-      </div>
-      <div><img src="/lettre/media/gateau.jpg" alt="" loading="lazy"><span class="tag">nutrition</span></div>
-      <div><img src="/lettre/media/plage-full.jpg" alt="" style="object-position:50% 15%" loading="lazy"><span class="tag">mental</span></div>
-      <div><img src="/lettre/media/street.jpg" alt="" loading="lazy"></div>
-      <div><img src="/lettre/media/sourire.jpg" alt="" style="object-position:0 40%" loading="lazy"></div>
-      <div><img src="/lettre/media/anneaux-bambou.jpg" alt="" loading="lazy"></div>
-      <div><img src="/lettre/media/salle.jpg" alt="" loading="lazy"></div>
+    <p class="lead">Chaque dimanche dans ta boîte mail. 5 minutes de lecture.</p>
+    <div class="tiles">
+      <div class="t"><video muted loop playsinline preload="none" poster="/lettre/media/t-seance.jpg" data-src="/lettre/media/t-seance.mp4"></video><span>1 séance<small>à faire dans la semaine</small></span></div>
+      <div class="t"><video muted loop playsinline preload="none" poster="/lettre/media/t-nutrition.jpg" data-src="/lettre/media/t-nutrition.mp4"></video><span>1 conseil<small>nutrition</small></span></div>
+      <div class="t"><video muted loop playsinline preload="none" poster="/lettre/media/t-mental.jpg" data-src="/lettre/media/t-mental.mp4"></video><span>1 conseil<small>mental</small></span></div>
     </div>
-    <div class="perks"><p><b>48 h</b> d’avance sur les places de coaching.</p><p><b>En premier</b> : les invitations aux lives et à la communauté privée.</p></div>
-    <p class="fine">1 email, le dimanche. Désinscription en 1 clic.</p>
-  </div>
+    <div class="bottom">
+      <p class="perk"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg></i><span><b>48 h</b> d’avance sur les places de coaching</span></p>
+      <form class="f" novalidate><input type="email" inputmode="email" autocomplete="email" placeholder="Ton email" maxlength="120" enterkeyhint="go" aria-label="Ton email"><button class="go" type="submit"><span class="lbl">Je m’inscris<span class="arr">→</span></span></button></form>
+      <p class="hint" hidden></p>
+      <p class="fine">1 email, le dimanche. Désinscription en 1 clic.</p>
+    </div>
+  </div></div>
 </section>
 
 <div class="done" id="done" role="dialog" aria-modal="true" aria-labelledby="doneT">
@@ -195,38 +236,104 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
 
 <script>
 {
-  // Choix de la version : ?v= ou #v force (tests), sinon tirage au hasard gardé pour ce visiteur
+  /* ---------- Choix de la version ---------- */
   const VARIANTS = ['c', 'f', 'i'];
   const qs = new URLSearchParams(location.search);
   const forced = (qs.get('v') || location.hash.slice(1)).toLowerCase();
-  let v = VARIANTS.includes(forced) ? forced : null;
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, x) { try { localStorage.setItem(k, x); } catch {} } };
-  if (!v) { v = store.get('lettre_v'); if (!VARIANTS.includes(v)) { v = VARIANTS[Math.floor(Math.random() * VARIANTS.length)]; store.set('lettre_v', v); } }
+  let v = VARIANTS.includes(forced) ? forced : store.get('lettre_v');
+  if (!VARIANTS.includes(v)) { v = VARIANTS[Math.floor(Math.random() * VARIANTS.length)]; store.set('lettre_v', v); }
   document.body.dataset.v = v;
+  const root = document.querySelector('.v-' + v);
   const source = (qs.get('src') || 'lien-bio').slice(0, 40);
-  const test = !!forced; // les visites forcées ne comptent pas dans le test
+  const test = VARIANTS.includes(forced); // une version forcée ne compte pas dans le test
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const send = (body) => fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true });
   if (!test && !store.get('lettre_seen')) { store.set('lettre_seen', '1'); send({ type: 'view', variant: v, source }).catch(() => {}); }
 
-  // Story : la vidéo ne se charge que pour la version F
-  if (v === 'f') {
-    const vid = document.querySelector('.v-f video');
-    vid.src = vid.dataset.src;
-    vid.play().catch(() => {});
+  /* ---------- Vidéos : chargées seulement pour la version affichée ---------- */
+  root.querySelectorAll('video[data-src]').forEach((vid) => { vid.src = vid.dataset.src; vid.play().catch(() => {}); });
+
+  /* ---------- Sons et vibrations (silencieux si le navigateur bloque) ---------- */
+  let ac = null;
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+  const unlock = () => { if (ac && ac.state === 'suspended') ac.resume().catch(() => {}); };
+  ['pointerdown', 'touchstart', 'keydown'].forEach((e) => addEventListener(e, unlock, { once: true, passive: true }));
+  const tone = (freq, at, dur, vol) => {
+    if (!ac || ac.state !== 'running') return;
+    const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+  };
+  const sound = {
+    notif() { tone(1318.5, 0, 0.35, 0.07); tone(1760, 0.09, 0.45, 0.06); },
+    tap() { tone(880, 0, 0.08, 0.035); },
+    win() { tone(784, 0, 0.18, 0.06); tone(988, 0.08, 0.2, 0.06); tone(1318.5, 0.16, 0.45, 0.07); },
+  };
+  const buzz = (p) => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch {} };
+
+  /* ---------- C : date et heure du téléphone, notifications une par une ---------- */
+  if (v === 'c') {
+    const day = document.getElementById('cDay'), time = document.getElementById('cTime');
+    const tick = () => {
+      const d = new Date();
+      const txt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+      day.textContent = txt.charAt(0).toUpperCase() + txt.slice(1);
+      time.textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+    };
+    tick(); setInterval(tick, 1000);
+    root.querySelectorAll('.n').forEach((n, k) => setTimeout(() => { n.classList.add('on'); sound.notif(); buzz(12); }, reduce ? 0 : 900 + k * 1400));
   }
 
-  const FIX = { 'gmail.fr': 'gmail.com', 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.co': 'gmail.com', 'hotmial.com': 'hotmail.com', 'hotmail.co': 'hotmail.com', 'outlok.com': 'outlook.com', 'icloud.fr': 'icloud.com', 'yahoo.co': 'yahoo.com' };
-  const form = document.querySelector('.v-' + v + ' form');
-  const input = form.querySelector('input'), btn = form.querySelector('button');
+  /* ---------- F : barre de story liée à la vidéo, message qui apparaît, bouton qui relance ---------- */
+  if (v === 'f') {
+    const vid = root.querySelector('video'), bar = document.getElementById('fBar');
+    const loop = () => { if (vid.duration) bar.style.width = (vid.currentTime / vid.duration * 100) + '%'; requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+    const st = root.querySelector('.sticker');
+    st.querySelectorAll('b span').forEach((s, k) => { s.style.animationDelay = (0.25 + k * 0.07) + 's'; });
+    st.querySelectorAll('li').forEach((s, k) => { s.style.animationDelay = (0.9 + k * 0.25) + 's'; });
+    setTimeout(() => { st.classList.add('on'); sound.tap(); }, reduce ? 0 : 700);
+    const go = root.querySelector('.go'), input = root.querySelector('input'), psst = root.querySelector('.psst');
+    let shown = false;
+    setInterval(() => {
+      if (input.value || document.activeElement === input || reduce) return;
+      go.classList.remove('hop'); void go.offsetWidth; go.classList.add('hop');
+      if (!shown) { shown = true; psst.classList.add('on'); setTimeout(() => psst.classList.remove('on'), 2600); }
+    }, 6000);
+  }
+
+  /* ---------- Formulaire commun ---------- */
+  const form = root.querySelector('form'), input = form.querySelector('input'), btn = form.querySelector('.go');
   const hint = form.parentElement.querySelector('.hint');
+  const OK = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/;
+  const FIX = { 'gmail.fr': 'gmail.com', 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.co': 'gmail.com', 'hotmial.com': 'hotmail.com', 'hotmail.co': 'hotmail.com', 'outlok.com': 'outlook.com', 'icloud.fr': 'icloud.com', 'yahoo.co': 'yahoo.com' };
   const say = (txt) => { hint.textContent = txt; hint.hidden = false; };
+  const shake = () => { form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); buzz([10, 40, 10]); };
+  input.addEventListener('input', () => {
+    const ready = OK.test(input.value.trim().toLowerCase());
+    if (ready && !form.classList.contains('ready')) { sound.tap(); buzz(8); }
+    form.classList.toggle('ready', ready);
+  });
+  const burst = () => {
+    if (reduce) return;
+    const r = btn.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const C = ['#C9E29B', '#6B7A63', '#E7B7A6', '#F3E58C', '#FFFFFF'];
+    for (let k = 0; k < 18; k++) {
+      const p = document.createElement('i'), a = (Math.PI * 2 * k) / 18 + Math.random() * 0.4, d = 40 + Math.random() * 50;
+      p.className = 'burst'; p.style.left = cx + 'px'; p.style.top = cy + 'px'; p.style.background = C[k % C.length];
+      p.style.setProperty('--x', Math.cos(a) * d + 'px'); p.style.setProperty('--y', Math.sin(a) * d - 20 + 'px'); p.style.setProperty('--r', (Math.random() * 360) + 'deg');
+      document.body.appendChild(p); setTimeout(() => p.remove(), 950);
+    }
+  };
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const val = input.value.trim().toLowerCase();
     hint.hidden = true;
-    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(val)) { say('Cet email a l’air incomplet. Tu peux vérifier ?'); input.focus(); return; }
+    if (!OK.test(val)) { say('Cet email a l’air incomplet. Tu peux vérifier ?'); shake(); input.focus(); return; }
     const dom = val.split('@')[1];
     if (FIX[dom] && !form.dataset.fixed) {
       const fixed = val.replace(/@.*/, '@' + FIX[dom]);
@@ -237,15 +344,16 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
       hint.append(b, ' ?'); hint.hidden = false;
       return;
     }
-    btn.disabled = true;
+    form.classList.add('sending');
     try {
       const r = await send({ type: 'signup', email: val, variant: v, source, test });
       if (!r.ok) throw new Error();
     } catch {
-      btn.disabled = false; say('Petit souci de connexion. Tu peux réessayer ?'); return;
+      form.classList.remove('sending'); say('Petit souci de connexion. Tu peux réessayer ?'); shake(); return;
     }
-    input.blur();
-    document.getElementById('done').classList.add('on');
+    form.classList.remove('sending'); form.classList.add('ok');
+    input.blur(); burst(); sound.win(); buzz([15, 60, 25]);
+    setTimeout(() => document.getElementById('done').classList.add('on'), reduce ? 0 : 750);
   });
 }
 </script>
