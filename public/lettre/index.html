@@ -121,18 +121,27 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
 .v-i h1{font-family:var(--serif);font-weight:400;font-size:clamp(28px,8vw,34px);line-height:1.04;margin-top:clamp(12px,2.5svh,22px);animation:rise .7s .08s var(--ease) both}
 .v-i h1 em{color:var(--accent)}
 .v-i .lead{margin-top:6px;font-size:14.5px;color:var(--muted);animation:rise .7s .14s var(--ease) both}
-.v-i .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:clamp(12px,2.4svh,20px);height:clamp(150px,calc(100svh - 370px),380px)}
+.v-i .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto;gap:8px;margin-top:clamp(12px,2.4svh,20px);height:clamp(230px,calc(100svh - 360px),470px)}
+.v-i .t.wide{grid-column:1/-1;aspect-ratio:2.7/1}
+.v-i .t.wide video{object-position:50% 40%}
+.v-i .t.wide::after{background:linear-gradient(270deg,rgba(28,30,26,.62),rgba(28,30,26,0) 70%)}
+.v-i .t.wide span{left:auto;right:14px;top:50%;bottom:auto;transform:translateY(-50%);max-width:48%;text-align:right}
+.v-i .t.wide .live{margin-left:auto}
+.v-i .live{display:flex;width:fit-content;font-style:normal;align-items:center;gap:5px;font-size:10.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;margin-bottom:4px}
+.v-i .live::before{content:"";width:6px;height:6px;border-radius:50%;background:#E5634D;animation:blink 2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.3}}
 .v-i .t{position:relative;border-radius:16px;overflow:hidden;background:#DDD7CB;opacity:0;transform:translateY(10px);animation:tile .9s var(--ease) forwards;box-shadow:0 10px 22px -14px rgba(46,44,40,.5)}
-.v-i .t:nth-child(1){animation-delay:.2s}.v-i .t:nth-child(2){animation-delay:.32s}.v-i .t:nth-child(3){animation-delay:.44s}
+.v-i .t:nth-child(1){animation-delay:.2s}.v-i .t:nth-child(2){animation-delay:.32s}.v-i .t:nth-child(3){animation-delay:.44s}.v-i .t:nth-child(4){animation-delay:.56s}
 @keyframes tile{to{opacity:1;transform:none}}
 .v-i .t video,.v-i .t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .v-i .t::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.55))}
 .v-i .t span{position:absolute;left:9px;right:9px;bottom:8px;z-index:1;color:#fff;font-size:13px;font-weight:600;line-height:1.15}
 .v-i .t span small{display:block;font-weight:400;font-size:11.5px;opacity:.85}
-.v-i .bottom{margin-top:auto}
+.v-i .bottom{margin-top:auto;padding-top:12px}
 .v-i .perk{display:flex;align-items:center;gap:10px;font-size:14px;color:#5E5A53;margin-bottom:12px;animation:rise .7s .5s var(--ease) both}
 .v-i .perk i{flex:none;width:30px;height:30px;border-radius:50%;background:#E6EBDF;display:grid;place-items:center}
 .v-i .perk svg{width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round}
+.nw{white-space:nowrap}
 .v-i .perk b{color:var(--ink);font-weight:600}
 .v-i form{animation:rise .7s .58s var(--ease) both;border:1px solid #E6E0D3}
 .v-i .fine{color:#A39D93}
@@ -204,9 +213,10 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
       <div class="t"><video muted loop playsinline preload="none" poster="/lettre/media/t-seance.jpg" data-src="/lettre/media/t-seance.mp4"></video><span>1 séance<small>à faire dans la semaine</small></span></div>
       <div class="t"><video muted loop playsinline preload="none" poster="/lettre/media/t-nutrition.jpg" data-src="/lettre/media/t-nutrition.mp4"></video><span>1 conseil<small>nutrition</small></span></div>
       <div class="t"><video muted loop playsinline preload="none" poster="/lettre/media/t-mental.jpg" data-src="/lettre/media/t-mental.mp4"></video><span>1 conseil<small>mental</small></span></div>
+      <div class="t wide"><video muted loop playsinline preload="none" poster="/lettre/media/live.jpg" data-src="/lettre/media/live.mp4"></video><span><em class="live">Live</em>Invité aux lives<small>avant tout le monde</small></span></div>
     </div>
     <div class="bottom">
-      <p class="perk"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg></i><span><b>48 h</b> d’avance sur les places de coaching</span></p>
+      <p class="perk"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg></i><span>Une place de coaching se libère ? <b>Tu le sais <span class="nw">48 h</span> avant</b> tout le monde.</span></p>
       <form class="f" novalidate><input type="email" inputmode="email" autocomplete="email" placeholder="Ton email" maxlength="120" enterkeyhint="go" aria-label="Ton email"><button class="go" type="submit"><span class="lbl">Je m’inscris<span class="arr">→</span></span></button></form>
       <p class="hint" hidden></p>
       <p class="fine">1 email, le dimanche. Désinscription en 1 clic.</p>
