@@ -110,7 +110,7 @@
     ['Squat gobelet', 'Jambes', 1], ['Fente bulgare', 'Jambes', 0], ['Pistol squat assisté', 'Jambes', 0],
     ['Soulevé de terre roumain', 'Charnière', 1], ['Hip thrust', 'Charnière', 0],
     ['Planche', 'Gainage', 1], ['Hollow body', 'Gainage', 1], ['Dead bug', 'Gainage', 0],
-    ['Pigeon', 'Mobilité', 1], ['Suspension passive', 'Mobilité', 1], ['Chat-vache', 'Mobilité', 0], ['Rotation thoracique', 'Mobilité', 0],
+    ['Pigeon', 'Mobilité', 1], ['Suspension passive', 'Mobilité', 1], ['Chat-vache', 'Mobilité', 0], ['Rotation thoracique', 'Mobilité', 0], ['Pompes sur poignées', 'Pousser', 0], ['Rotation externe à l’élastique', 'Mobilité', 0],
   ].map(([n, f, v], i) => ({ id: 'e' + i, n, f, v: !!v }));
   const FAM = ['Tirer', 'Pousser', 'Jambes', 'Charnière', 'Gainage', 'Mobilité'];
   const CUES = {
@@ -142,7 +142,8 @@
   const tSeen = new Set(['warm-0', 'warm-1', 'warm-2', 'train-0']); // ce que Thomas a déjà vu
   const WEEK_LESSON = ['train', 1]; // la leçon de la semaine 3 pour Thomas
 
-  const errsOf = (n) => { const b = session.blocks.find((x) => x.t === n && x.errs); return b ? b.errs : ['Aller trop vite : on perd la tension.', 'Perdre le gainage en fin de série.', 'Réduire l’amplitude pour faire plus de répétitions.']; };
+  const ERRS2 = {};
+  const errsOf = (n) => { if (ERRS2[n]) return ERRS2[n]; const b = session.blocks.find((x) => x.t === n && x.errs); return b ? b.errs : ['Aller trop vite : on perd la tension.', 'Perdre le gainage en fin de série.', 'Réduire l’amplitude pour faire plus de répétitions.']; };
   const cuesOf = (n) => CUES[n] || ['Contrôle la descente, 3 secondes.', 'Garde le gainage du début à la fin.', 'Amplitude complète, sans élan.'];
 
   // Retour de Livio que Thomas voit sur son écran
@@ -215,6 +216,8 @@
       ${({ today: coachToday, msg: coachMsg, prog: coachProg, lib: coachLib, school: coachSchool })[ltab]()}</div>`;
     $$('#coach [data-lt]').forEach((b) => (b.onclick = () => { ltab = b.dataset.lt; renderCoach(); scrollTo(0, 0); }));
     $('#recg').onclick = () => pickStudio();
+    $$('#coach [data-goprog]').forEach((b) => (b.onclick = () => { progP = b.dataset.goprog; progS = 0; progPh = null; progMenu = -1; ltab = 'prog'; renderCoach(); scrollTo(0, 0); }));
+    $$('#coach [data-gomsg]').forEach((b) => (b.onclick = () => { msgP = b.dataset.gomsg; ltab = 'msg'; renderCoach(); scrollTo(0, 0); }));
     ({ today: bindCoach, msg: bindMsg, prog: bindProg, lib: bindLib, school: bindSchool })[ltab]();
   }
   function coachToday() {
@@ -235,6 +238,7 @@
         <p class="quote">« ${esc(p.quote)} »</p>
         <div class="feel">${p.feel.map(([t, c]) => `<span class="chip ${c}">${esc(t)}</span>`).join('')}${p.win ? `<span class="chip win">★ ${esc(p.win)}</span>` : ''}</div>
         ${p.sig ? `<div class="sig ${p.sig.tone}"><b>${esc(p.sig.t)}</b>${esc(p.sig.d)}</div>` : `<p class="muted sm">Dernière nouvelle : ${esc(p.last.toLowerCase())}.</p>`}
+        <div class="acts prq"><button class="btn sm" data-goprog="${p.id}">Son programme</button><button class="btn sm" data-gomsg="${p.id}">Lui écrire</button></div>
       </div></div>`).join('');
     return `<section class="hello"><h1>Bonjour Livio.</h1>
         <p>${L.length ? `<b>${L.length} choses à faire</b> aujourd’hui. Commence par le haut.` : '<b>Tout est fait.</b> Profite.'}</p></section>
@@ -251,7 +255,8 @@
     const p = t.p;
     if (t.type === 'news') return `<p class="muted">${esc(p.sig.d)}</p><p class="quote">« ${esc(p.quote)} »</p>
       <textarea class="nmsg">${esc(p.msg)}</textarea>
-      <div class="acts"><button class="btn dark wa2" data-write="${p.id}">${ico.wa}Écrire depuis l’appli</button><button class="btn" data-news="${p.id}">C’est fait</button></div>`;
+      <div class="acts"><button class="btn dark wa2" data-write="${p.id}">${ico.wa}Écrire depuis l’appli</button><button class="btn" data-news="${p.id}">C’est fait</button></div>
+      <button class="lnk" data-goprog="${p.id}">Adapter son programme</button>`;
     if (t.type === 'video') { const v = t.v; return `
       <div class="player"><div class="ov"><span>${p.name} · ${esc(v.ex)}</span><span>${v.dur}</span></div>
         <div class="fig">${fig}</div><span class="tempo">${esc(v.tempo)}</span><div class="tl"><i></i></div></div>
@@ -365,19 +370,30 @@
     };
   }
 
-  /* Programmes : 1 programme, 3 phases, séances A, B, C. 2 séances par semaine = A et B. */
-  const row = (n, sets, reps, tempo, load) => ({ n, sets, reps, tempo, load });
-  const PROG = {
-    name: 'Full body · 12 semaines',
-    phases: [['Découvrir', 'Semaines 1 à 4', 'Apprendre les gestes. Tempo lent, charges légères.'], ['Répéter', 'Semaines 5 à 8', 'Les mêmes exercices, plus de répétitions.'], ['Progresser', 'Semaines 9 à 12', 'On monte les charges.']],
-    rule: 0,
-    S: {
-      A: [row('Traction australienne', 3, '8 à 10', '4-4', 'Poids du corps'), row('Pompes', 3, '10 à 12', '3-3', 'Poids du corps'), row('Squat gobelet', 3, '10 à 12', '4-4', '14 kg'), row('Soulevé de terre roumain', 3, '10 à 12', '3-3', '2 × 8 kg')],
-      B: [row('Rowing haltère', 3, '10 à 12', '3-3', '12 kg'), row('Dips', 3, '6 à 8', '3-3', 'Poids du corps'), row('Fente bulgare', 3, '8 à 10', '3-3', 'Poids du corps'), row('Planche', 3, '30 s', '·', 'Poids du corps')],
-      C: [row('Traction stricte', 3, '4 à 6', '3-3', 'Élastique'), row('Développé militaire', 3, '8 à 10', '3-3', '2 × 10 kg'), row('Hip thrust', 3, '10 à 12', '2-2', '20 kg'), row('Hollow body', 3, '20 s', '·', 'Poids du corps')],
-    },
-    adapt: [{ who: 'karim', from: 'Pompes', to: 'Pompes sur poignées', why: 'Épaule droite, 6 sur 10' }],
-  };
+  /* Programmes : 1 coaché = 1 programme. Livio choisit le coaché, puis ajuste ses séances.
+     Une séance = échauffement, exercices (seuls ou en superset), mobilité de fin.
+     Répétitions, tempo et charge changent selon la phase. */
+  const PHN = ['Découvrir', 'Répéter', 'Progresser'];
+  const ph3 = (reps, tempo, load) => [0, 1, 2].map(() => ({ reps, tempo, load }));
+  const row = (n, sets, reps, tempo, load, rest = '90 s', x = {}) => ({ n, sets, ph: ph3(reps, tempo, load), rest, note: '', link: false, links: [], ...x });
+  const seance = (k, name, rows) => ({ k, name, rows, warm: 'Mon warm-up en 6 mouvements · 8 min', mob: 'Pigeon, suspension passive, respiration · 6 min' });
+  const baseProg = () => ({ weeks: 12, rule: 0, S: [
+    seance('A', 'Tirer, pousser, squat', [row('Traction australienne', 3, '8 à 10', '4-4', 'Poids du corps'), row('Pompes', 3, '10 à 12', '3-3', 'Poids du corps'), row('Squat gobelet', 3, '10 à 12', '4-4', '14 kg', '2 min'), row('Soulevé de terre roumain', 3, '10 à 12', '3-3', '2 × 8 kg', '2 min', { links: ['Leçon · La tension avant la charge'] })]),
+    seance('B', 'Rowing, dips, fente', [row('Rowing haltère', 3, '10 à 12', '3-3', '12 kg', '90 s', { link: true }), row('Dips', 3, '6 à 8', '3-3', 'Poids du corps'), row('Fente bulgare', 3, '8 à 10', '3-3', 'Poids du corps', '90 s', { note: 'Pied arrière sur une chaise, pas plus haut.' }), row('Planche', 3, '30 s', '·', 'Poids du corps', '60 s')]),
+    seance('C', 'Force : traction et charnière', [row('Traction stricte', 3, '4 à 6', '3-3', 'Élastique', '2 min'), row('Développé militaire', 3, '8 à 10', '3-3', '2 × 10 kg'), row('Hip thrust', 3, '10 à 12', '2-2', '20 kg'), row('Hollow body', 3, '20 s', '·', 'Poids du corps', '60 s')]),
+  ] });
+  // Chaque coaché part de la même trame, puis Livio l'a déjà personnalisée
+  const PG = Object.fromEntries(people.map((p) => [p.id, baseProg()]));
+  PG.camille.S[2].rows[0] = row('Traction stricte', 3, '2 à 3', '3-3', 'Sans élastique', '2 min', { note: 'Ta 1re sans élastique : on garde 2 répétitions propres.' });
+  PG.karim.S[0].rows[1] = row('Pompes sur poignées', 3, '10 à 12', '4-4', 'Poids du corps', '90 s', { note: 'Épaule : tu t’arrêtes si la gêne dépasse 3 sur 10.' });
+  PG.karim.S[0].rows.push(row('Rotation externe à l’élastique', 2, '15', '2-2', 'Élastique léger', '45 s'));
+  PG.julien.S.forEach((s) => s.rows.forEach((r) => (r.sets = 2)));
+  PG.julien.S[0].rows[0].note = 'Semaine de reprise : 2 séries, on retrouve le rythme.';
+  Object.assign(PG.thomas.S[0].rows[3], { note: 'Ta 1re fois : 2 haltères de 8 kg, pas plus. On apprend le geste.' });
+  PG.lea.S.pop();
+  PG.lea.S[0].rows[2] = row('Squat gobelet', 3, '10', '4-4', 'Kettlebell 8 kg', '2 min', { note: 'Descends jusqu’à ce que tes cuisses soient parallèles au sol.' });
+  PG.lea.rule = 1;
+  const EQ = { camille: 'Salle de sport, gardes de nuit', thomas: 'Maison : barre de traction, 2 haltères de 8 kg', julien: 'Maison : élastiques, haltères de 12 kg', karim: 'Salle de sport', lea: 'Maison : kettlebell de 8 kg, une chaise' };
   const RULES = [
     ['Double progression', 'Quand toutes les séries touchent le haut de la fourchette, l’appli propose la charge au-dessus.'],
     ['Répétitions seulement', '+1 répétition par série chaque semaine, même charge.'],
@@ -390,67 +406,164 @@
     'Rowing haltère': ALL5, Dips: ['camille', 'thomas', 'julien', 'karim'], 'Fente bulgare': ALL5, Planche: ALL5,
     'Traction stricte': ['camille', 'karim'], 'Développé militaire': ALL5, 'Hip thrust': ALL5, 'Hollow body': ALL5,
   };
-  let progS = 'A';
-  const assigned = (k) => people.filter((p) => k !== 'C' || p.plan >= 3);
-  function newFor() {
-    const out = [];
-    [progS].forEach((k) => PROG.S[k].forEach((r) => {
-      const who = assigned(k).filter((p) => !(DONE_BY[r.n] || []).includes(p.id));
-      if (who.length && !out.some((o) => o.n === r.n)) out.push({ n: r.n, k, who, e: LIB.find((x) => x.n === r.n) });
-    }));
-    return out;
+  let progP = 'karim', progS = 0, progPh = null, progMenu = -1;
+  const isNewFor = (n, pid) => !(DONE_BY[n] || []).includes(pid);
+  function rowHtml(r, i, rows, pid) {
+    const e = LIB.find((x) => x.n === r.n), v = r.ph[progPh];
+    const menu = progMenu === i ? `<div class="pmenu">
+        <button data-act="edit">Modifier l’exercice</button><button data-act="video">${e && e.v ? 'Remplacer ma vidéo' : 'Ajouter ma vidéo'}</button>
+        ${i < rows.length - 1 ? `<button data-act="link">${r.link ? 'Délier du suivant' : 'Lier au suivant (superset)'}</button>` : ''}
+        <button data-act="lnk">Ajouter un lien</button><button data-act="note">${r.note ? 'Modifier la note' : 'Ajouter une note'}</button>
+        <button data-act="swap">Remplacer l’exercice</button><button data-act="dup">Dupliquer</button><button data-act="rm" class="dng">Retirer de la séance</button></div>` : '';
+    return `<div class="prow" data-r="${i}"><span class="ord">${i + 1}</span>
+      <span class="tt"><b>${esc(r.n)}</b><small>${e ? e.f : 'Hors bibliothèque'}${e && e.v ? ' · ta vidéo' : ' · <em class="tofilm">ta vidéo manque</em>'}${isNewFor(r.n, pid) ? ' · <em class="nwx">nouveau : démo d’office</em>' : ''}</small></span>
+      <span class="pm"><button data-mv="-1" aria-label="Monter">↑</button><button data-mv="1" aria-label="Descendre">↓</button><button data-menu aria-label="Plus d’actions">⋯</button></span>${menu}
+      <span class="pf"><label>Séries<input data-k="sets" value="${r.sets}" inputmode="numeric"></label><label>Répétitions<input data-p="reps" value="${esc(v.reps)}"></label><label>Tempo<input data-p="tempo" value="${esc(v.tempo)}"></label><label>Charge<input data-p="load" value="${esc(v.load)}"></label><label>Repos<input data-k="rest" value="${esc(r.rest)}"></label></span>
+      ${r.note || r.noteOpen ? `<label class="pnote">Note pour ${byId[pid].name}<input data-k="note" value="${esc(r.note)}" placeholder="Ex. Pied arrière sur une chaise."></label>` : ''}
+      ${r.links.length ? `<span class="plinks">${r.links.map((l, j) => `<span class="plk">${ico.play}${esc(l)}<button data-unlink="${j}" aria-label="Retirer le lien">×</button></span>`).join('')}</span>` : ''}</div>`;
   }
   function coachProg() {
-    const rows = PROG.S[progS];
-    const nw = newFor();
-    const phaseOf = (p) => PROG.phases.findIndex((ph) => ph[0] === p.phase);
-    return `<section class="hello"><h1>Programmes.</h1><p>Tu construis tes séances une fois. L’appli les envoie à chaque coaché, au bon rythme : <b>A, B, C</b> pour 3 séances par semaine, <b>A et B</b> pour 2.</p></section>
-      <div class="card pgh"><div class="pgt"><div><span class="lbl">Ton programme</span><b>${esc(PROG.name)}</b></div><button class="btn sm" id="pgNew">+ Nouveau programme</button></div>
-        <div class="phs">${PROG.phases.map(([t, w, d], i) => `<div class="phz"><small>${w}</small><b>${t}</b><p>${d}</p>
-          <span class="who">${people.filter((p) => phaseOf(p) === i).map((p) => `<i class="av xs" style="background:${p.col}" title="${p.name}">${p.name[0]}</i>`).join('')}</span></div>`).join('')}</div></div>
+    const p = byId[progP], pr = PG[progP];
+    if (!pr.S[progS]) progS = 0;
+    const cur = PHN.indexOf(p.phase);
+    if (progPh == null) progPh = cur;
+    const s = pr.S[progS], rows = s.rows;
+    // Regroupe les exercices liés en superset
+    let body = '', i = 0;
+    while (i < rows.length) {
+      if (rows[i].link && i < rows.length - 1) {
+        let j = i; const grp = [];
+        while (j < rows.length && (j === i || rows[j - 1].link)) { grp.push(rowHtml(rows[j], j, rows, progP)); j++; }
+        body += `<div class="sset"><span class="ssl">Superset · enchaîne sans pause, puis repos</span>${grp.join('')}</div>`; i = j;
+      } else { body += rowHtml(rows[i], i, rows, progP); i++; }
+    }
+    const nw = [...new Set(pr.S.flatMap((x) => x.rows.map((r) => r.n)).filter((n) => isNewFor(n, progP)))];
+    return `<section class="hello"><h1>Programmes.</h1><p>Un programme par coaché. <b>Choisis la personne</b>, ajuste ses séances. Elle voit le changement à sa prochaine séance.</p></section>
+      <nav class="pps">${people.map((x) => `<button data-pp="${x.id}" class="${x.id === progP ? 'on' : ''}"><i class="av sm" style="background:${x.col}">${x.name[0]}</i><span><b>${x.name}</b><small>Semaine ${x.week} · ${x.phase}</small></span>${x.sig ? '<em class="dot"></em>' : ''}</button>`).join('')}</nav>
+      <div class="card pgh"><div class="pgt"><div><span class="lbl">Programme de ${p.name}</span><b>Semaine ${p.week} sur ${pr.weeks} · ${pr.S.length} séances par semaine</b></div>
+          <button class="btn sm" id="pgCopy">Reprendre d’un autre coaché</button></div>
+        <div class="phbar">${PHN.map((t, k) => `<div class="${k === cur ? 'on' : k < cur ? 'past' : ''}"><small>Semaines ${k * 4 + 1} à ${k * 4 + 4}</small><b>${t}</b>${k === cur ? `<i style="left:${((p.week - 1) % 4) * 25 + 12}%"></i>` : ''}</div>`).join('')}</div></div>
       <div class="grid pg">
         <section>
-          <div class="h2"><nav class="lnav sm">${Object.keys(PROG.S).map((k) => `<button data-ps="${k}" class="${k === progS ? 'on' : ''}">Séance ${k}</button>`).join('')}</nav><span>${k3(progS)}</span></div>
-          <div class="pbl fixed"><b>Échauffement</b><span>Mon warm-up en 6 mouvements · 8 min</span></div>
-          <div class="prows">${rows.map((r, i) => { const e = LIB.find((x) => x.n === r.n), nv = nw.find((o) => o.n === r.n);
-            return `<div class="prow" data-r="${i}"><span class="ord">${i + 1}</span>
-              <span class="tt"><b>${esc(r.n)}</b><small>${e ? e.f : ''}${e && !e.v ? ' · <em class="tofilm">ta vidéo manque</em>' : ''}${nv ? ` · <em class="nwx">nouveau pour ${nv.who.map((p) => p.name).join(', ')}</em>` : ''}</small></span>
-              <span class="pf"><label>Séries<input data-k="sets" value="${r.sets}" inputmode="numeric"></label><label>Répétitions<input data-k="reps" value="${esc(r.reps)}"></label><label>Tempo<input data-k="tempo" value="${esc(r.tempo)}"></label><label>Charge<input data-k="load" value="${esc(r.load)}"></label></span>
-              <span class="pm"><button data-mv="-1" aria-label="Monter">↑</button><button data-mv="1" aria-label="Descendre">↓</button><button data-rm aria-label="Retirer">×</button></span></div>`; }).join('')}</div>
-          <button class="addrow" id="addRow">+ Ajouter un exercice de ta bibliothèque</button>
-          <div class="pbl fixed"><b>Mobilité de fin</b><span>Pigeon, suspension passive, respiration · 6 min</span></div>
+          <div class="h2 sh"><nav class="lnav sm">${pr.S.map((x, k) => `<button data-ps="${k}" class="${k === progS ? 'on' : ''}">Séance ${x.k}</button>`).join('')}<button id="addS" aria-label="Ajouter une séance">+</button></nav></div>
+          <div class="sname"><input id="sName" value="${esc(s.name)}" aria-label="Nom de la séance"><button class="lnk" id="rmS">Supprimer la séance</button></div>
+          <div class="phsw"><span>Valeurs de la phase</span><nav class="srcs">${PHN.map((t, k) => `<button data-ph="${k}" class="${k === progPh ? 'on' : ''}">${t}${k === cur ? ' · en cours' : ''}</button>`).join('')}</nav>
+            ${progPh < 2 ? '<button class="lnk" id="phCopy">Copier vers les phases suivantes</button>' : ''}</div>
+          <button class="pbl" data-blk="warm"><b>Échauffement</b><span>${esc(s.warm)}</span><em>Modifier</em></button>
+          <div class="prows">${body || '<p class="muted sm">Séance vide. Ajoute ton premier exercice.</p>'}</div>
+          <div class="addbar"><button class="addrow" id="addRow">+ Ajouter un exercice</button><button class="addrow" id="newEx">+ Créer un exercice</button></div>
+          <button class="pbl" data-blk="mob"><b>Mobilité de fin</b><span>${esc(s.mob)}</span><em>Modifier</em></button>
+          <button class="btn dark" id="pgSave">Enregistrer pour ${p.name}</button>
         </section>
         <aside>
-          <div class="card"><span class="lbl">La progression</span><div class="quick rules">${RULES.map(([t], i) => `<button data-rule="${i}" class="${PROG.rule === i ? 'on' : ''}">${t}</button>`).join('')}</div>
-            <p class="muted sm">${RULES[PROG.rule][1]}</p></div>
-          <div class="card"><span class="lbl">Qui suit ce programme</span><ul class="pgw">${people.map((p) => `<li><i class="av xs" style="background:${p.col}">${p.name[0]}</i><b>${p.name}</b><span>${p.plan} séances · ${p.plan >= 3 ? 'A, B, C' : 'A, B'}</span></li>`).join('')}</ul></div>
-          <div class="card"><span class="lbl">Adaptations</span>${PROG.adapt.map((a) => `<p class="adp"><b>${byId[a.who].name}</b> : ${esc(a.from)} → ${esc(a.to)}<small>${esc(a.why)}</small></p>`).join('')}
-            <button class="lnk" id="addAdapt">+ Adapter un exercice pour un coaché</button></div>
-          <div class="card"><span class="lbl">Nouveaux dans la séance ${progS}</span>${nw.length ? `<p class="muted sm">Ils verront la démo d’office avant leur 1re série.</p><ul class="nwl">${nw.map((o) => `<li><b>${esc(o.n)}</b><small>Pour ${o.who.map((p) => p.name).join(', ')}</small>${o.e && !o.e.v ? `<button class="btn sm dark" data-film="${o.e.id}">Filmer ma démo</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted sm">Tout le monde connaît déjà ces exercices.</p>'}</div>
+          <div class="card ctxc"><span class="lbl">Ce que tu sais de ${p.name}</span>
+            ${p.sig ? `<div class="sig ${p.sig.tone}"><b>${esc(p.sig.t)}</b>${esc(p.sig.d)}</div>` : ''}
+            <p class="quote">« ${esc(p.quote)} »</p><p class="muted sm">${esc(EQ[p.id])}</p>
+            <button class="lnk" data-gomsg="${p.id}">Lui écrire</button></div>
+          <div class="card"><span class="lbl">Sa progression</span><div class="quick rules">${RULES.map(([t], k) => `<button data-rule="${k}" class="${pr.rule === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+            <p class="muted sm">${RULES[pr.rule][1]}</p></div>
+          <div class="card"><span class="lbl">Nouveaux pour ${p.name}</span>${nw.length ? `<p class="muted sm">Démo d’office avant la 1re série.</p><ul class="nwl">${nw.map((n) => { const e = LIB.find((x) => x.n === n); return `<li><b>${esc(n)}</b><small>${e && e.v ? 'Ta démo est prête' : 'Ta démo manque'}</small>${!e || !e.v ? `<button class="btn sm dark" data-film="${esc(n)}">Filmer ma démo</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="muted sm">Tous ces exercices sont déjà connus.</p>'}</div>
         </aside>
-      </div>
-      <button class="btn dark" id="pgSave">Enregistrer le programme</button>`;
+      </div>`;
   }
-  function k3(k) { return k === 'C' ? 'Pour les coachés à 3 séances' : 'Pour tous tes coachés'; }
+  function pickEx(title, cb) {
+    const { el, close } = modal(`<header class="cmp-h"><div><small>${esc(title)}</small><b>Choisis un exercice</b></div><button class="x" aria-label="Fermer">×</button></header>
+      <div class="exq"><input id="exQ" type="search" placeholder="Chercher dans ta bibliothèque"><button class="btn sm dark" id="exCreate">+ Créer un exercice</button></div>
+      <div class="exlist">${FAM.map((fm) => `<div><span class="lbl">${fm}</span>${LIB.filter((x) => x.f === fm).map((x) => `<button data-add="${x.id}" data-n="${esc(x.n.toLowerCase())}"><b>${esc(x.n)}</b><small>${x.v ? 'ta vidéo' : 'vidéo à filmer'}</small></button>`).join('')}</div>`).join('')}</div>`);
+    $('#exQ', el).oninput = (e) => { const q = e.target.value.toLowerCase(); $$('[data-add]', el).forEach((b) => (b.hidden = !b.dataset.n.includes(q))); };
+    $$('[data-add]', el).forEach((b) => (b.onclick = () => { close(); cb(LIB.find((x) => x.id === b.dataset.add)); }));
+    $('#exCreate', el).onclick = () => { close(); setTimeout(() => openAdd(null, cb), 320); };
+  }
+  const libOrNew = (n) => LIB.find((x) => x.n === n) || (() => { const e = { id: 'e' + Date.now(), n, f: 'Mobilité', v: false }; LIB.push(e); return e; })();
   function bindProg() {
-    const rows = PROG.S[progS];
-    $$('[data-ps]').forEach((b) => (b.onclick = () => { progS = b.dataset.ps; renderCoach(); }));
+    const p = byId[progP], pr = PG[progP], s = pr.S[progS], rows = s.rows;
+    $$('[data-pp]').forEach((b) => (b.onclick = () => { progP = b.dataset.pp; progS = 0; progPh = null; progMenu = -1; renderCoach(); }));
+    $('#sName').oninput = (e) => (s.name = e.target.value);
+    $$('[data-ps]').forEach((b) => (b.onclick = () => { progS = +b.dataset.ps; progMenu = -1; renderCoach(); }));
+    $$('[data-ph]').forEach((b) => (b.onclick = () => { progPh = +b.dataset.ph; renderCoach(); }));
+    const pc = $('#phCopy'); if (pc) pc.onclick = () => { rows.forEach((r) => { for (let k = progPh + 1; k < 3; k++) r.ph[k] = { ...r.ph[progPh] }; }); toast('Valeurs copiées vers les phases suivantes.'); };
+    $('#addS').onclick = () => { pr.S.push(seance(String.fromCharCode(65 + pr.S.length), 'Nouvelle séance', [])); p.plan = pr.S.length; progS = pr.S.length - 1; renderCoach(); toast(`${p.name} passe à ${pr.S.length} séances par semaine.`); };
+    $('#rmS').onclick = () => { if (pr.S.length < 2) { toast('Garde au moins 1 séance.'); return; } pr.S.splice(progS, 1); pr.S.forEach((x, k) => (x.k = String.fromCharCode(65 + k))); p.plan = pr.S.length; progS = 0; renderCoach(); toast(`Séance supprimée. ${p.name} passe à ${pr.S.length} séances par semaine.`); };
     $$('.prow').forEach((el) => {
-      const i = +el.dataset.r;
-      $$('input', el).forEach((inp) => (inp.oninput = () => (rows[i][inp.dataset.k] = inp.value)));
-      $$('[data-mv]', el).forEach((b) => (b.onclick = () => { const j = i + +b.dataset.mv; if (j < 0 || j >= rows.length) return; [rows[i], rows[j]] = [rows[j], rows[i]]; renderCoach(); }));
-      $('[data-rm]', el).onclick = () => { rows.splice(i, 1); renderCoach(); };
+      const i = +el.dataset.r, r = rows[i];
+      $$('input[data-k]', el).forEach((inp) => (inp.oninput = () => (r[inp.dataset.k] = inp.value)));
+      $$('input[data-p]', el).forEach((inp) => (inp.oninput = () => (r.ph[progPh][inp.dataset.p] = inp.value)));
+      $$('[data-mv]', el).forEach((b) => (b.onclick = () => { const j = i + +b.dataset.mv; if (j < 0 || j >= rows.length) return; [rows[i], rows[j]] = [rows[j], rows[i]]; progMenu = -1; renderCoach(); }));
+      $('[data-menu]', el).onclick = () => { progMenu = progMenu === i ? -1 : i; renderCoach(); };
+      $$('[data-unlink]', el).forEach((b) => (b.onclick = () => { r.links.splice(+b.dataset.unlink, 1); renderCoach(); }));
+      $$('[data-act]', el).forEach((b) => (b.onclick = () => {
+        const a = b.dataset.act; progMenu = -1;
+        if (a === 'edit' || a === 'video') { openAdd(libOrNew(r.n), (x) => { r.n = x.n; renderCoach(); }); renderCoach(); return; }
+        if (a === 'link') toast(r.link ? 'Superset défait.' : `${r.n} et l’exercice suivant forment un superset.`), (r.link = !r.link);
+        if (a === 'note') r.noteOpen = true;
+        if (a === 'dup') rows.splice(i + 1, 0, { ...JSON.parse(JSON.stringify(r)), link: false });
+        if (a === 'rm') { rows.splice(i, 1); toast(`${r.n} retiré de la séance.`); }
+        if (a === 'swap') { renderCoach(); pickEx(`Remplacer ${r.n}`, (x) => { r.n = x.n; renderCoach(); toast(`${x.n} remplace l’exercice. Séries et charges gardées.`); }); return; }
+        if (a === 'lnk') { renderCoach(); openLink(r); return; }
+        renderCoach();
+        if (a === 'note') { const n = $(`.prow[data-r="${i}"] .pnote input`); if (n) n.focus(); }
+      }));
     });
-    $$('[data-rule]').forEach((b) => (b.onclick = () => { PROG.rule = +b.dataset.rule; renderCoach(); }));
-    $$('.nwl [data-film]').forEach((b) => (b.onclick = () => openAdd(LIB.find((x) => x.id === b.dataset.film))));
-    $('#addRow').onclick = () => {
-      const { el, close } = modal(`<header class="cmp-h"><div><small>Séance ${progS}</small><b>Ajouter un exercice</b></div><button class="x" aria-label="Fermer">×</button></header>
-        <div class="exlist">${FAM.map((fm) => `<div><span class="lbl">${fm}</span>${LIB.filter((x) => x.f === fm).map((x) => `<button data-add="${x.id}"><b>${esc(x.n)}</b><small>${x.v ? 'ta vidéo' : 'vidéo à filmer'}</small></button>`).join('')}</div>`).join('')}</div>`);
-      $$('[data-add]', el).forEach((b) => (b.onclick = () => { const x = LIB.find((e) => e.id === b.dataset.add); rows.push(row(x.n, 3, '8 à 10', '3-3', 'À définir')); close(); renderCoach(); toast(`${x.n} ajouté à la séance ${progS}.`); }));
+    const add = (x) => { rows.push(row(x.n, 3, '8 à 10', '3-3', 'À définir')); renderCoach(); toast(`${x.n} ajouté à la séance ${s.k} de ${p.name}.`); };
+    $('#addRow').onclick = () => pickEx(`Séance ${s.k} · ${p.name}`, add);
+    $('#newEx').onclick = () => openAdd(null, add);
+    $$('[data-blk]').forEach((b) => (b.onclick = () => openBlock(s, b.dataset.blk)));
+    $$('[data-rule]').forEach((b) => (b.onclick = () => { pr.rule = +b.dataset.rule; renderCoach(); }));
+    $$('.nwl [data-film]').forEach((b) => (b.onclick = () => openAdd(libOrNew(b.dataset.film), () => renderCoach())));
+    $('#pgCopy').onclick = openCopy;
+    $('#pgSave').onclick = () => toast(`Enregistré. ${p.name} voit sa nouvelle séance demain matin.`);
+  }
+  function openCopy() {
+    const p = byId[progP];
+    const { el, close } = modal(`<header class="cmp-h"><div><small>Programme de ${p.name}</small><b>Reprendre d’un autre coaché</b></div><button class="x" aria-label="Fermer">×</button></header>
+      <div class="addf"><div class="stp"><span>1</span><div><b>De qui</b><div class="fams sm">${people.filter((x) => x.id !== progP).map((x) => `<button data-cf="${x.id}">${x.name}</button>`).join('')}</div></div></div>
+        <div class="stp"><span>2</span><div><b>Quoi</b><div class="fams sm" id="cpW"><button data-cw="all" class="on">Tout le programme</button></div></div></div>
+        <p class="muted sm">Tu ajustes ensuite pour ${p.name}. Ses notes et ses charges actuelles sont remplacées.</p>
+        <button class="btn dark wide" id="cpSave">Reprendre</button></div>`);
+    let from = null, what = 'all';
+    const bindW = () => $$('[data-cw]', el).forEach((b) => (b.onclick = () => { what = b.dataset.cw; $$('[data-cw]', el).forEach((x) => x.classList.toggle('on', x === b)); }));
+    $$('[data-cf]', el).forEach((b) => (b.onclick = () => {
+      from = b.dataset.cf; what = 'all'; $$('[data-cf]', el).forEach((x) => x.classList.toggle('on', x === b));
+      $('#cpW', el).innerHTML = `<button data-cw="all" class="on">Tout le programme</button>${PG[from].S.map((x, k) => `<button data-cw="${k}">Séance ${x.k} seulement</button>`).join('')}`; bindW();
+    }));
+    bindW();
+    $('#cpSave', el).onclick = () => {
+      if (!from) { toast('Choisis un coaché.'); return; }
+      const src = JSON.parse(JSON.stringify(PG[from]));
+      if (what === 'all') { PG[progP] = src; byId[progP].plan = src.S.length; progS = 0; }
+      else { const sc = src.S[+what]; sc.k = PG[progP].S[progS].k; PG[progP].S[progS] = sc; }
+      close(); renderCoach(); toast(`Repris de ${byId[from].name}. Ajuste pour ${p.name}.`);
     };
-    $('#addAdapt').onclick = () => toast('Maquette : choisis un coaché, un exercice, et son remplaçant.');
-    $('#pgNew').onclick = () => toast('Maquette : un nouveau programme part d’une copie de celui-ci.');
-    $('#pgSave').onclick = () => toast('Programme enregistré. Les séances de la semaine prochaine sont à jour.');
+  }
+  function openLink(r) {
+    const les = SCHOOL.flatMap((m) => m.L.map((l) => l[0]));
+    const { el, close } = modal(`<header class="cmp-h"><div><small>${esc(r.n)}</small><b>Ajouter un lien</b></div><button class="x" aria-label="Fermer">×</button></header>
+      <div class="addf"><div class="stp"><span>1</span><div><b>Une leçon de ton école</b><div class="fams sm">${les.map((l, k) => `<button data-les="${k}">${esc(l)}</button>`).join('')}</div></div></div>
+        <div class="stp"><span>2</span><div><b>Ou un lien web</b><input id="lkU" placeholder="https://…"><input id="lkT" placeholder="Titre affiché au coaché"></div></div>
+        <button class="btn dark wide" id="lkSave">Ajouter le lien</button></div>`);
+    let pick = null;
+    $$('[data-les]', el).forEach((b) => (b.onclick = () => { pick = les[+b.dataset.les]; $$('[data-les]', el).forEach((x) => x.classList.toggle('on', x === b)); }));
+    $('#lkSave', el).onclick = () => {
+      const u = $('#lkU', el).value.trim(), t = $('#lkT', el).value.trim();
+      const l = pick ? 'Leçon · ' + pick : u ? (t || u) : null;
+      if (!l) { toast('Choisis une leçon ou colle un lien.'); return; }
+      r.links.push(l); close(); renderCoach(); toast('Lien ajouté. Le coaché le voit sous l’exercice.');
+    };
+  }
+  function openBlock(s, k) {
+    const moves = k === 'warm' ? session.blocks[0].moves : session.blocks[session.blocks.length - 1].moves;
+    const { el, close } = modal(`<header class="cmp-h"><div><small>Séance ${s.k} · ${byId[progP].name}</small><b>${k === 'warm' ? 'Échauffement' : 'Mobilité de fin'}</b></div><button class="x" aria-label="Fermer">×</button></header>
+      <div class="addf"><div class="mvl">${moves.map(([a, c]) => `<div class="mv2"><input value="${esc(a)}"><input value="${esc(c)}"><button aria-label="Retirer">×</button></div>`).join('')}</div>
+        <button class="lnk" id="mvAdd">+ Ajouter un mouvement</button>
+        <label class="pnote">Durée totale<input id="mvD" value="${k === 'warm' ? '8 min' : '6 min'}"></label>
+        <button class="btn dark wide" id="mvSave">Enregistrer</button></div>`);
+    const bindX = () => $$('.mv2 button', el).forEach((b) => (b.onclick = () => b.parentNode.remove()));
+    bindX();
+    $('#mvAdd', el).onclick = () => { $('.mvl', el).insertAdjacentHTML('beforeend', '<div class="mv2"><input placeholder="Mouvement"><input placeholder="Durée ou répétitions"><button aria-label="Retirer">×</button></div>'); bindX(); };
+    $('#mvSave', el).onclick = () => {
+      const names = $$('.mv2', el).map((d) => $('input', d).value.trim()).filter(Boolean);
+      s[k] = `${names.slice(0, 3).join(', ')}${names.length > 3 ? '…' : ''} · ${$('#mvD', el).value}`; close(); renderCoach();
+    };
   }
 
   function coachLib() {
@@ -487,25 +600,25 @@
         <div><span class="lbl">Les 3 consignes</span><ul class="cues">${cuesOf(e.n).map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
           <span class="lbl">Les erreurs fréquentes</span><ul class="errs">${errsOf(e.n).map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
           <span class="lbl">Alternatives</span><p class="alt">Plus facile : <b>${esc(others[0] || '·')}</b><br>Plus dur : <b>${esc(others[1] || '·')}</b></p>
-          ${e.v ? '<p class="muted sm">Utilisé dans 3 programmes. Tes coachés voient ta vidéo pendant la séance.</p>'
+          ${e.v ? `<p class="muted sm">Dans le programme de ${people.filter((p) => PG[p.id].S.some((x) => x.rows.some((r) => r.n === e.n))).length} coachés. Ils voient ta vidéo pendant la séance.</p><button class="btn wide" id="editEx">Modifier l’exercice</button>`
             : '<p class="muted sm">Texte et photo viennent de la base libre. Ta vidéo les remplacera.</p><button class="btn dark wide" id="filmEx">Filmer ma démo</button>'}
           <button class="btn wide" id="showEx" style="margin-top:8px">Montrer à un coaché en vidéo</button></div></div>`);
-    const f = $('#filmEx', el); if (f) f.onclick = () => { close(); setTimeout(() => openAdd(e), 320); };
+    const f = $('#filmEx', el) || $('#editEx', el); f.onclick = () => { close(); setTimeout(() => openAdd(e), 320); };
     $('#showEx', el).onclick = () => { close(); setTimeout(() => pickStudio('lib', { ex: e.id }), 320); };
   }
-  function openAdd(base) {
+  function openAdd(base, cb) {
     const opts = LIB.map((x) => `<option>${esc(x.n)}</option>`).join('');
-    const { el, close } = modal(`<header class="cmp-h"><div><small>Bibliothèque</small><b>${base ? 'Ta démo · ' + esc(base.n) : 'Ajouter un exercice'}</b></div><button class="x" aria-label="Fermer">×</button></header>
+    const { el, close } = modal(`<header class="cmp-h"><div><small>Bibliothèque</small><b>${base ? (base.v ? 'Modifier · ' : 'Ta démo · ') + esc(base.n) : 'Créer un exercice'}</b></div><button class="x" aria-label="Fermer">×</button></header>
       <div class="addf">
         <div class="stp"><span>1</span><div><b>Ta vidéo</b><p class="muted sm">30 secondes, de profil, au tempo que tu demandes.</p>
-          <div class="acts"><button class="btn up" data-up="film">${ico.cam}Filmer</button><button class="btn up" data-up="file">Importer une vidéo</button></div><div class="upz"><i></i><span></span></div></div></div>
+          <div class="acts"><button class="btn up" data-up="film">${ico.cam}${base && base.v ? 'Refilmer' : 'Filmer'}</button><button class="btn up" data-up="file">Importer une vidéo</button></div><div class="upz ${base && base.v ? 'on ok' : ''}"><i style="${base && base.v ? 'width:100%' : ''}"></i><span>${base && base.v ? 'Ta vidéo actuelle · 0:35' : ''}</span></div></div></div>
         <div class="stp"><span>2</span><div><b>Le nom et la famille</b><input id="exN" value="${base ? esc(base.n) : ''}" placeholder="Ex. Traction en pronation">
           <div class="fams sm">${FAM.map((f) => `<button class="${base && base.f === f ? 'on' : ''}" data-af="${f}">${f}</button>`).join('')}</div></div></div>
         <div class="stp"><span>3</span><div><b>Tes 3 consignes</b>${[0, 1, 2].map((i) => `<input class="cu" placeholder="Consigne ${i + 1}" value="${base ? esc(cuesOf(base.n)[i]) : ''}">`).join('')}</div></div>
         <div class="stp"><span>4</span><div><b>Les 3 erreurs fréquentes</b>${[0, 1, 2].map((i) => `<input class="cu" placeholder="Erreur ${i + 1}" value="${base ? esc(errsOf(base.n)[i]) : ''}">`).join('')}</div></div>
         <div class="stp"><span>5</span><div><b>Les alternatives</b><label>Plus facile<select>${opts}</select></label><label>Plus dur<select>${opts}</select></label></div></div>
-        <button class="btn dark wide" id="saveEx">Enregistrer dans la bibliothèque</button></div>`);
-    let fam = base ? base.f : null, vid = false;
+        <button class="btn dark wide" id="saveEx">${base && base.v ? 'Enregistrer les changements' : 'Enregistrer dans la bibliothèque'}</button></div>`);
+    let fam = base ? base.f : null, vid = !!(base && base.v);
     $$('[data-af]', el).forEach((b) => (b.onclick = () => { fam = b.dataset.af; $$('[data-af]', el).forEach((x) => x.classList.toggle('on', x === b)); }));
     $$('[data-up]', el).forEach((b) => (b.onclick = () => {
       const z = $('.upz', el); z.classList.add('on'); $('span', z).textContent = 'Envoi…'; requestAnimationFrame(() => ($('i', z).style.width = '100%'));
@@ -515,8 +628,13 @@
       const n = $('#exN', el).value.trim();
       if (!n || !fam) { toast('Donne un nom et une famille.'); return; }
       if (!vid) { toast('Ajoute ta vidéo d’abord.'); return; }
-      if (base) { base.v = true; base.isNew = true; } else LIB.unshift({ id: 'e' + Date.now(), n, f: fam, v: true, isNew: true });
-      libFam = 'Tout'; libQ = ''; close(); renderCoach(); toast(`${n} est dans ta bibliothèque.`);
+      const cu = $$('.cu', el).map((x) => x.value.trim());
+      const was = base && base.v, e = base || { id: 'e' + Date.now() };
+      Object.assign(e, { n, f: fam, v: true, isNew: true }); if (!base) LIB.unshift(e);
+      CUES[n] = cu.slice(0, 3).map((x, i) => x || cuesOf(n)[i]); ERRS2[n] = cu.slice(3, 6).map((x, i) => x || errsOf(n)[i]);
+      libFam = 'Tout'; libQ = ''; close();
+      if (cb) cb(e); else renderCoach();
+      toast(was ? `${n} est à jour pour tous tes coachés.` : `${n} est dans ta bibliothèque.`);
     };
   }
 
@@ -676,15 +794,17 @@
       const open = st.open === i ? ' open' : '', done = st.done[i] ? ' done' : '';
       let inner = '';
       if (b.kind === 'ex') {
-        const lock = b.first && !st.seen[i];
+        const lock = b.first && !st.seen[i], pr = PG.thomas.S[0].rows.find((r) => r.n === b.t);
         const sets = [0, 1, 2].map((s) => `<button class="set ${st.sets[i + '-' + s] ? 'on' : ''}${lock ? ' lock' : ''}" ${lock ? `data-demo="${i}"` : `data-set="${i}-${s}"`}><b>${b.reps}</b>série ${s + 1}</button>`).join('');
         inner = (b.first
           ? `<div class="first1"><b>Première fois pour toi.</b> Charge légère : aujourd’hui, on apprend le geste.</div>
             <button class="demo big ${st.seen[i] ? 'seen' : ''}" data-demo="${i}"><span>${st.seen[i] ? 'Démo vue · revoir' : 'À regarder avant ta 1re série · 0:35'}</span><div class="fig">${fig}</div></button>`
           : `<div class="goal">${ico.up}La dernière fois : ${esc(b.last)}. Objectif : ${esc(b.goal)}.</div>
             <button class="demo" data-demo="${i}"><span>Démo de Livio · 0:35</span><div class="fig">${fig}</div></button>`) + `
+          ${pr && pr.note ? `<p class="cnote"><b>Livio :</b> ${esc(pr.note)}</p>` : ''}
           <ul class="cues">${b.cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
           <button class="lnk errl" data-demo="${i}">Les 3 erreurs fréquentes</button>
+          ${pr && pr.links.length ? `<div class="plinks cl">${pr.links.map((l) => `<button class="plk" data-go="learn">${ico.play}${esc(l)}</button>`).join('')}</div>` : ''}
           <p class="alt">Trop dur : <b>${esc(b.alt[0])}</b>. Trop facile : <b>${esc(b.alt[1])}</b>.</p>
           <div class="sets">${sets}</div>
           <button class="film ${st.filmed[i] ? 'sent' : ''}" data-film="${i}"><i></i>${st.filmed[i] ? ico.check + '<span>Vidéo envoyée à Livio</span>' : ico.cam + '<span>Filmer une série pour Livio</span>'}</button>`;
@@ -1034,7 +1154,7 @@
       ['Nous', 'Brancher WhatsApp à l’appli', 'Vérifier que la France permet d’utiliser le même numéro sur le téléphone et dans l’appli.'],
       ['Livio', 'Filmer ses 15 exercices clés', 'Ceux de ses séances A, B et C. 40 secondes chacun.'],
       ['Livio', 'Filmer les 11 leçons de l’école', '3 à 5 minutes chacune. 3 leçons suffisent pour démarrer.'],
-      ['Livio', 'Construire son programme', 'Onglet Programmes : séances A, B, C, et ses 3 phases.'],
+      ['Livio', 'Mettre le programme de chaque coaché', 'Onglet Programmes : 1 programme par personne, repris d’un autre puis ajusté.'],
       ['Nous', 'Ouvrir les comptes techniques', 'Vidéos, base de données, hébergement. 5 à 25 € par mois pour 5 coachés.'],
       ['Nous', 'Recueillir l’accord des coachés', 'Photos, poids, messages et vocaux. Données hébergées en Europe.'],
     ];
