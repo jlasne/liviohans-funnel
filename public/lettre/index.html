@@ -61,6 +61,31 @@ form{margin-top:26px}
 .done p{margin-top:10px;color:var(--muted);font-size:15.5px}
 .ghost{display:inline-block;margin-top:20px;border:1px solid var(--line);border-radius:12px;padding:13px 18px;color:var(--ink);text-decoration:none;font-size:15px}
 [hidden]{display:none!important}
+
+/* Le formulaire comme une enveloppe : timbre avec la photo de Livio, cachet du dimanche */
+h1{margin-top:28px}
+.env{position:relative;margin-top:26px;background:#FDFCF9;border:1px solid var(--line);border-radius:18px;padding:22px 18px 16px;box-shadow:0 1px 0 #fff inset,0 14px 34px -18px rgba(46,44,40,.28);background-image:repeating-linear-gradient(135deg,#C9A27E 0 10px,transparent 10px 20px,#8FA287 20px 30px,transparent 30px 40px);background-size:100% 5px;background-repeat:no-repeat;background-position:top;overflow:hidden}
+.env::before{content:"";position:absolute;inset:5px 0 0;background:#FDFCF9;border-radius:0 0 18px 18px;z-index:0}
+.env>*{position:relative;z-index:1}
+.stamp{position:absolute;top:18px;right:16px;width:64px;height:76px;padding:6px;background:#fff;transform:rotate(4deg);filter:drop-shadow(0 2px 3px rgba(46,44,40,.18));-webkit-mask:linear-gradient(#000 0 0) content-box,radial-gradient(circle 3px,transparent 96%,#000) 1px 1px/8px 8px;mask:linear-gradient(#000 0 0) content-box,radial-gradient(circle 3px,transparent 96%,#000) 1px 1px/8px 8px;z-index:2}
+.stamp::after{content:"";position:absolute;inset:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.stamp img{width:100%;height:100%;object-fit:cover;filter:saturate(.85) sepia(.12)}
+.mark{position:absolute;top:34px;right:62px;width:84px;height:84px;transform:rotate(-14deg);z-index:3;pointer-events:none;opacity:.55}
+.mark circle{fill:none;stroke:var(--accent);stroke-width:1.6}
+.mark text{fill:var(--accent);font:600 9.5px var(--sans);letter-spacing:1.5px}
+.mark .d{font:400 19px var(--serif);letter-spacing:.5px}
+.to{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--muted);margin-top:46px}
+.env .field{margin-top:2px;background:none;border:none;border-bottom:1px dashed #CFC8BB;border-radius:0;padding:0;box-shadow:none}
+.env .field:focus-within{border-bottom-color:var(--accent);box-shadow:none}
+.env .field input{font-size:19px;padding:8px 0 10px}
+.env .cta{width:100%;margin-top:16px;padding:15px;border-radius:12px;font-size:16px}
+.env .fine{text-align:center}
+.lead{margin-top:28px;color:var(--ink);font-size:15.5px;font-weight:500}
+.gets{margin-top:12px;gap:12px}
+.gets li{align-items:center;color:#5E5A53}
+.ic{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center}
+.ic svg{width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.in{animation:none}}
 </style>
 </head>
 <body>
@@ -71,24 +96,26 @@ form{margin-top:26px}
   </header>
 
   <section id="pitch">
-    <p class="eyebrow in" style="animation-delay:.05s">La lettre du dimanche</p>
     <h1 class="in" style="animation-delay:.1s">Un physique qui suit. <em>Une tête qui suit aussi.</em></h1>
-    <p class="lead in" style="animation-delay:.15s">Ce que j’applique avec mes coachés, chaque dimanche. 5 minutes de lecture.</p>
 
-    <ul class="gets in" style="animation-delay:.2s">
-      <li><i>1</i>Une séance, un conseil nutrition, un conseil mental.</li>
-      <li><i>2</i>Les places de coaching, 48 h avant tout le monde.</li>
-      <li><i>3</i>Les invitations aux lives et à la communauté privée, en premier.</li>
-    </ul>
-
-    <form id="f" class="in" style="animation-delay:.25s" novalidate>
+    <form id="f" class="env in" style="animation-delay:.2s" novalidate>
+      <div class="stamp" aria-hidden="true"><img src="/livio/img/livio.jpg" alt=""></div>
+      <svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="mk" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/></defs><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="36"/><text><textPath href="#mk">LA LETTRE DE LIVIO · CHAQUE DIMANCHE ·</textPath></text><text x="60" y="66" text-anchor="middle" class="d">DIM.</text></svg>
+      <p class="to">Pour :</p>
       <div class="field">
-        <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="Ton email" maxlength="120" enterkeyhint="go" aria-label="Ton email">
-        <button class="cta" type="submit">Je m’inscris</button>
+        <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="ton email" maxlength="120" enterkeyhint="go" aria-label="Ton email">
       </div>
+      <button class="cta" type="submit">Je m’inscris</button>
       <p class="hint" id="hint" hidden></p>
-      <p class="fine">1 email par semaine. Désinscription en 1 clic.</p>
+      <p class="fine">1 email, le dimanche. Désinscription en 1 clic.</p>
     </form>
+
+    <p class="lead in" style="animation-delay:.3s">Ce que j’applique avec mes coachés. 5 minutes de lecture.</p>
+    <ul class="gets in" style="animation-delay:.35s">
+      <li><span class="ic"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>Une séance, un conseil nutrition, un conseil mental.</li>
+      <li><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg></span>Les places de coaching, 48 h avant tout le monde.</li>
+      <li><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.2c2.3.2 4 1.7 4.5 4.3"/></svg></span>Les invitations aux lives et à la communauté privée, en premier.</li>
+    </ul>
   </section>
 
   <section id="done" class="done" hidden>
