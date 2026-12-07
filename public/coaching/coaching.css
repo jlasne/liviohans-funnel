@@ -931,3 +931,8 @@ i.low{background:#A88458}i.low svg{fill:#fff}
 .sv1{margin-top:22px}
 .sv1 .feel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .sv1 .feel .chip{line-height:1.2}
+
+.s2-exsel{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.s2-exsel select,.s2-wa select{font:inherit;font-size:14px;color:var(--ink,#1F1E1B);padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.s2-wa{flex-wrap:wrap}.s2-wa select{font-size:12.5px;padding:6px 8px;max-width:150px}
+.swn{font-size:13.5px;color:var(--muted);margin:10px 2px 0}

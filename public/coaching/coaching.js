@@ -993,6 +993,29 @@
     thomas: { id: 'vt', who: 'thomas', ex: 'Traction australienne', tempo: 'Tempo 4-4', note: 'Merci ! Je garde 4 secondes.', hist: [['Semaine 1', 'Pieds au sol · 3 × 8', 0.6]], now: ['Semaine 3', 'Pieds surélevés · 3 × 8'] },
     julien: { id: 'vj', who: 'julien', ex: 'Squat gobelet', tempo: 'Tempo 3-3', note: 'Grosse semaine au boulot, je reprends lundi.', hist: [['Semaine 2', 'Kettlebell 12 kg · 3 × 10', 0.8]], now: ['Semaine 4', 'Kettlebell 16 kg · 3 × 8'] },
   });
+  const EXTRA = {
+    camille: [['Squat gobelet', 'Semaine 6', 'Kettlebell 12 kg · 3 × 10'], ['Squat gobelet', 'Semaine 4', 'Kettlebell 10 kg · 3 × 10'], ['Pompes', 'Semaine 6', 'Poids du corps · 3 × 12']],
+    karim: [['Squat gobelet', 'Semaine 8', 'Kettlebell 20 kg · 3 × 10'], ['Traction stricte', 'Semaine 7', 'Lestée 5 kg · 3 × 5']],
+    lea: [['Traction australienne', 'Semaine 1', 'Pieds au sol · 3 × 8']],
+    thomas: [['Pompes', 'Semaine 2', 'Poids du corps · 3 × 10']],
+    julien: [['Pompes', 'Semaine 3', 'Poids du corps · 3 × 12']],
+  };
+  const UNSORTED = { camille: [['Samedi', '0:18']], karim: [['Dimanche', '0:25'], ['Jeudi', '0:12']] };
+  const VDB = {};
+  function vdbOf(pid) {
+    if (VDB[pid]) return VDB[pid];
+    const v = vidOf(pid), L = [];
+    if (v) {
+      L.push({ id: pid + '-now', ex: v.ex, w: v.now[0], d: v.now[1], a: v.amp || 1, now: true });
+      v.hist.forEach(([w, d, a], i) => L.push({ id: pid + '-h' + i, ex: v.ex, w, d, a }));
+    }
+    (EXTRA[pid] || []).forEach(([ex, w, d], i) => L.push({ id: pid + '-x' + i, ex, w, d, a: 1 }));
+    (UNSORTED[pid] || []).forEach(([at, dur], i) => L.push({ id: pid + '-u' + i, ex: null, w: 'Reçue sur WhatsApp', d: `${at} · ${dur}`, a: 1, wa: true }));
+    return (VDB[pid] = L);
+  }
+  const wkN = (w) => +(String(w).match(/\d+/) || [0])[0];
+  const clipsFor = (pid, ex) => [...vdbOf(pid).filter((c) => c.ex === ex).sort((a, b) => wkN(b.w) - wkN(a.w)), { id: 'demo:' + ex, ex, w: 'Ta démo', d: ex, a: 1, demo: true }];
+  const clipById = (pid, id) => (String(id).startsWith('demo:') ? { id, ex: id.slice(5), w: 'Ta démo', d: id.slice(5), a: 1, demo: true } : vdbOf(pid).find((c) => c.id === id));
   const vidOf = (pid) => queue.find((x) => x.who === pid) || VIDS[pid];
   const toName = () => (cmp.who === 'all' ? 'tes 5 coachés' : byId[cmp.who].name);
 
@@ -1007,14 +1030,10 @@
     const all = pid === 'all';
     v = v || (all ? null : vidOf(pid));
     const tab = all ? (src === 'lib' ? 'lib' : 'school') : src || 'vid';
-    Object.assign(cmp, { who: pid, v, t: 0, play: true, speed: 1, stage: 'edit', recS: 0, rec: null, shown: new Set(), tab, q: '', fam: 'Tout', side: null, clips: [] });
-    if (v) cmp.clips = [
-      { w: v.now[0], d: v.now[1], a: v.amp || 1, tag: 'Aujourd’hui', now: true },
-      ...v.hist.map(([w, d, a]) => ({ w, d, a, tag: 'Avant' })).reverse(),
-      { w: 'Ta démo', d: `${v.ex} · ${v.tempo.toLowerCase()}`, a: 1, tag: 'Livio', demo: true },
-    ];
+    Object.assign(cmp, { who: pid, v, t: 0, play: true, speed: 1, stage: 'edit', recS: 0, rec: null, shown: new Set(), tab, q: '', fam: 'Tout', side: null,
+      vex: v ? v.ex : null });
     cmp.main = sel && sel.ex ? { k: 'ex', id: sel.ex } : sel && sel.les ? { k: 'les', id: sel.les }
-      : tab === 'vid' && v ? { k: 'vid', id: 0 } : tab === 'lib' ? { k: 'ex', id: (LIB.find((e) => e.v) || LIB[0]).id } : { k: 'les', id: WEEK_LESSON.join('-') };
+      : tab === 'vid' && v ? { k: 'vid', id: pid + '-now' } : tab === 'lib' ? { k: 'ex', id: (LIB.find((e) => e.v) || LIB[0]).id } : { k: 'les', id: WEEK_LESSON.join('-') };
     cmp.shown.add(cmp.main.k);
     const name = all ? 'tes 5 coachés' : byId[pid].name;
     const el = document.createElement('div'); el.className = 'cmp-ov'; el.id = 'cmpOv';
@@ -1047,10 +1066,19 @@
     const it = (k, id, lv, t, d, beside) => { const on = same(cmp.main, { k, id }) || same(cmp.side, { k, id });
       return `<div class="s2-c ${on ? 'on' : ''}"><button class="s2-show" data-show="${k}:${id}">${th(lv)}<span class="tt"><b>${esc(t)}</b><small>${esc(d)}</small></span></button>${beside ? `<button class="s2-side" data-beside="${k}:${id}">À côté</button>` : ''}</div>`; };
     if (cmp.tab === 'vid') {
-      const v = cmp.v, n = byId[cmp.who].name;
-      L.innerHTML = `<p class="s2-note">${n} : « ${esc(v.note)} »</p>
-        ${cmp.clips.map((c, i) => it('vid', i, c.demo, c.demo ? 'Ta démo' : `${c.now ? 'Aujourd’hui' : c.w}`, c.d, true)).join('')}
-        <p class="muted sm">Clique pour montrer. « À côté » pour comparer 2 vidéos.</p>`;
+      const v = cmp.v, n = byId[cmp.who].name, db = vdbOf(cmp.who);
+      const exs = [...new Set(db.filter((c) => c.ex).map((c) => c.ex))], wa = db.filter((c) => !c.ex);
+      if (!cmp.vex) cmp.vex = exs[0] || (wa.length ? '~' : null);
+      L.innerHTML = `${v ? `<p class="s2-note">${n} : « ${esc(v.note)} »</p>` : ''}
+        <label class="s2-exsel"><span>Exercice</span><select id="s2Ex">${exs.map((e) => `<option value="${esc(e)}" ${e === cmp.vex ? 'selected' : ''}>${esc(e)} · ${db.filter((c) => c.ex === e).length} vidéo${db.filter((c) => c.ex === e).length > 1 ? 's' : ''}</option>`).join('')}
+          ${wa.length ? `<option value="~" ${cmp.vex === '~' ? 'selected' : ''}>À ranger · ${wa.length} reçue${wa.length > 1 ? 's' : ''} sur WhatsApp</option>` : ''}</select></label>
+        ${cmp.vex === '~' ? wa.map((c) => `<div class="s2-c s2-wa"><button class="s2-show" data-show="vid:${c.id}">${th(false)}<span class="tt"><b>${esc(c.w)}</b><small>${esc(c.d)}</small></span></button>
+            <select data-sort="${c.id}" aria-label="Ranger dans"><option value="">Ranger dans…</option>${LIB.map((e) => `<option>${esc(e.n)}</option>`).join('')}</select></div>`).join('')
+            + '<p class="muted sm">Filmée hors de l’appli, la vidéo arrive sans exercice. Choisis-le une fois, elle est rangée pour de bon.</p>'
+          : clipsFor(cmp.who, cmp.vex).map((c) => it('vid', c.id, c.demo, c.demo ? 'Ta démo' : c.now ? `Aujourd’hui · ${c.w}` : c.w, c.demo ? 'Ta vidéo de démonstration' : c.d, true)).join('')
+            + '<p class="muted sm">Clique pour montrer. « À côté » pour comparer 2 vidéos.</p>'}`;
+      $('#s2Ex').onchange = (e) => { cmp.vex = e.target.value; renderList(); };
+      $$('[data-sort]', L).forEach((sl) => (sl.onchange = () => { const c = db.find((x) => x.id === sl.dataset.sort); if (!sl.value) return; c.ex = sl.value; c.w = 'Reçue sur WhatsApp'; toast(`Vidéo rangée dans ${sl.value}.`); if (!db.some((x) => !x.ex)) cmp.vex = sl.value; renderList(); renderStage(); }));
     } else if (cmp.tab === 'lib') {
       const q = cmp.q.toLowerCase(), list = LIB.filter((e) => (cmp.fam === 'Tout' || e.f === cmp.fam) && e.n.toLowerCase().includes(q));
       L.innerHTML = `<input id="s2Q" type="search" placeholder="Chercher un exercice" value="${esc(cmp.q)}">
@@ -1061,14 +1089,14 @@
     } else {
       L.innerHTML = SCHOOL.map((m) => `<span class="s2-mod">${esc(m.t)}</span>${m.L.map((l, i) => it('les', `${m.id}-${i}`, true, l[0], `Leçon · ${l[1]}`, false)).join('')}`).join('');
     }
-    const parse = (s) => { const [k, id] = s.split(':'); return { k, id: k === 'vid' ? +id : id }; };
+    const parse = (s) => { const i = s.indexOf(':'); return { k: s.slice(0, i), id: s.slice(i + 1) }; };
     $$('[data-show]', L).forEach((b) => (b.onclick = () => { cmp.main = parse(b.dataset.show); if (same(cmp.main, cmp.side)) cmp.side = null; cmp.shown.add(cmp.main.k); renderStage(); renderList(); }));
     $$('[data-beside]', L).forEach((b) => (b.onclick = () => { const x = parse(b.dataset.beside); if (same(x, cmp.main)) return; cmp.side = same(x, cmp.side) ? null : x; if (cmp.side) cmp.shown.add(x.k); renderStage(); renderList(); }));
   }
   function itemHtml(x, rm) {
     const n = cmp.who === 'all' ? '' : byId[cmp.who].name;
-    if (x.k === 'vid') { const c = cmp.clips[x.id];
-      return `<div class="s2-pan"><div class="pv ${c.demo ? 'lv' : ''}"><div class="fig" data-a="${c.a}">${fig}</div><div class="ov"><span>${c.demo ? 'Ta démo' : `${n} · ${esc(c.w)}`}</span></div><span class="tg ${c.now ? 'now' : ''}">${c.tag}</span><span class="cap2">${esc(c.d)}</span></div>${rm}</div>`; }
+    if (x.k === 'vid') { const c = clipById(cmp.who, x.id);
+      return `<div class="s2-pan"><div class="pv ${c.demo ? 'lv' : ''}"><div class="fig" data-a="${c.a}">${fig}</div><div class="ov"><span>${c.demo ? 'Ta démo' : `${n} · ${esc(c.ex || 'à ranger')}`}</span></div><span class="tg ${c.now ? 'now' : ''}">${c.demo ? 'Livio' : c.now ? 'Aujourd’hui' : esc(c.w)}</span><span class="cap2">${esc(c.demo ? c.ex : c.d)}</span></div>${rm}</div>`; }
     let pvl, t, sub, cues;
     if (x.k === 'ex') { const e = LIB.find((y) => y.id === x.id); pvl = e.v; t = e.n; sub = e.v ? 'Ta démo' : 'Photo de la base'; cues = cuesOf(e.n); }
     else { const [mid, li] = x.id.split('-'), m = SCHOOL.find((y) => y.id === mid), l = m.L[+li]; pvl = true; t = l[0]; sub = `Leçon · ${l[1]}`; cues = l[2]; }
@@ -1113,7 +1141,7 @@
     if (cmp.play) { cmp.t = (cmp.t + dt * cmp.speed) % DUR; draw(); }
     cmp.raf = requestAnimationFrame(loop);
   }
-  function label(x) { if (!x) return null; if (x.k === 'vid') { const c = cmp.clips[x.id]; return c.demo ? 'Livio' : 'Toi · ' + c.w; } return x.k === 'ex' ? LIB.find((e) => e.id === x.id).n : 'Leçon'; }
+  function label(x) { if (!x) return null; if (x.k === 'vid') { const c = clipById(cmp.who, x.id); return c.demo ? 'Livio' : 'Toi · ' + c.w; } return x.k === 'ex' ? LIB.find((e) => e.id === x.id).n : 'Leçon'; }
   const targets = () => (cmp.who === 'all' ? people.map((p) => p.id) : [cmp.who]);
   function renderSide() {
     const n = toName(), all = cmp.who === 'all', st = $('#stage');
@@ -1161,9 +1189,9 @@
     const LANES = { c: 'Le coaché', a: 'L’appli', l: 'Livio' };
     const steps = [
       ['c', 'Ouvre sa séance du jour'],
-      ['c', 'Filme une série'],
+      ['c', 'Filme une série depuis son exercice'],
       ['c', 'Dit comment il s’est senti'],
-      ['a', 'Range la vidéo à côté des semaines d’avant'],
+      ['a', 'Range la vidéo : exercice, semaine, charge'],
       ['a', 'L’ajoute dans « À faire » de Livio'],
       ['l', 'Compare 2 vidéos côte à côte'],
       ['l', 'Enregistre son retour : zone filmée, caméra, voix'],
@@ -1190,6 +1218,7 @@
         <div class="sw-h">${Object.entries(LANES).map(([k, t]) => `<span class="${k}">${t}</span>`).join('')}</div>
         <ol>${steps.map(([k, t], i) => `<li class="${k}"><em>${LANES[k]}</em><i>${i + 1}</i><b>${t}</b></li>`).join('')}</ol>
       </div>
+      <p class="swn">Filmée depuis l’appli, la vidéo connaît son exercice. Reçue sur WhatsApp, elle arrive « à ranger » : Livio choisit l’exercice en 1 clic.</p>
       <h2 class="dh">La 1re fois d’un coaché</h2>
       <div class="vs first">
         <div class="card"><span class="lbl">L’appli explique</span><b>Chaque exercice nouveau arrive avec tout.</b>
