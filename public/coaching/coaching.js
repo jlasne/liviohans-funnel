@@ -142,6 +142,7 @@
   const tSeen = new Set(['warm-0', 'warm-1', 'warm-2', 'train-0']); // ce que Thomas a déjà vu
   const WEEK_LESSON = ['train', 1]; // la leçon de la semaine 3 pour Thomas
 
+  const errsOf = (n) => { const b = session.blocks.find((x) => x.t === n && x.errs); return b ? b.errs : ['Aller trop vite : on perd la tension.', 'Perdre le gainage en fin de série.', 'Réduire l’amplitude pour faire plus de répétitions.']; };
   const cuesOf = (n) => CUES[n] || ['Contrôle la descente, 3 secondes.', 'Garde le gainage du début à la fin.', 'Amplitude complète, sans élan.'];
 
   // Retour de Livio que Thomas voit sur son écran
@@ -154,20 +155,24 @@
       { kind: 'warm', t: 'Échauffement et mobilité', d: '8 min', moves: [['Cercles d’épaules', '30 s'], ['Chat-vache', '8 fois'], ['Fente avec rotation', '5 par côté'], ['Squat profond tenu', '45 s']] },
       { kind: 'ex', t: 'Traction australienne', d: '3 × 8 · tempo 4-4', last: '3 × 7', goal: '+1 répétition par série', reps: 8,
         cues: ['Poitrine vers la barre, coudes près du corps.', '4 secondes pour monter, 4 pour descendre.', 'Corps gainé, une seule ligne des talons à la tête.'],
+        errs: ['Les hanches tombent : le corps casse en deux.', 'Le menton cherche la barre, au lieu de la poitrine.', 'La descente se fait d’un coup, sans contrôle.'],
         alt: ['Pieds plus près de la barre', 'Pieds surélevés'] },
       { kind: 'ex', t: 'Pompes', d: '3 × 10 · tempo 3-3', last: '3 × 9', goal: '+1 répétition par série', reps: 10,
         cues: ['Mains sous les épaules, doigts écartés.', 'Coudes à 45°, la poitrine touche presque le sol.', 'Serre les fessiers du début à la fin.'],
+        errs: ['Coudes écartés à 90° : les épaules trinquent.', 'Le bassin s’affaisse vers le sol.', 'Demi-amplitude : la poitrine reste à 20 cm du sol.'],
         alt: ['Mains sur un banc', 'Pieds surélevés'] },
       { kind: 'ex', t: 'Squat gobelet', d: '3 × 10 · tempo 4-4 · 14 kg', last: '3 × 10 à 12 kg', goal: '+2 kg', reps: 10,
         cues: ['Kettlebell collée à la poitrine.', 'Genoux dans l’axe des pieds.', 'Descends tant que ton dos reste droit.'],
+        errs: ['Les genoux rentrent vers l’intérieur.', 'Les talons décollent du sol.', 'Le dos s’arrondit en bas du mouvement.'],
         alt: ['Squat sur une box', 'Pause de 2 s en bas'] },
-      { kind: 'ex', t: 'Soulevé de terre roumain', d: '3 × 10 · tempo 3-3 · 2 × 14 kg', last: '3 × 10 à 2 × 12 kg', goal: '+2 kg par main', reps: 10,
+      { kind: 'ex', t: 'Soulevé de terre roumain', d: '3 × 10 · tempo 3-3 · 2 × 8 kg', first: true, reps: 10,
         cues: ['Hanches vers l’arrière, genoux légèrement fléchis.', 'Haltères le long des cuisses.', 'Arrête-toi quand l’arrière des cuisses tire.'],
+        errs: ['Le dos s’arrondit pour aller plus bas.', 'Les genoux plient trop : ça devient un squat.', 'Les haltères s’éloignent des jambes.'],
         alt: ['Bâton sur le dos', 'Une jambe'] },
       { kind: 'mob', t: 'Mobilité de fin', d: '6 min', moves: [['Pigeon', '1 min par côté'], ['Suspension passive', '3 × 20 s'], ['Respiration au sol', '1 min']] },
     ],
   };
-  const st = { open: 0, done: {}, sets: {}, filmed: {}, feel: null, pain: null, zone: null, word: '', seanceDone: false, sleep: null };
+  const st = { open: 0, done: {}, sets: {}, filmed: {}, feel: null, pain: null, zone: null, word: '', seanceDone: false, sleep: null, demo: null, seen: {} };
 
   /* ---------- Outils ---------- */
   const toast = (t) => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.k); toast.k = setTimeout(() => el.classList.remove('on'), 2600); };
@@ -206,11 +211,11 @@
   function renderCoach() {
     if (ltab === 'msg') convos[msgP].unread = false;
     $('#coach').innerHTML = `<div class="wrap">
-      <div class="lrow"><nav class="lnav"><button data-lt="today" class="${ltab === 'today' ? 'on' : ''}">Aujourd’hui</button><button data-lt="msg" class="${ltab === 'msg' ? 'on' : ''}">Messages${(() => { const n = Object.values(convos).filter((c) => c.unread).length; return n ? ` <span class="nb">${n}</span>` : ''; })()}</button><button data-lt="lib" class="${ltab === 'lib' ? 'on' : ''}">Bibliothèque</button><button data-lt="school" class="${ltab === 'school' ? 'on' : ''}">École</button></nav><button class="recg" id="recg"><i></i>Enregistrer une vidéo</button></div>
-      ${({ today: coachToday, msg: coachMsg, lib: coachLib, school: coachSchool })[ltab]()}</div>`;
+      <div class="lrow"><nav class="lnav"><button data-lt="today" class="${ltab === 'today' ? 'on' : ''}">Aujourd’hui</button><button data-lt="msg" class="${ltab === 'msg' ? 'on' : ''}">Messages${(() => { const n = Object.values(convos).filter((c) => c.unread).length; return n ? ` <span class="nb">${n}</span>` : ''; })()}</button><button data-lt="prog" class="${ltab === 'prog' ? 'on' : ''}">Programmes</button><button data-lt="lib" class="${ltab === 'lib' ? 'on' : ''}">Bibliothèque</button><button data-lt="school" class="${ltab === 'school' ? 'on' : ''}">École</button></nav><button class="recg" id="recg"><i></i>Enregistrer une vidéo</button></div>
+      ${({ today: coachToday, msg: coachMsg, prog: coachProg, lib: coachLib, school: coachSchool })[ltab]()}</div>`;
     $$('#coach [data-lt]').forEach((b) => (b.onclick = () => { ltab = b.dataset.lt; renderCoach(); scrollTo(0, 0); }));
     $('#recg').onclick = () => pickStudio();
-    ({ today: bindCoach, msg: bindMsg, lib: bindLib, school: bindSchool })[ltab]();
+    ({ today: bindCoach, msg: bindMsg, prog: bindProg, lib: bindLib, school: bindSchool })[ltab]();
   }
   function coachToday() {
     const L = todos(), watch = people.filter((p) => p.sig).length;
@@ -360,6 +365,94 @@
     };
   }
 
+  /* Programmes : 1 programme, 3 phases, séances A, B, C. 2 séances par semaine = A et B. */
+  const row = (n, sets, reps, tempo, load) => ({ n, sets, reps, tempo, load });
+  const PROG = {
+    name: 'Full body · 12 semaines',
+    phases: [['Découvrir', 'Semaines 1 à 4', 'Apprendre les gestes. Tempo lent, charges légères.'], ['Répéter', 'Semaines 5 à 8', 'Les mêmes exercices, plus de répétitions.'], ['Progresser', 'Semaines 9 à 12', 'On monte les charges.']],
+    rule: 0,
+    S: {
+      A: [row('Traction australienne', 3, '8 à 10', '4-4', 'Poids du corps'), row('Pompes', 3, '10 à 12', '3-3', 'Poids du corps'), row('Squat gobelet', 3, '10 à 12', '4-4', '14 kg'), row('Soulevé de terre roumain', 3, '10 à 12', '3-3', '2 × 8 kg')],
+      B: [row('Rowing haltère', 3, '10 à 12', '3-3', '12 kg'), row('Dips', 3, '6 à 8', '3-3', 'Poids du corps'), row('Fente bulgare', 3, '8 à 10', '3-3', 'Poids du corps'), row('Planche', 3, '30 s', '·', 'Poids du corps')],
+      C: [row('Traction stricte', 3, '4 à 6', '3-3', 'Élastique'), row('Développé militaire', 3, '8 à 10', '3-3', '2 × 10 kg'), row('Hip thrust', 3, '10 à 12', '2-2', '20 kg'), row('Hollow body', 3, '20 s', '·', 'Poids du corps')],
+    },
+    adapt: [{ who: 'karim', from: 'Pompes', to: 'Pompes sur poignées', why: 'Épaule droite, 6 sur 10' }],
+  };
+  const RULES = [
+    ['Double progression', 'Quand toutes les séries touchent le haut de la fourchette, l’appli propose la charge au-dessus.'],
+    ['Répétitions seulement', '+1 répétition par série chaque semaine, même charge.'],
+    ['Tempo plus lent', 'Même charge, 1 seconde de plus à la descente.'],
+  ];
+  // Qui a déjà fait quoi : sert à repérer les exercices nouveaux pour un coaché
+  const ALL5 = ['camille', 'thomas', 'julien', 'karim', 'lea'];
+  const DONE_BY = {
+    'Traction australienne': ALL5, Pompes: ALL5, 'Squat gobelet': ALL5, 'Soulevé de terre roumain': ['camille', 'julien', 'karim'],
+    'Rowing haltère': ALL5, Dips: ['camille', 'thomas', 'julien', 'karim'], 'Fente bulgare': ALL5, Planche: ALL5,
+    'Traction stricte': ['camille', 'karim'], 'Développé militaire': ALL5, 'Hip thrust': ALL5, 'Hollow body': ALL5,
+  };
+  let progS = 'A';
+  const assigned = (k) => people.filter((p) => k !== 'C' || p.plan >= 3);
+  function newFor() {
+    const out = [];
+    [progS].forEach((k) => PROG.S[k].forEach((r) => {
+      const who = assigned(k).filter((p) => !(DONE_BY[r.n] || []).includes(p.id));
+      if (who.length && !out.some((o) => o.n === r.n)) out.push({ n: r.n, k, who, e: LIB.find((x) => x.n === r.n) });
+    }));
+    return out;
+  }
+  function coachProg() {
+    const rows = PROG.S[progS];
+    const nw = newFor();
+    const phaseOf = (p) => PROG.phases.findIndex((ph) => ph[0] === p.phase);
+    return `<section class="hello"><h1>Programmes.</h1><p>Tu construis tes séances une fois. L’appli les envoie à chaque coaché, au bon rythme : <b>A, B, C</b> pour 3 séances par semaine, <b>A et B</b> pour 2.</p></section>
+      <div class="card pgh"><div class="pgt"><div><span class="lbl">Ton programme</span><b>${esc(PROG.name)}</b></div><button class="btn sm" id="pgNew">+ Nouveau programme</button></div>
+        <div class="phs">${PROG.phases.map(([t, w, d], i) => `<div class="phz"><small>${w}</small><b>${t}</b><p>${d}</p>
+          <span class="who">${people.filter((p) => phaseOf(p) === i).map((p) => `<i class="av xs" style="background:${p.col}" title="${p.name}">${p.name[0]}</i>`).join('')}</span></div>`).join('')}</div></div>
+      <div class="grid pg">
+        <section>
+          <div class="h2"><nav class="lnav sm">${Object.keys(PROG.S).map((k) => `<button data-ps="${k}" class="${k === progS ? 'on' : ''}">Séance ${k}</button>`).join('')}</nav><span>${k3(progS)}</span></div>
+          <div class="pbl fixed"><b>Échauffement</b><span>Mon warm-up en 6 mouvements · 8 min</span></div>
+          <div class="prows">${rows.map((r, i) => { const e = LIB.find((x) => x.n === r.n), nv = nw.find((o) => o.n === r.n);
+            return `<div class="prow" data-r="${i}"><span class="ord">${i + 1}</span>
+              <span class="tt"><b>${esc(r.n)}</b><small>${e ? e.f : ''}${e && !e.v ? ' · <em class="tofilm">ta vidéo manque</em>' : ''}${nv ? ` · <em class="nwx">nouveau pour ${nv.who.map((p) => p.name).join(', ')}</em>` : ''}</small></span>
+              <span class="pf"><label>Séries<input data-k="sets" value="${r.sets}" inputmode="numeric"></label><label>Répétitions<input data-k="reps" value="${esc(r.reps)}"></label><label>Tempo<input data-k="tempo" value="${esc(r.tempo)}"></label><label>Charge<input data-k="load" value="${esc(r.load)}"></label></span>
+              <span class="pm"><button data-mv="-1" aria-label="Monter">↑</button><button data-mv="1" aria-label="Descendre">↓</button><button data-rm aria-label="Retirer">×</button></span></div>`; }).join('')}</div>
+          <button class="addrow" id="addRow">+ Ajouter un exercice de ta bibliothèque</button>
+          <div class="pbl fixed"><b>Mobilité de fin</b><span>Pigeon, suspension passive, respiration · 6 min</span></div>
+        </section>
+        <aside>
+          <div class="card"><span class="lbl">La progression</span><div class="quick rules">${RULES.map(([t], i) => `<button data-rule="${i}" class="${PROG.rule === i ? 'on' : ''}">${t}</button>`).join('')}</div>
+            <p class="muted sm">${RULES[PROG.rule][1]}</p></div>
+          <div class="card"><span class="lbl">Qui suit ce programme</span><ul class="pgw">${people.map((p) => `<li><i class="av xs" style="background:${p.col}">${p.name[0]}</i><b>${p.name}</b><span>${p.plan} séances · ${p.plan >= 3 ? 'A, B, C' : 'A, B'}</span></li>`).join('')}</ul></div>
+          <div class="card"><span class="lbl">Adaptations</span>${PROG.adapt.map((a) => `<p class="adp"><b>${byId[a.who].name}</b> : ${esc(a.from)} → ${esc(a.to)}<small>${esc(a.why)}</small></p>`).join('')}
+            <button class="lnk" id="addAdapt">+ Adapter un exercice pour un coaché</button></div>
+          <div class="card"><span class="lbl">Nouveaux dans la séance ${progS}</span>${nw.length ? `<p class="muted sm">Ils verront la démo d’office avant leur 1re série.</p><ul class="nwl">${nw.map((o) => `<li><b>${esc(o.n)}</b><small>Pour ${o.who.map((p) => p.name).join(', ')}</small>${o.e && !o.e.v ? `<button class="btn sm dark" data-film="${o.e.id}">Filmer ma démo</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted sm">Tout le monde connaît déjà ces exercices.</p>'}</div>
+        </aside>
+      </div>
+      <button class="btn dark" id="pgSave">Enregistrer le programme</button>`;
+  }
+  function k3(k) { return k === 'C' ? 'Pour les coachés à 3 séances' : 'Pour tous tes coachés'; }
+  function bindProg() {
+    const rows = PROG.S[progS];
+    $$('[data-ps]').forEach((b) => (b.onclick = () => { progS = b.dataset.ps; renderCoach(); }));
+    $$('.prow').forEach((el) => {
+      const i = +el.dataset.r;
+      $$('input', el).forEach((inp) => (inp.oninput = () => (rows[i][inp.dataset.k] = inp.value)));
+      $$('[data-mv]', el).forEach((b) => (b.onclick = () => { const j = i + +b.dataset.mv; if (j < 0 || j >= rows.length) return; [rows[i], rows[j]] = [rows[j], rows[i]]; renderCoach(); }));
+      $('[data-rm]', el).onclick = () => { rows.splice(i, 1); renderCoach(); };
+    });
+    $$('[data-rule]').forEach((b) => (b.onclick = () => { PROG.rule = +b.dataset.rule; renderCoach(); }));
+    $$('.nwl [data-film]').forEach((b) => (b.onclick = () => openAdd(LIB.find((x) => x.id === b.dataset.film))));
+    $('#addRow').onclick = () => {
+      const { el, close } = modal(`<header class="cmp-h"><div><small>Séance ${progS}</small><b>Ajouter un exercice</b></div><button class="x" aria-label="Fermer">×</button></header>
+        <div class="exlist">${FAM.map((fm) => `<div><span class="lbl">${fm}</span>${LIB.filter((x) => x.f === fm).map((x) => `<button data-add="${x.id}"><b>${esc(x.n)}</b><small>${x.v ? 'ta vidéo' : 'vidéo à filmer'}</small></button>`).join('')}</div>`).join('')}</div>`);
+      $$('[data-add]', el).forEach((b) => (b.onclick = () => { const x = LIB.find((e) => e.id === b.dataset.add); rows.push(row(x.n, 3, '8 à 10', '3-3', 'À définir')); close(); renderCoach(); toast(`${x.n} ajouté à la séance ${progS}.`); }));
+    };
+    $('#addAdapt').onclick = () => toast('Maquette : choisis un coaché, un exercice, et son remplaçant.');
+    $('#pgNew').onclick = () => toast('Maquette : un nouveau programme part d’une copie de celui-ci.');
+    $('#pgSave').onclick = () => toast('Programme enregistré. Les séances de la semaine prochaine sont à jour.');
+  }
+
   function coachLib() {
     const nv = LIB.filter((e) => e.v).length;
     const list = LIB.filter((e) => (libFam === 'Tout' || e.f === libFam) && e.n.toLowerCase().includes(libQ.toLowerCase()));
@@ -392,6 +485,7 @@
     const { el, close } = modal(`<header class="cmp-h"><div><small>${e.f}</small><b>${esc(e.n)}</b></div><button class="x" aria-label="Fermer">×</button></header>
       <div class="exd"><div class="pv ${e.v ? 'lv' : ''}"><div class="fig" data-a="1">${fig}</div><div class="ov"><span>${e.v ? 'Ta vidéo · 0:35' : 'Photo de la base libre'}</span></div></div>
         <div><span class="lbl">Les 3 consignes</span><ul class="cues">${cuesOf(e.n).map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+          <span class="lbl">Les erreurs fréquentes</span><ul class="errs">${errsOf(e.n).map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
           <span class="lbl">Alternatives</span><p class="alt">Plus facile : <b>${esc(others[0] || '·')}</b><br>Plus dur : <b>${esc(others[1] || '·')}</b></p>
           ${e.v ? '<p class="muted sm">Utilisé dans 3 programmes. Tes coachés voient ta vidéo pendant la séance.</p>'
             : '<p class="muted sm">Texte et photo viennent de la base libre. Ta vidéo les remplacera.</p><button class="btn dark wide" id="filmEx">Filmer ma démo</button>'}
@@ -408,7 +502,8 @@
         <div class="stp"><span>2</span><div><b>Le nom et la famille</b><input id="exN" value="${base ? esc(base.n) : ''}" placeholder="Ex. Traction en pronation">
           <div class="fams sm">${FAM.map((f) => `<button class="${base && base.f === f ? 'on' : ''}" data-af="${f}">${f}</button>`).join('')}</div></div></div>
         <div class="stp"><span>3</span><div><b>Tes 3 consignes</b>${[0, 1, 2].map((i) => `<input class="cu" placeholder="Consigne ${i + 1}" value="${base ? esc(cuesOf(base.n)[i]) : ''}">`).join('')}</div></div>
-        <div class="stp"><span>4</span><div><b>Les alternatives</b><label>Plus facile<select>${opts}</select></label><label>Plus dur<select>${opts}</select></label></div></div>
+        <div class="stp"><span>4</span><div><b>Les 3 erreurs fréquentes</b>${[0, 1, 2].map((i) => `<input class="cu" placeholder="Erreur ${i + 1}" value="${base ? esc(errsOf(base.n)[i]) : ''}">`).join('')}</div></div>
+        <div class="stp"><span>5</span><div><b>Les alternatives</b><label>Plus facile<select>${opts}</select></label><label>Plus dur<select>${opts}</select></label></div></div>
         <button class="btn dark wide" id="saveEx">Enregistrer dans la bibliothèque</button></div>`);
     let fam = base ? base.f : null, vid = false;
     $$('[data-af]', el).forEach((b) => (b.onclick = () => { fam = b.dataset.af; $$('[data-af]', el).forEach((x) => x.classList.toggle('on', x === b)); }));
@@ -481,7 +576,7 @@
 
   /* ---------- Vue coaché ---------- */
   let screen = 'today';
-  const SCREENS = () => ({ today: cToday, session: cSession, feedback: cFeedback, fin: cFin, meals: cMeals, progress: cProgress, point: cPoint, learn: cLearn, lesson: cLesson });
+  const SCREENS = () => ({ today: cToday, session: cSession, feedback: cFeedback, fin: cFin, meals: cMeals, progress: cProgress, point: cPoint, learn: cLearn, lesson: cLesson, demo: cDemo });
   const TABS = [['today', 'Aujourd’hui', '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'], ['meals', 'Assiettes', '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5"/>'],
     ['progress', 'Progrès', '<path d="M4 18h3v-6H4zm6.5 0h3V8h-3zM17 18h3V4h-3z"/>'], ['learn', 'Apprendre', '<path d="M12 4 2 9l10 5 8-4v6h2V9zM6 13v4l6 3 6-3v-4l-6 3z"/>']];
   const tabbar = () => TABS.map(([k, l, svg]) => `<button class="${screen === k ? 'on' : ''}" data-go="${k}"><svg viewBox="0 0 24 24">${svg}</svg>${l}</button>`).join('');
@@ -581,10 +676,15 @@
       const open = st.open === i ? ' open' : '', done = st.done[i] ? ' done' : '';
       let inner = '';
       if (b.kind === 'ex') {
-        const sets = [0, 1, 2].map((s) => `<button class="set ${st.sets[i + '-' + s] ? 'on' : ''}" data-set="${i}-${s}"><b>${b.reps}</b>série ${s + 1}</button>`).join('');
-        inner = `<div class="goal">${ico.up}La dernière fois : ${esc(b.last)}. Objectif : ${esc(b.goal)}.</div>
-          <button class="demo"><span>Démo de Livio · 0:35</span><div class="fig">${fig}</div></button>
+        const lock = b.first && !st.seen[i];
+        const sets = [0, 1, 2].map((s) => `<button class="set ${st.sets[i + '-' + s] ? 'on' : ''}${lock ? ' lock' : ''}" ${lock ? `data-demo="${i}"` : `data-set="${i}-${s}"`}><b>${b.reps}</b>série ${s + 1}</button>`).join('');
+        inner = (b.first
+          ? `<div class="first1"><b>Première fois pour toi.</b> Charge légère : aujourd’hui, on apprend le geste.</div>
+            <button class="demo big ${st.seen[i] ? 'seen' : ''}" data-demo="${i}"><span>${st.seen[i] ? 'Démo vue · revoir' : 'À regarder avant ta 1re série · 0:35'}</span><div class="fig">${fig}</div></button>`
+          : `<div class="goal">${ico.up}La dernière fois : ${esc(b.last)}. Objectif : ${esc(b.goal)}.</div>
+            <button class="demo" data-demo="${i}"><span>Démo de Livio · 0:35</span><div class="fig">${fig}</div></button>`) + `
           <ul class="cues">${b.cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+          <button class="lnk errl" data-demo="${i}">Les 3 erreurs fréquentes</button>
           <p class="alt">Trop dur : <b>${esc(b.alt[0])}</b>. Trop facile : <b>${esc(b.alt[1])}</b>.</p>
           <div class="sets">${sets}</div>
           <button class="film ${st.filmed[i] ? 'sent' : ''}" data-film="${i}"><i></i>${st.filmed[i] ? ico.check + '<span>Vidéo envoyée à Livio</span>' : ico.cam + '<span>Filmer une série pour Livio</span>'}</button>`;
@@ -592,12 +692,23 @@
         inner = `<div class="mlist">${b.moves.map(([a, c]) => `<div>${esc(a)}<span>${esc(c)}</span></div>`).join('')}</div>
           <button class="okb" data-ok="${i}">${st.done[i] ? 'Fait' : 'C’est fait'}</button>`;
       }
-      return `<div class="blk${open}${done}" data-b="${i}"><button class="bh"><span class="n">${st.done[i] ? '✓' : i + 1}</span><span><b>${esc(b.t)}</b><small>${esc(b.d)}</small></span>${ico.chev}</button><div class="bb">${inner}</div></div>`;
+      return `<div class="blk${open}${done}" data-b="${i}"><button class="bh"><span class="n">${st.done[i] ? '✓' : i + 1}</span><span><b>${esc(b.t)}${b.first ? '<em class="newp">Nouveau</em>' : ''}</b><small>${esc(b.d)}</small></span>${ico.chev}</button><div class="bb">${inner}</div></div>`;
     }).join('');
     return `<div class="top2"><button class="back" data-go="today" aria-label="Retour">${ico.back}</button><div><b>${session.name}</b><small>${session.sub} · ${nd} sur ${n} blocs</small></div></div>
       <div class="pbar"><i style="width:${(nd / n) * 100}%"></i></div>
       ${blocks}
       <button class="btn dark wide" data-go="feedback" style="margin-top:6px">Terminer la séance</button>`;
+  }
+
+  function cDemo() {
+    const i = st.demo, b = session.blocks[i];
+    return `<div class="top2"><button class="back" data-go="session" aria-label="Retour">${ico.back}</button><div><b>${esc(b.t)}</b><small>Démo de Livio · 0:35</small></div></div>
+      <div class="dplay"><div class="fig">${fig}</div><span class="dl1">Livio · ${esc(b.d.split(' · ').slice(1, 2).join('') || 'tempo lent')}</span><i class="dbar"></i></div>
+      <div class="card"><span class="lbl">Les 3 clés d’exécution</span><ul class="cues">${b.cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>
+      <div class="card"><span class="lbl">Les erreurs fréquentes</span><ul class="errs">${b.errs.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+        <p class="muted sm">Un doute ? Filme ta 1re série, Livio regarde.</p></div>
+      <p class="alt">Trop dur : <b>${esc(b.alt[0])}</b>. Trop facile : <b>${esc(b.alt[1])}</b>.</p>
+      <button class="btn dark wide" id="demoOk">${b.first ? 'J’ai compris, je commence' : 'Retour à la séance'}</button>`;
   }
 
   function cFeedback() {
@@ -628,7 +739,7 @@
       play.innerHTML = on ? ico.pause : ico.play;
       clearTimeout(play.k); if (on) play.k = setTimeout(() => { v.classList.remove('playing'); play.innerHTML = ico.play; }, 4000);
     };
-    $$('#client .bh').forEach((b) => (b.onclick = () => { const i = +b.parentNode.dataset.b; st.open = st.open === i ? -1 : i; keep(); }));
+    $$('#client .bh').forEach((b) => (b.onclick = () => { const i = +b.parentNode.dataset.b; st.open = st.open === i ? -1 : i; const k = session.blocks[i]; if (st.open === i && k.first && !st.seen[i]) { st.demo = i; go('demo'); return; } keep(); }));
     $$('#client [data-set]').forEach((b) => (b.onclick = () => {
       st.sets[b.dataset.set] = !st.sets[b.dataset.set];
       const i = b.dataset.set.split('-')[0];
@@ -637,7 +748,8 @@
       keep();
     }));
     $$('#client [data-ok]').forEach((b) => (b.onclick = () => { const i = +b.dataset.ok; st.done[i] = true; st.open = nextOpen(i); keep(); }));
-    $$('#client .demo').forEach((b) => (b.onclick = () => b.classList.toggle('on')));
+    $$('#client [data-demo]').forEach((b) => (b.onclick = () => { st.demo = +b.dataset.demo; go('demo'); }));
+    const dok = $('#demoOk'); if (dok) dok.onclick = () => { st.seen[st.demo] = true; go('session'); };
     $$('#client [data-film]').forEach((b) => (b.onclick = () => {
       const i = +b.dataset.film; if (st.filmed[i] || b.classList.contains('busy')) return;
       b.classList.add('busy'); $('span', b).textContent = 'Envoi de la vidéo…'; requestAnimationFrame(() => ($('i', b).style.width = '100%'));
@@ -922,7 +1034,7 @@
       ['Nous', 'Brancher WhatsApp à l’appli', 'Vérifier que la France permet d’utiliser le même numéro sur le téléphone et dans l’appli.'],
       ['Livio', 'Filmer ses 15 exercices clés', 'Ceux de ses séances A, B et C. 40 secondes chacun.'],
       ['Livio', 'Filmer les 11 leçons de l’école', '3 à 5 minutes chacune. 3 leçons suffisent pour démarrer.'],
-      ['Livio', 'Écrire ses séances types', 'Par phase : Découvrir, Répéter, Progresser.'],
+      ['Livio', 'Construire son programme', 'Onglet Programmes : séances A, B, C, et ses 3 phases.'],
       ['Nous', 'Ouvrir les comptes techniques', 'Vidéos, base de données, hébergement. 5 à 25 € par mois pour 5 coachés.'],
       ['Nous', 'Recueillir l’accord des coachés', 'Photos, poids, messages et vocaux. Données hébergées en Europe.'],
     ];
