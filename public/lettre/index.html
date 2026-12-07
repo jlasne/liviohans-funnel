@@ -35,7 +35,9 @@ h1{margin-top:8px;font-family:var(--serif);font-weight:400;font-size:38px;line-h
 h1 em{font-style:italic;color:var(--accent)}
 .lead{margin-top:12px;color:var(--muted);font-size:15.5px}
 
-.gets{margin-top:24px;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.gets{margin-top:22px;list-style:none;display:flex;flex-direction:column;gap:10px}
+.gets li{display:flex;align-items:baseline;gap:12px;font-size:15.5px}
+.gets li i{flex:none;width:18px;font-family:var(--serif);font-style:italic;font-size:19px;color:var(--accent)}
 .get{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
 .get i{flex:none;width:26px;font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.1;color:var(--accent)}
 .get b{display:block;font-weight:500;font-size:15px}
@@ -44,11 +46,7 @@ h1 em{font-style:italic;color:var(--accent)}
 form{margin-top:26px}
 .ask{font-family:var(--serif);font-size:22px;line-height:1.15}
 .ask small{display:block;font-family:var(--sans);font-size:13px;color:var(--muted);margin-top:3px}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 13px;font-size:14px;cursor:pointer;transition:background .2s,border-color .2s,transform .15s}
-.chip:active{transform:scale(.97)}
-.chip.on{background:var(--accent-soft);border-color:#C9D1C2;color:#3F4A39}
-.field{display:flex;gap:8px;margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px 5px 5px 15px;transition:border-color .2s,box-shadow .2s}
+.field{display:flex;gap:8px;margin-top:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px 5px 5px 15px;transition:border-color .2s,box-shadow .2s}
 .field:focus-within{border-color:#B9C2B2;box-shadow:0 0 0 4px var(--accent-soft)}
 .field input{flex:1;min-width:0;border:none;background:none;outline:none;font-size:16px;padding:10px 0}
 .field input::placeholder{color:#A7A096}
@@ -75,23 +73,15 @@ form{margin-top:26px}
   <section id="pitch">
     <p class="eyebrow in" style="animation-delay:.05s">La lettre du dimanche</p>
     <h1 class="in" style="animation-delay:.1s">Un physique qui suit. <em>Une tête qui suit aussi.</em></h1>
-    <p class="lead in" style="animation-delay:.15s">Chaque dimanche, je t’envoie ce que j’applique avec mes coachés. Entraînement, nutrition, mental. 5 minutes de lecture.</p>
+    <p class="lead in" style="animation-delay:.15s">Ce que j’applique avec mes coachés, chaque dimanche. 5 minutes de lecture.</p>
 
-    <div class="gets in" style="animation-delay:.2s">
-      <div class="get"><i>1</i><div><b>Une lettre par semaine</b><span>Une séance, une idée assiette, un déclic pour tenir.</span></div></div>
-      <div class="get"><i>2</i><div><b>Les places de coaching en premier</b><span>Quand une place se libère, mes abonnés le savent 48 h avant tout le monde.</span></div></div>
-      <div class="get"><i>3</i><div><b>L’invitation à la suite</b><span>Lives, communauté privée : tu es prévenu avant l’annonce publique.</span></div></div>
-    </div>
+    <ul class="gets in" style="animation-delay:.2s">
+      <li><i>1</i>Une séance, une assiette, un déclic.</li>
+      <li><i>2</i>Les places de coaching, 48 h avant tout le monde.</li>
+      <li><i>3</i>Les lives et le Discord, avant Insta.</li>
+    </ul>
 
     <form id="f" class="in" style="animation-delay:.25s" novalidate>
-      <p class="ask">Ton objectif en ce moment ?<small>Un tap. J’adapte ce que je t’envoie.</small></p>
-      <div class="chips" id="chips">
-        <button type="button" class="chip" data-v="muscle">Prendre du muscle</button>
-        <button type="button" class="chip" data-v="gras">Perdre du gras</button>
-        <button type="button" class="chip" data-v="skills">Débloquer un skill</button>
-        <button type="button" class="chip" data-v="nutrition">Mieux manger</button>
-        <button type="button" class="chip" data-v="reprise">Me remettre au sport</button>
-      </div>
       <div class="field">
         <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="Ton email" maxlength="120" enterkeyhint="go" aria-label="Ton email">
         <button class="cta" type="submit">Je m’inscris</button>
@@ -112,13 +102,7 @@ form{margin-top:26px}
 <script>
 (() => {
   const f = document.getElementById('f'), email = document.getElementById('email'), hint = document.getElementById('hint');
-  let goal = '';
-  document.getElementById('chips').addEventListener('click', (e) => {
-    const c = e.target.closest('.chip'); if (!c) return;
-    const on = !c.classList.contains('on');
-    document.querySelectorAll('.chip').forEach((x) => x.classList.remove('on'));
-    if (on) { c.classList.add('on'); goal = c.dataset.v; email.focus(); } else goal = '';
-  });
+  const goal = '';
 
   const FIX = { 'gmail.fr': 'gmail.com', 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.co': 'gmail.com', 'hotmial.com': 'hotmail.com', 'hotmail.co': 'hotmail.com', 'outlok.com': 'outlook.com', 'icloud.fr': 'icloud.com', 'yahoo.co': 'yahoo.com' };
   f.addEventListener('submit', async (e) => {
@@ -134,8 +118,16 @@ form{margin-top:26px}
       hint.querySelector('button').onclick = () => { email.value = fixed; hint.hidden = true; f.requestSubmit(); };
       return;
     }
-    f.querySelector('.cta').disabled = true;
-    // TODO : brancher l'outil newsletter (envoi de l'email et de l'objectif choisi)
+    const btn = f.querySelector('.cta'); btn.disabled = true;
+    const source = new URLSearchParams(location.search).get('src') || 'lien-bio';
+    try {
+      const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: v, goal, source }) });
+      if (!r.ok) throw new Error();
+    } catch {
+      btn.disabled = false;
+      hint.textContent = 'Petit souci de connexion. Tu peux réessayer ?'; hint.hidden = false;
+      return;
+    }
     document.getElementById('pitch').hidden = true;
     const d = document.getElementById('done'); d.hidden = false; d.classList.add('in');
     window.scrollTo(0, 0);
