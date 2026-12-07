@@ -56,7 +56,7 @@
       note: 'L’épaule tire en bas du mouvement.', ctx: [['Douleur signalée', 'épaule droite, 6 sur 10'], ['Séance d’avant', 'épaule 5 sur 10']],
       hist: [['Semaine 5', '3 × 12 · aucune gêne', 1], ['Semaine 8', '3 × 14 · gêne 5 sur 10', .8]], now: ['Semaine 9', '3 × 14 · gêne 6 sur 10'], amp: .65 },
     { id: 'v3', who: 'lea', ex: 'Squat gobelet', set: 'Série 3 sur 3', tempo: 'Tempo 4-4', when: 'Hier, 20 h', dur: '0:44',
-      note: 'Je descends assez bas ?', ctx: [['Charge', 'kettlebell 8 kg'], ['Semaine', '2 sur 12, phase Découvrir']],
+      note: 'Je descends assez bas ?', ctx: [['Charge', 'kettlebell 8 kg'], ['Semaine', '2 sur 12']],
       hist: [['Semaine 1', 'Poids du corps · 3 × 10', .5]], now: ['Semaine 2', 'Kettlebell 8 kg · 3 × 10'], amp: .75 },
   ];
   const answered = [];
@@ -278,8 +278,8 @@
       <div class="player"><div class="ov"><span>${p.name} · ${esc(v.ex)}</span><span>${v.dur}</span></div>
         <div class="fig">${fig}</div><span class="tempo">${esc(v.tempo)}</span><div class="tl"><i></i></div></div>
       <div class="ctx">${v.ctx.map(([a, b]) => `<span>${esc(a)} : <b>${esc(b)}</b></span>`).join('')}</div>
-      <button class="btn dark wide cmpbtn" data-cmp="${v.id}">Comparer et enregistrer mon retour</button>
-      <details class="vocal"><summary>Ou un retour vocal rapide</summary><div class="reply">
+      <button class="btn dark wide cmpbtn" data-cmp="${v.id}">Faire mon retour vidéo</button>
+      <details class="vocal"><summary>Ou répondre en vocal</summary><div class="reply">
         <div class="rec"><button class="mic" aria-label="Enregistrer une note vocale">${ico.mic}</button><div class="wave">${waves()}</div><span class="t">0:00</span></div>
         <div class="quick"><button>Belle exécution</button><button>Ralentis la descente</button><button>Gaine plus fort</button><button>On monte la charge</button></div>
         <textarea placeholder="Ou écris ton retour à ${p.name}…"></textarea>
@@ -403,9 +403,9 @@
     };
   }
 
-  /* Programmes : 1 coaché = 1 programme. Livio choisit le coaché, puis ajuste ses séances.
-     Une séance = échauffement, exercices (seuls ou en superset), mobilité de fin.
-     Répétitions, tempo et charge changent selon la phase. */
+  /* Programmes : 1 coaché = 1 programme de 12 semaines. Livio ajuste quand il veut,
+     à partir de la semaine qu'il choisit. Une séance = échauffement, exercices
+     (seuls ou en superset), mobilité de fin. */
   const PHN = ['Découvrir', 'Répéter', 'Progresser'];
   const ph3 = (reps, tempo, load) => [0, 1, 2].map(() => ({ reps, tempo, load }));
   const row = (n, sets, reps, tempo, load, rest = '90 s', x = {}) => ({ n, sets, ph: ph3(reps, tempo, load), rest, note: '', link: false, links: [], ...x });
@@ -444,14 +444,14 @@
   let progP = 'karim', progS = 0, progPh = null, progMenu = -1;
   const isNewFor = (n, pid) => !(DONE_BY[n] || []).includes(pid);
   function rowHtml(r, i, rows, pid) {
-    const e = LIB.find((x) => x.n === r.n), v = r.ph[progPh];
+    const e = LIB.find((x) => x.n === r.n), v = r.ph[0];
     const menu = progMenu === i ? `<div class="pmenu">
         <button data-act="edit">Modifier l’exercice</button><button data-act="video">${e && e.v ? 'Remplacer ma vidéo' : 'Ajouter ma vidéo'}</button>
         ${i < rows.length - 1 ? `<button data-act="link">${r.link ? 'Délier du suivant' : 'Lier au suivant (superset)'}</button>` : ''}
         <button data-act="lnk">Ajouter un lien</button><button data-act="note">${r.note ? 'Modifier la note' : 'Ajouter une note'}</button>
         <button data-act="swap">Remplacer l’exercice</button><button data-act="dup">Dupliquer</button><button data-act="rm" class="dng">Retirer de la séance</button></div>` : '';
     return `<div class="prow" data-r="${i}"><span class="ord">${i + 1}</span>
-      <span class="tt"><b>${esc(r.n)}</b><small>${e ? e.f : 'Hors bibliothèque'}${e && e.v ? ' · ta vidéo' : ' · <em class="tofilm">ta vidéo manque</em>'}${isNewFor(r.n, pid) ? ' · <em class="nwx">nouveau : démo d’office</em>' : ''}${r.up ? ` · <em class="upx">${byId[pid].name} a validé ${esc(r.up)} pour la prochaine fois</em>` : ''}</small></span>
+      <span class="tt"><b>${esc(r.n)}</b><small>${e ? e.f : 'Hors bibliothèque'}${e && e.v ? ' · ta vidéo' : ` · <button class="lnk tofilm" data-film="${esc(r.n)}">ta vidéo manque · la filmer</button>`}${isNewFor(r.n, pid) ? ' · <em class="nwx">nouveau : démo d’office</em>' : ''}${r.up ? ` · <em class="upx">${byId[pid].name} a validé ${esc(r.up)} pour la prochaine fois</em>` : ''}</small></span>
       <span class="pm"><button data-mv="-1" aria-label="Monter">↑</button><button data-mv="1" aria-label="Descendre">↓</button><button data-menu aria-label="Plus d’actions">⋯</button></span>${menu}
       <span class="pf"><label>Séries<input data-k="sets" value="${r.sets}" inputmode="numeric"></label><label>Répétitions<input data-p="reps" value="${esc(v.reps)}"></label><label>Tempo<input data-p="tempo" value="${esc(v.tempo)}"></label><label>Charge<input data-p="load" value="${esc(v.load)}"></label><label>Repos<input data-k="rest" value="${esc(r.rest)}"></label></span>
       ${r.note || r.noteOpen ? `<label class="pnote">Note pour ${byId[pid].name}<input data-k="note" value="${esc(r.note)}" placeholder="Ex. Pied arrière sur une chaise."></label>` : ''}
@@ -460,8 +460,7 @@
   function coachProg() {
     const p = byId[progP], pr = PG[progP];
     if (!pr.S[progS]) progS = 0;
-    const cur = PHN.indexOf(p.phase);
-    if (progPh == null) progPh = cur;
+    if (progPh == null || progPh < p.week) progPh = p.week; // semaine à partir de laquelle Livio modifie
     const s = pr.S[progS], rows = s.rows;
     // Regroupe les exercices liés en superset
     let body = '', i = 0;
@@ -472,28 +471,21 @@
         body += `<div class="sset"><span class="ssl">Superset · enchaîne sans pause, puis repos</span>${grp.join('')}</div>`; i = j;
       } else { body += rowHtml(rows[i], i, rows, progP); i++; }
     }
-    const nw = [...new Set(pr.S.flatMap((x) => x.rows.map((r) => r.n)).filter((n) => isNewFor(n, progP)))];
     return `
       <div class="card pgh"><div class="pgt"><div><span class="lbl">Programme de ${p.name}</span><b>Semaine ${p.week} sur ${pr.weeks} · ${pr.S.length} séances par semaine</b></div>
           <button class="btn sm" id="pgCopy">Reprendre d’un autre coaché</button></div>
-        <div class="phbar">${PHN.map((t, k) => `<div class="${k === cur ? 'on' : k < cur ? 'past' : ''}"><small>Semaines ${k * 4 + 1} à ${k * 4 + 4}</small><b>${t}</b>${k === cur ? `<i style="left:${((p.week - 1) % 4) * 25 + 12}%"></i>` : ''}</div>`).join('')}</div></div>
-      <div class="grid pg">
-        <section>
-          <div class="h2 sh"><nav class="lnav sm">${pr.S.map((x, k) => `<button data-ps="${k}" class="${k === progS ? 'on' : ''}">Séance ${x.k}</button>`).join('')}<button id="addS" aria-label="Ajouter une séance">+</button></nav></div>
-          <div class="sname"><input id="sName" value="${esc(s.name)}" aria-label="Nom de la séance"><button class="lnk" id="rmS">Supprimer la séance</button></div>
-          <div class="phsw"><span>Valeurs de la phase</span><nav class="srcs">${PHN.map((t, k) => `<button data-ph="${k}" class="${k === progPh ? 'on' : ''}">${t}${k === cur ? ' · en cours' : ''}</button>`).join('')}</nav>
-            ${progPh < 2 ? '<button class="lnk" id="phCopy">Copier vers les phases suivantes</button>' : ''}</div>
-          <button class="pbl" data-blk="warm"><b>Échauffement</b><span>${esc(s.warm)}</span><em>Modifier</em></button>
-          <div class="prows">${body || '<p class="muted sm">Séance vide. Ajoute ton premier exercice.</p>'}</div>
-          <div class="addbar"><button class="addrow" id="addRow">+ Ajouter un exercice</button><button class="addrow" id="newEx">+ Créer un exercice</button></div>
-          <button class="pbl" data-blk="mob"><b>Mobilité de fin</b><span>${esc(s.mob)}</span><em>Modifier</em></button>
-          <button class="btn dark" id="pgSave">Enregistrer pour ${p.name}</button>
-        </section>
-        <aside>
-          <div class="card"><span class="lbl">Sa progression</span><div class="quick rules">${RULES.map(([t], k) => `<button data-rule="${k}" class="${pr.rule === k ? 'on' : ''}">${t}</button>`).join('')}</div>
-            <p class="muted sm">${RULES[pr.rule][1]}</p></div>
-          <div class="card"><span class="lbl">Nouveaux pour ${p.name}</span>${nw.length ? `<p class="muted sm">Démo d’office avant la 1re série.</p><ul class="nwl">${nw.map((n) => { const e = LIB.find((x) => x.n === n); return `<li><b>${esc(n)}</b><small>${e && e.v ? 'Ta démo est prête' : 'Ta démo manque'}</small>${!e || !e.v ? `<button class="btn sm dark" data-film="${esc(n)}">Filmer ma démo</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="muted sm">Tous ces exercices sont déjà connus.</p>'}</div>
-        </aside>
+        <div class="wk12">${Array.from({ length: pr.weeks }, (_, k) => k + 1).map((w) => `<button data-wk="${w}" class="${w < p.week ? 'past' : ''}${w === p.week ? ' now' : ''}${w === progPh ? ' on' : ''}" ${w < p.week ? 'disabled' : ''} aria-label="Semaine ${w}">${w}</button>`).join('')}<button id="addW" class="addw" aria-label="Ajouter 4 semaines">+4</button></div>
+        <p class="wkl">${progPh === p.week ? `Tes changements comptent <b>dès cette semaine</b>.` : `Tes changements comptent <b>à partir de la semaine ${progPh}</b>. Avant, rien ne bouge.`}</p>
+        <div class="rulel"><span class="lbl">Progression</span><div class="quick rules">${RULES.map(([t], k) => `<button data-rule="${k}" class="${pr.rule === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+        <p class="muted sm">${RULES[pr.rule][1]}</p></div>
+      <div class="pgx">
+        <nav class="lnav sm">${pr.S.map((x, k) => `<button data-ps="${k}" class="${k === progS ? 'on' : ''}">Séance ${x.k}</button>`).join('')}<button id="addS" aria-label="Ajouter une séance">+</button></nav>
+        <div class="sname"><input id="sName" value="${esc(s.name)}" aria-label="Nom de la séance"><button class="lnk" id="rmS">Supprimer la séance</button></div>
+        <button class="pbl" data-blk="warm"><b>Échauffement</b><span>${esc(s.warm)}</span><em>Modifier</em></button>
+        <div class="prows">${body || '<p class="muted sm">Séance vide. Ajoute ton premier exercice.</p>'}</div>
+        <div class="addbar"><button class="addrow" id="addRow">+ Ajouter un exercice</button><button class="addrow" id="newEx">+ Créer un exercice</button></div>
+        <button class="pbl" data-blk="mob"><b>Mobilité de fin</b><span>${esc(s.mob)}</span><em>Modifier</em></button>
+        <button class="btn dark" id="pgSave">Enregistrer pour ${p.name}</button>
       </div>`;
   }
   function pickEx(title, cb) {
@@ -509,14 +501,14 @@
     const p = byId[progP], pr = PG[progP], s = pr.S[progS], rows = s.rows;
     $('#sName').oninput = (e) => (s.name = e.target.value);
     $$('[data-ps]').forEach((b) => (b.onclick = () => { progS = +b.dataset.ps; progMenu = -1; renderCoach(); }));
-    $$('[data-ph]').forEach((b) => (b.onclick = () => { progPh = +b.dataset.ph; renderCoach(); }));
-    const pc = $('#phCopy'); if (pc) pc.onclick = () => { rows.forEach((r) => { for (let k = progPh + 1; k < 3; k++) r.ph[k] = { ...r.ph[progPh] }; }); toast('Valeurs copiées vers les phases suivantes.'); };
+    $$('[data-wk]').forEach((b) => (b.onclick = () => { progPh = +b.dataset.wk; renderCoach(); }));
+    $('#addW').onclick = () => { pr.weeks += 4; renderCoach(); toast(`Le programme de ${p.name} passe à ${pr.weeks} semaines.`); };
     $('#addS').onclick = () => { pr.S.push(seance(String.fromCharCode(65 + pr.S.length), 'Nouvelle séance', [])); p.plan = pr.S.length; progS = pr.S.length - 1; renderCoach(); toast(`${p.name} passe à ${pr.S.length} séances par semaine.`); };
     $('#rmS').onclick = () => { if (pr.S.length < 2) { toast('Garde au moins 1 séance.'); return; } pr.S.splice(progS, 1); pr.S.forEach((x, k) => (x.k = String.fromCharCode(65 + k))); p.plan = pr.S.length; progS = 0; renderCoach(); toast(`Séance supprimée. ${p.name} passe à ${pr.S.length} séances par semaine.`); };
     $$('.prow').forEach((el) => {
       const i = +el.dataset.r, r = rows[i];
       $$('input[data-k]', el).forEach((inp) => (inp.oninput = () => (r[inp.dataset.k] = inp.value)));
-      $$('input[data-p]', el).forEach((inp) => (inp.oninput = () => (r.ph[progPh][inp.dataset.p] = inp.value)));
+      $$('input[data-p]', el).forEach((inp) => (inp.oninput = () => (r.ph[0][inp.dataset.p] = inp.value)));
       $$('[data-mv]', el).forEach((b) => (b.onclick = () => { const j = i + +b.dataset.mv; if (j < 0 || j >= rows.length) return; [rows[i], rows[j]] = [rows[j], rows[i]]; progMenu = -1; renderCoach(); }));
       $('[data-menu]', el).onclick = () => { progMenu = progMenu === i ? -1 : i; renderCoach(); };
       $$('[data-unlink]', el).forEach((b) => (b.onclick = () => { r.links.splice(+b.dataset.unlink, 1); renderCoach(); }));
@@ -538,10 +530,10 @@
     $('#newEx').onclick = () => openAdd(null, add);
     $$('[data-blk]').forEach((b) => (b.onclick = () => openBlock(s, b.dataset.blk)));
     $$('[data-rule]').forEach((b) => (b.onclick = () => { pr.rule = +b.dataset.rule; renderCoach(); }));
-    $$('.nwl [data-film]').forEach((b) => (b.onclick = () => openAdd(libOrNew(b.dataset.film), () => renderCoach())));
+    $$('.prow [data-film]').forEach((b) => (b.onclick = () => openAdd(libOrNew(b.dataset.film), () => renderCoach())));
     $('#pgCopy').onclick = openCopy;
     $$('#coach [data-ft]').forEach((b) => (b.onclick = () => { fTab = b.dataset.ft; renderCoach(); }));
-    $('#pgSave').onclick = () => toast(`Enregistré. ${p.name} voit sa nouvelle séance demain matin.`);
+    $('#pgSave').onclick = () => toast(progPh === p.week ? `Enregistré. ${p.name} voit le changement à sa prochaine séance.` : `Enregistré. ${p.name} l’aura en semaine ${progPh}.`);
   }
   function openCopy() {
     const p = byId[progP];
@@ -599,17 +591,17 @@
   function coachPeople() {
     const p = byId[progP], pr = PG[progP], c = convos[progP];
     const ups = pr.S.flatMap((x) => x.rows.filter((r) => r.up).map((r) => [x.k, r]));
-    const body = fTab === 'msg' ? coachMsg() : fTab === 'prog' ? coachProg() : `<div class="grid pg"><section>
-        <div class="card"><span class="lbl">Ses 7 derniers jours</span>${trkFull(p)}</div>
-        <div class="card"><span class="lbl">Ce que ${p.name} dit</span><p class="quote">« ${esc(p.quote)} »</p><div class="feel">${p.feel.map(([t, k]) => `<span class="chip ${k}">${esc(t)}</span>`).join('')}${p.win ? `<span class="chip win">★ ${esc(p.win)}</span>` : ''}</div></div>
-        <div class="card"><span class="lbl">Ses assiettes de la semaine</span>${MW[p.id] ? `<div class="mwp">${MW[p.id].map((k) => plate(k)).join('')}</div><p class="muted sm">${esc(MWS[p.id])}${mealSent[p.id] ? ` · ton retour : « ${esc(mealSent[p.id])} »` : ''}</p>` : '<p class="muted sm">Aucune photo cette semaine.</p>'}</div>
-      </section><aside>
-        <div class="card"><span class="lbl">Progressions validées par ${p.name}</span>${ups.length ? `<ul class="nwl">${ups.map(([k, r]) => `<li><b>${esc(r.n)}</b><small>Séance ${k} · ${esc(r.up)} la prochaine fois</small></li>`).join('')}</ul>` : '<p class="muted sm">Aucune cette semaine.</p>'}</div>
-        <div class="card"><span class="lbl">Son point du mois</span><p><b>${esc(p.ph.v)}</b></p><p class="muted sm">${esc(p.ph.d || 'Prochain point dans 3 semaines')}</p></div>
-        <div class="card"><span class="lbl">Son matériel</span><p class="muted sm">${esc(EQ[p.id])}</p></div>
-      </aside></div>`;
-    return `<nav class="pps">${people.map((x) => `<button data-pp="${x.id}" class="${x.id === progP ? 'on' : ''}"><i class="av sm" style="background:${x.col}">${x.name[0]}</i><span><b>${x.name}</b><small>Semaine ${x.week} · ${x.phase}</small></span>${x.sig || convos[x.id].unread ? '<em class="dot"></em>' : ''}</button>`).join('')}</nav>
-      <div class="fh"><span class="av" style="background:${p.col}">${p.name[0]}</span><div class="tt"><h1>${p.name}</h1><small>${p.age} ans · ${esc(p.job)} · Semaine ${p.week} sur 12 · ${p.phase} · ${pr.S.length} séances par semaine</small></div>
+    const body = fTab === 'msg' ? coachMsg() : fTab === 'prog' ? coachProg() : `<div class="sv1">
+        <section><h3>Ses 7 derniers jours</h3>${trkFull(p)}</section>
+        <section><h3>Ce que ${p.name} dit</h3><p class="quote">« ${esc(p.quote)} »</p><div class="feel">${p.feel.map(([t, k]) => `<span class="chip ${k}">${esc(t)}</span>`).join('')}${p.win ? `<span class="chip win">★ ${esc(p.win)}</span>` : ''}</div></section>
+        <section><h3>Ses assiettes de la semaine</h3>${MW[p.id] ? `<div class="mwp">${MW[p.id].map((k) => plate(k)).join('')}</div><p class="muted sm">${esc(MWS[p.id])}${mealSent[p.id] ? ` · ton retour : « ${esc(mealSent[p.id])} »` : ''}</p>` : '<p class="muted sm">Aucune photo cette semaine.</p>'}</section>
+        <section><h3>En bref</h3><dl class="kv">
+          <dt>Progressions validées</dt><dd>${ups.length ? ups.map(([k, r]) => `${esc(r.n)} : ${esc(r.up)} la prochaine fois`).join('<br>') : 'Aucune cette semaine'}</dd>
+          <dt>Point du mois</dt><dd>${esc(p.ph.v)}${p.ph.d ? ' · ' + esc(p.ph.d) : ''}</dd>
+          <dt>Matériel</dt><dd>${esc(EQ[p.id])}</dd></dl></section>
+      </div>`;
+    return `<nav class="pps">${people.map((x) => `<button data-pp="${x.id}" class="${x.id === progP ? 'on' : ''}"><i class="av sm" style="background:${x.col}">${x.name[0]}</i><span><b>${x.name}</b><small>Semaine ${x.week} sur 12</small></span>${x.sig || convos[x.id].unread ? '<em class="dot"></em>' : ''}</button>`).join('')}</nav>
+      <div class="fh"><span class="av" style="background:${p.col}">${p.name[0]}</span><div class="tt"><h1>${p.name}</h1><small>${p.age} ans · ${esc(p.job)} · Semaine ${p.week} sur 12 · ${pr.S.length} séances par semaine</small></div>
         ${p.sig ? `<div class="sig ${p.sig.tone}"><b>${esc(p.sig.t)}</b>${esc(p.sig.d)}</div>` : ''}</div>
       <nav class="lnav sm ftab"><button data-ft="msg" class="${fTab === 'msg' ? 'on' : ''}">Échanges${c.unread ? ' <span class="nb">1</span>' : ''}</button><button data-ft="prog" class="${fTab === 'prog' ? 'on' : ''}">Programme</button><button data-ft="suivi" class="${fTab === 'suivi' ? 'on' : ''}">Suivi</button></nav>
       ${body}`;
@@ -782,7 +774,7 @@
     const night = st.sleep ? `<div class="card nuit ok"><span class="lbl">Ta nuit</span><p>${st.sleep}, c’est noté. Belle journée.</p></div>`
       : `<div class="card nuit"><span class="lbl">Ta nuit, en 1 appui</span><div class="nuitb">${SL.map(([t, h]) => `<button data-sl="${h}">${t}</button>`).join('')}</div>
         <p class="muted sm">Livio regarde ta moyenne sur la semaine, jamais une nuit seule.</p></div>`;
-    return `<div class="c-hi"><small>Semaine 3 sur 12 · Découvrir</small><h1>Salut Thomas.</h1></div>
+    return `<div class="c-hi"><small>Semaine 3 sur 12</small><h1>Salut Thomas.</h1></div>
       ${night}
       <div class="week">${week}</div>
       ${sess}
@@ -1014,77 +1006,91 @@
   function openStudio(pid, src, v, sel) {
     const all = pid === 'all';
     v = v || (all ? null : vidOf(pid));
-    src = src || (all ? 'school' : 'vid'); if (all && src === 'vid') src = 'school';
-    Object.assign(cmp, { who: pid, src, v, shown: new Set([src]), t: 0, play: true, speed: 1, stage: 'edit', recS: 0,
-      ex: (sel && sel.ex) || (LIB.find((e) => e.v) || LIB[0]).id, les: (sel && sel.les) || WEEK_LESSON.join('-') });
-    if (v) {
-      cmp.clips = [
-        ...v.hist.map(([w, d, a]) => ({ w, d, a, tag: 'Avant' })),
-        { w: v.now[0], d: v.now[1], a: v.amp || 1, tag: 'Aujourd’hui', now: true },
-        { w: 'Ta démo', d: `${v.ex} · ${v.tempo.toLowerCase()}`, a: 1, tag: 'Démo de Livio', demo: true },
-      ];
-      cmp.A = v.hist.length - 1; cmp.B = v.hist.length;
-    }
-    const srcs = Object.keys(SRC).filter((k) => !(all && k === 'vid'));
+    const tab = all ? (src === 'lib' ? 'lib' : 'school') : src || 'vid';
+    Object.assign(cmp, { who: pid, v, t: 0, play: true, speed: 1, stage: 'edit', recS: 0, rec: null, shown: new Set(), tab, q: '', fam: 'Tout', side: null, clips: [] });
+    if (v) cmp.clips = [
+      { w: v.now[0], d: v.now[1], a: v.amp || 1, tag: 'Aujourd’hui', now: true },
+      ...v.hist.map(([w, d, a]) => ({ w, d, a, tag: 'Avant' })).reverse(),
+      { w: 'Ta démo', d: `${v.ex} · ${v.tempo.toLowerCase()}`, a: 1, tag: 'Livio', demo: true },
+    ];
+    cmp.main = sel && sel.ex ? { k: 'ex', id: sel.ex } : sel && sel.les ? { k: 'les', id: sel.les }
+      : tab === 'vid' && v ? { k: 'vid', id: 0 } : tab === 'lib' ? { k: 'ex', id: (LIB.find((e) => e.v) || LIB[0]).id } : { k: 'les', id: WEEK_LESSON.join('-') };
+    cmp.shown.add(cmp.main.k);
+    const name = all ? 'tes 5 coachés' : byId[pid].name;
     const el = document.createElement('div'); el.className = 'cmp-ov'; el.id = 'cmpOv';
-    el.innerHTML = `<div class="cmp">
-      <header class="cmp-h"><div><small>Studio · pour ${all ? 'tes 5 coachés' : byId[pid].name}</small><b>Ton retour vidéo</b></div>
-        <span class="keys"><kbd>←</kbd><kbd>→</kbd> gauche <kbd>⇧</kbd>+<kbd>←</kbd><kbd>→</kbd> droite <kbd>Espace</kbd> lecture <kbd>Échap</kbd> fermer</span>
-        <button class="x" aria-label="Fermer">×</button></header>
-      <div class="cmp-b">
-        <section class="stage" id="stage"><div class="zone"><span><i></i>Zone filmée · ce que ${all ? 'verront tes coachés' : 'verra ' + byId[pid].name}</span>
-          <nav class="srcs">${srcs.map((k) => `<button data-src="${k}">${SRC[k]}</button>`).join('')}</nav></div>
-          <div id="stIn"></div>
-          <div class="cam"><img src="/livio/img/livio.jpg" alt=""><span><i></i><b id="recT">0:00</b></span></div>
+    el.innerHTML = `<div class="cmp s2">
+      <header class="cmp-h"><div><small>Retour vidéo · pour ${name}</small><b>${v && tab === 'vid' ? `${byId[pid].name} · ${esc(v.ex)}` : 'Ton message vidéo'}</b></div><button class="x" aria-label="Fermer">×</button></header>
+      <div class="s2-b">
+        <section class="s2-m">
+          <div class="s2-z"><i></i>Ce cadre est ce que ${all ? 'verront tes coachés' : 'verra ' + name}. Le reste de ton écran n’est jamais filmé.</div>
+          <div class="stage s2-stage" id="stage"><div id="stIn"></div><div class="cam"><img src="/livio/img/livio.jpg" alt=""><span><i></i><b id="recT">0:00</b></span></div></div>
+          <div class="s2-bar" id="side"></div>
         </section>
-        <aside class="side" id="side"></aside>
+        <aside class="s2-l"><span class="lbl">À montrer</span>
+          <nav class="srcs s2-tabs">${all ? '' : '<button data-tab="vid">Ses vidéos</button>'}<button data-tab="lib">Exercices</button><button data-tab="school">Leçons</button></nav>
+          <div id="s2List"></div></aside>
       </div></div>`;
     document.body.appendChild(el); document.body.style.overflow = 'hidden';
     requestAnimationFrame(() => el.classList.add('on'));
     $('.x', el).onclick = closeCompare;
-    $$('[data-src]', el).forEach((b) => (b.onclick = () => { cmp.src = b.dataset.src; cmp.shown.add(cmp.src); renderStage(); }));
-    renderStage(); renderSide();
+    $$('[data-tab]', el).forEach((b) => (b.onclick = () => { cmp.tab = b.dataset.tab; renderList(); }));
+    renderList(); renderStage(); renderSide();
     cmp.last = performance.now(); cmp.raf = requestAnimationFrame(loop);
     addEventListener('keydown', keys);
   }
   const openCompare = (v) => openStudio(v.who, 'vid', v);
+  const same = (a, b) => a && b && a.k === b.k && a.id === b.id;
+  const th = (lv) => `<span class="s2-th ${lv ? 'lv' : ''}">${fig}</span>`;
+  function renderList() {
+    const L = $('#s2List'); if (!L) return;
+    $$('#cmpOv [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === cmp.tab));
+    const it = (k, id, lv, t, d, beside) => { const on = same(cmp.main, { k, id }) || same(cmp.side, { k, id });
+      return `<div class="s2-c ${on ? 'on' : ''}"><button class="s2-show" data-show="${k}:${id}">${th(lv)}<span class="tt"><b>${esc(t)}</b><small>${esc(d)}</small></span></button>${beside ? `<button class="s2-side" data-beside="${k}:${id}">À côté</button>` : ''}</div>`; };
+    if (cmp.tab === 'vid') {
+      const v = cmp.v, n = byId[cmp.who].name;
+      L.innerHTML = `<p class="s2-note">${n} : « ${esc(v.note)} »</p>
+        ${cmp.clips.map((c, i) => it('vid', i, c.demo, c.demo ? 'Ta démo' : `${c.now ? 'Aujourd’hui' : c.w}`, c.d, true)).join('')}
+        <p class="muted sm">Clique pour montrer. « À côté » pour comparer 2 vidéos.</p>`;
+    } else if (cmp.tab === 'lib') {
+      const q = cmp.q.toLowerCase(), list = LIB.filter((e) => (cmp.fam === 'Tout' || e.f === cmp.fam) && e.n.toLowerCase().includes(q));
+      L.innerHTML = `<input id="s2Q" type="search" placeholder="Chercher un exercice" value="${esc(cmp.q)}">
+        <div class="fams sm s2-fams">${['Tout', ...FAM].map((f) => `<button data-fam="${f}" class="${f === cmp.fam ? 'on' : ''}">${f}</button>`).join('')}</div>
+        ${list.map((e) => it('ex', e.id, e.v, e.n, e.f + (e.v ? ' · ta vidéo' : ' · photo de la base'), true)).join('') || '<p class="muted sm">Rien trouvé.</p>'}`;
+      const q2 = $('#s2Q'); q2.oninput = () => { cmp.q = q2.value; renderList(); const n = $('#s2Q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
+      $$('[data-fam]', L).forEach((b) => (b.onclick = () => { cmp.fam = b.dataset.fam; renderList(); }));
+    } else {
+      L.innerHTML = SCHOOL.map((m) => `<span class="s2-mod">${esc(m.t)}</span>${m.L.map((l, i) => it('les', `${m.id}-${i}`, true, l[0], `Leçon · ${l[1]}`, false)).join('')}`).join('');
+    }
+    const parse = (s) => { const [k, id] = s.split(':'); return { k, id: k === 'vid' ? +id : id }; };
+    $$('[data-show]', L).forEach((b) => (b.onclick = () => { cmp.main = parse(b.dataset.show); if (same(cmp.main, cmp.side)) cmp.side = null; cmp.shown.add(cmp.main.k); renderStage(); renderList(); }));
+    $$('[data-beside]', L).forEach((b) => (b.onclick = () => { const x = parse(b.dataset.beside); if (same(x, cmp.main)) return; cmp.side = same(x, cmp.side) ? null : x; if (cmp.side) cmp.shown.add(x.k); renderStage(); renderList(); }));
+  }
+  function itemHtml(x, rm) {
+    const n = cmp.who === 'all' ? '' : byId[cmp.who].name;
+    if (x.k === 'vid') { const c = cmp.clips[x.id];
+      return `<div class="s2-pan"><div class="pv ${c.demo ? 'lv' : ''}"><div class="fig" data-a="${c.a}">${fig}</div><div class="ov"><span>${c.demo ? 'Ta démo' : `${n} · ${esc(c.w)}`}</span></div><span class="tg ${c.now ? 'now' : ''}">${c.tag}</span><span class="cap2">${esc(c.d)}</span></div>${rm}</div>`; }
+    let pvl, t, sub, cues;
+    if (x.k === 'ex') { const e = LIB.find((y) => y.id === x.id); pvl = e.v; t = e.n; sub = e.v ? 'Ta démo' : 'Photo de la base'; cues = cuesOf(e.n); }
+    else { const [mid, li] = x.id.split('-'), m = SCHOOL.find((y) => y.id === mid), l = m.L[+li]; pvl = true; t = l[0]; sub = `Leçon · ${l[1]}`; cues = l[2]; }
+    return `<div class="s2-pan"><div class="pv ${pvl ? 'lv' : ''}"><div class="fig" data-a="1">${fig}</div><div class="ov"><span>${esc(sub)}</span></div></div>
+      <div class="s2-cap"><b>${esc(t)}</b><ul class="cues">${cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>${rm}</div>`;
+  }
   function renderStage() {
-    const s = cmp.src, el = $('#stIn');
-    $$('.srcs button').forEach((b) => b.classList.toggle('on', b.dataset.src === s));
-    $('#cmpOv .keys').style.visibility = s === 'vid' ? '' : 'hidden';
-    if (s === 'vid') {
-      el.innerHTML = `<div class="pair"><div class="pan" id="panA" data-slot="A"></div><div class="pan" id="panB" data-slot="B"></div></div>
-        <div class="tr">
-          <button class="tb" id="tPlay" aria-label="Lecture">${cmp.play ? ico.pause : ico.play}</button>
-          <button class="tb sm" id="tPrev" aria-label="Image précédente">‹</button><button class="tb sm" id="tNext" aria-label="Image suivante">›</button>
-          <div class="scrub" id="scrub"><i id="scrubI"></i></div><span class="tc" id="tc">0:00</span>
-          <div class="spd"><button data-s=".5" class="${cmp.speed === 0.5 ? 'on' : ''}">0,5×</button><button data-s="1" class="${cmp.speed === 1 ? 'on' : ''}">1×</button></div>
-        </div>
-        <div class="tl2"><div class="tl-lab"><span>Glisse une vidéo sur la gauche ou la droite</span><span>${cmp.clips.length} vidéos</span></div><div class="track" id="track"></div></div>`;
+    const el = $('#stIn'); if (!el) return;
+    const two = !!cmp.side, vids = cmp.main.k === 'vid' || (cmp.side && cmp.side.k === 'vid');
+    el.innerHTML = `<div class="s2-pair ${two ? 'two' : ''}">${itemHtml(cmp.main, '')}${two ? itemHtml(cmp.side, '<button class="s2-rm" id="s2Rm">Retirer</button>') : ''}</div>
+      ${vids ? `<div class="tr">
+        <button class="tb" id="tPlay" aria-label="Lecture">${cmp.play ? ico.pause : ico.play}</button>
+        <div class="scrub" id="scrub"><i id="scrubI"></i></div><span class="tc" id="tc">0:00</span>
+        <div class="spd"><button data-s=".5" class="${cmp.speed === 0.5 ? 'on' : ''}">Ralenti</button><button data-s="1" class="${cmp.speed === 1 ? 'on' : ''}">Normal</button></div></div>` : ''}`;
+    const rm = $('#s2Rm'); if (rm) rm.onclick = () => { cmp.side = null; renderStage(); renderList(); };
+    if (vids) {
       $('#tPlay').onclick = () => { cmp.play = !cmp.play; $('#tPlay').innerHTML = cmp.play ? ico.pause : ico.play; };
-      $('#tPrev').onclick = () => step(-1); $('#tNext').onclick = () => step(1);
       $$('.spd button', el).forEach((b) => (b.onclick = () => { cmp.speed = +b.dataset.s; $$('.spd button', el).forEach((x) => x.classList.toggle('on', x === b)); }));
       const sc = $('#scrub'); const seek = (e) => { const r = sc.getBoundingClientRect(); cmp.t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * DUR; draw(); };
       sc.onpointerdown = (e) => { cmp.play = false; $('#tPlay').innerHTML = ico.play; seek(e); sc.onpointermove = seek; sc.setPointerCapture(e.pointerId); };
       sc.onpointerup = () => (sc.onpointermove = null);
-      renderPanels(); return;
     }
-    let card, items, lab;
-    if (s === 'lib') {
-      const e = LIB.find((x) => x.id === cmp.ex);
-      card = [e.v ? 'lv' : '', `${e.v ? 'Ta vidéo' : 'Photo de la base'} · ${e.n}`, e.f, e.n, cuesOf(e.n)];
-      items = LIB.map((x) => [x.id, x.n, x.f + (x.v ? ' · ta vidéo' : ''), x.id === cmp.ex]); lab = 'Choisis un exercice de ta bibliothèque';
-    } else {
-      const [mid, li] = cmp.les.split('-'), m = SCHOOL.find((x) => x.id === mid), l = m.L[+li];
-      card = ['lv', `Leçon · ${l[1]}`, m.t, l[0], l[2]];
-      items = SCHOOL.flatMap((mm) => mm.L.map((ll, i) => [`${mm.id}-${i}`, ll[0], mm.t, `${mm.id}-${i}` === cmp.les])); lab = 'Choisis une leçon de ton école';
-    }
-    el.innerHTML = `<div class="shw"><div class="pv ${card[0]}"><div class="fig" data-a="1">${fig}</div><div class="ov"><span>${esc(card[1])}</span></div></div>
-        <div class="shc"><small>${esc(card[2])}</small><b>${esc(card[3])}</b><ul class="cues">${card[4].map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div></div>
-      <div class="tl2"><div class="tl-lab"><span>${lab}</span><span>${items.length}</span></div>
-        <div class="track picks">${items.map(([id, t, d, on]) => `<button class="clip ${on ? 'on' : ''}" data-pick="${id}"><b>${esc(t)}</b><small>${esc(d)}</small></button>`).join('')}</div></div>`;
-    $$('[data-pick]', el).forEach((b) => (b.onclick = () => { if (s === 'lib') cmp.ex = b.dataset.pick; else cmp.les = b.dataset.pick; renderStage(); }));
-    const on = $('.track .clip.on', el); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
     draw();
   }
   function closeCompare() {
@@ -1093,51 +1099,9 @@
     el.classList.remove('on'); document.body.style.overflow = ''; setTimeout(() => el.remove(), 300);
   }
   function keys(e) {
-    if (e.target.matches('textarea')) return;
+    if (e.target.matches('textarea, input')) return;
     if (e.key === 'Escape') closeCompare();
-    else if (cmp.src !== 'vid') return;
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      e.preventDefault(); const k = e.shiftKey ? 'B' : 'A', n = cmp.clips.length;
-      setSlot(k, (cmp[k] + (e.key === 'ArrowRight' ? 1 : -1) + n) % n);
-    } else if (e.key === ' ') { e.preventDefault(); $('#tPlay').click(); }
-  }
-  function step(d) { cmp.play = false; $('#tPlay').innerHTML = ico.play; cmp.t = (cmp.t + d / 30 + DUR) % DUR; draw(); }
-  function setSlot(k, i) { cmp[k] = i; renderPanels(); const pn = $('#pan' + k); pn.classList.remove('flash'); void pn.offsetWidth; pn.classList.add('flash'); }
-  function pan(c, side) {
-    return `<div class="pv ${c.demo ? 'lv' : ''}"><div class="fig" data-a="${c.a}">${fig}</div>
-      <div class="ov"><span>${side} · ${c.demo ? 'Livio' : esc(c.w)}</span></div><span class="tg ${c.now ? 'now' : ''}">${c.tag}</span><span class="cap2">${esc(c.d)}</span>
-      <div class="drop">Déposer à ${side.toLowerCase()}</div></div>`;
-  }
-  function renderPanels() {
-    $('#panA').innerHTML = pan(cmp.clips[cmp.A], 'Gauche');
-    $('#panB').innerHTML = pan(cmp.clips[cmp.B], 'Droite');
-    $('#track').innerHTML = cmp.clips.map((k, i) => `<button class="clip ${k.demo ? 'lv' : ''} ${k.now ? 'nowc' : ''} ${i === cmp.A || i === cmp.B ? 'on' : ''}" data-i="${i}">
-      ${i === cmp.A ? '<em>G</em>' : ''}${i === cmp.B ? '<em>D</em>' : ''}<b>${esc(k.w)}</b><small>${esc(k.d)}</small></button>`).join('');
-    $$('#track .clip').forEach(dragClip);
-    draw();
-  }
-  // Glisser-déposer : souris et doigt
-  function dragClip(b) {
-    b.onpointerdown = (e) => {
-      if (e.button) return;
-      const i = +b.dataset.i, x0 = e.clientX, y0 = e.clientY; let ghost = null, over = null;
-      const move = (ev) => {
-        if (!ghost) {
-          if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
-          ghost = b.cloneNode(true); ghost.className = 'clip ghost ' + (cmp.clips[i].demo ? 'lv' : ''); ghost.style.width = b.offsetWidth + 'px';
-          document.body.appendChild(ghost); $('#stage').classList.add('dragging');
-        }
-        ghost.style.transform = `translate(${ev.clientX - b.offsetWidth / 2}px,${ev.clientY - 24}px) rotate(-2deg)`;
-        const t = document.elementFromPoint(ev.clientX, ev.clientY); const pn = t && t.closest('.pan');
-        if (over !== pn) { over && over.classList.remove('over'); over = pn; over && over.classList.add('over'); }
-      };
-      const up = () => {
-        removeEventListener('pointermove', move); removeEventListener('pointerup', up);
-        if (ghost) { ghost.remove(); $('#stage').classList.remove('dragging'); if (over) { over.classList.remove('over'); setSlot(over.dataset.slot, i); } }
-        else setSlot(i === cmp.A ? 'B' : 'A', i); // un simple clic : à gauche
-      };
-      addEventListener('pointermove', move); addEventListener('pointerup', up);
-    };
+    else if (e.key === ' ' && $('#tPlay')) { e.preventDefault(); $('#tPlay').click(); }
   }
   function draw() {
     const ph = (cmp.t / DUR) * Math.PI * 4;
@@ -1149,47 +1113,38 @@
     if (cmp.play) { cmp.t = (cmp.t + dt * cmp.speed) % DUR; draw(); }
     cmp.raf = requestAnimationFrame(loop);
   }
-  function label(c) { return c.demo ? 'Livio' : 'Toi · ' + c.w; }
+  function label(x) { if (!x) return null; if (x.k === 'vid') { const c = cmp.clips[x.id]; return c.demo ? 'Livio' : 'Toi · ' + c.w; } return x.k === 'ex' ? LIB.find((e) => e.id === x.id).n : 'Leçon'; }
   const targets = () => (cmp.who === 'all' ? people.map((p) => p.id) : [cmp.who]);
   function renderSide() {
-    const v = cmp.v, st = $('#stage'), n = toName(), all = cmp.who === 'all';
-    const shown = [...cmp.shown].map((k) => SRC[k]).join(' · ');
+    const n = toName(), all = cmp.who === 'all', st = $('#stage');
     if (cmp.stage === 'sent') {
       const closed = targets().filter((id) => !convos[id].open).map((id) => byId[id].name);
-      const msg = `Hey ${all ? '[prénom]' : n} ! Un retour vidéo de Livio t’attend (${fmt(cmp.recS)}) : https://${shortLink(all ? people[0] : byId[cmp.who])}`;
-      $('#side').innerHTML = `<div class="okc">${ico.check}</div><h3>Envoyé à ${n}.</h3>
-        <p class="hint">Dans ${all ? 'leur' : 'son'} appli, et sur WhatsApp depuis ton numéro. ${all ? 'Les réponses arrivent' : 'Sa réponse arrive'} dans Messages.</p>
-        <div class="wa-prev"><small>Message WhatsApp envoyé${all ? ', 5 envois séparés' : ''}</small><p>${esc(msg)}</p></div>
-        ${closed.length ? `<p class="hint">${closed.join(', ')} : plus de 24 h depuis le dernier message. Un message modèle part d’abord, la vidéo suit dès la réponse.</p>` : ''}
-        <button class="btn wide" id="cmpDone">Fermer</button>`;
-      $('#cmpDone').onclick = finish;
+      const nx = queue.find((x) => x !== cmp.v);
+      $('#side').innerHTML = `<div class="s2-sent"><span class="okc">${ico.check}</span><div><b>Envoyé à ${n}.</b><small>Dans ${all ? 'leur' : 'son'} appli et sur WhatsApp, depuis ton numéro.${closed.length ? ` ${closed.join(', ')} : la vidéo part dès sa réponse au message modèle.` : ''}</small></div>
+        ${nx && cmp.shown.has('vid') ? `<button class="btn dark" id="s2Next">Suivant : ${byId[nx.who].name} · ${esc(nx.ex)} →</button>` : ''}<button class="btn" id="cmpDone">Fermer</button></div>`;
+      $('#cmpDone').onclick = () => finish();
+      const nb = $('#s2Next'); if (nb) nb.onclick = () => { finish(); setTimeout(() => { const x = queue.find((q) => q.id === nx.id); if (x) openCompare(x); }, 340); };
       return;
     }
     if (cmp.stage === 'ready') {
-      $('#side').innerHTML = `<h3>Ton retour est prêt.</h3>
-        <div class="prev"><img src="/livio/img/livio.jpg" alt=""><span>Retour vidéo · ${fmt(cmp.recS)}<small>${esc(shown)}</small></span><button class="lnk" id="redo">Refaire</button></div>
-        <p class="hint">Ajoute un mot si tu veux. Il s’affiche sous la vidéo.</p>
-        <textarea id="cmpTxt" placeholder="La consigne à garder pour la prochaine séance…"></textarea>
-        <button class="btn dark wide" id="cmpSend">Envoyer à ${n}</button>`;
+      $('#side').innerHTML = `<div class="s2-ready"><div class="prev"><img src="/livio/img/livio.jpg" alt=""><span>Ton retour · ${fmt(cmp.recS)}</span><button class="lnk" id="redo">Refaire</button></div>
+        <input id="cmpTxt" placeholder="Un mot sous la vidéo, si tu veux"><button class="btn dark" id="cmpSend">Envoyer à ${n}</button></div>`;
       $('#redo').onclick = () => { cmp.stage = 'edit'; renderSide(); };
       $('#cmpSend').onclick = () => {
-        const txt = $('#cmpTxt').value.trim() || (cmp.shown.has('vid') ? (cmp.who === 'camille' ? 'Regarde la semaine 3 à côté : même tension, sans élastique. Énorme.' : 'Regarde la différence avec la semaine d’avant, et ma démo à côté.') : 'Je t’ai ajouté ça. Regarde quand tu as 5 minutes.');
-        if (cmp.who === 'thomas' && cmp.shown.has('vid')) lastWord = { txt, dur: fmt(cmp.recS), fresh: true, video: { a: label(cmp.clips[cmp.A]), b: label(cmp.clips[cmp.B]) } };
+        const txt = $('#cmpTxt').value.trim() || (cmp.shown.has('vid') ? (cmp.who === 'camille' ? 'Regarde la semaine 5 à côté : même tension, sans élastique. Énorme.' : 'Regarde la différence avec la semaine d’avant, et ma démo à côté.') : 'Je t’ai ajouté ça. Regarde quand tu as 5 minutes.');
+        if (cmp.who === 'thomas' && cmp.shown.has('vid')) lastWord = { txt, dur: fmt(cmp.recS), fresh: true, video: { a: label(cmp.main), b: label(cmp.side) || label(cmp.main) } };
         targets().forEach((id) => convos[id].m.push({ f: 'l', vid: fmt(cmp.recS), x: txt, at: 'À l’instant' }));
         cmp.stage = 'sent'; renderSide();
       };
       return;
     }
-    $('#side').innerHTML = `<h3>Ton retour</h3>
-      <ol class="steps"><li>Choisis ce que tu montres : ${all ? '' : 'ses vidéos, '}un exercice, une leçon.</li><li>Clique sur Enregistrer et parle. Tu peux changer d’onglet en cours de route.</li><li>Relis, ajoute un mot, envoie.</li></ol>
-      <button class="recbtn ${cmp.rec ? 'on' : ''}" id="recBtn"><i></i>${cmp.rec ? 'Arrêter l’enregistrement' : 'Enregistrer'}</button>
-      <div class="safe"><b>Seule la zone filmée est enregistrée.</b> Avec ta caméra et ta voix. Ton tableau de bord, le suivi et tes autres coachés restent hors champ.</div>
-      ${v && !all ? `<p class="hint">${byId[cmp.who].name} : « ${esc(v.note)} »</p><button class="lnk" id="dl">Télécharger ses ${v.hist.length + 1} vidéos pour Final Cut</button>` : ''}`;
-    const dl = $('#dl'); if (dl) dl.onclick = () => toast(`Maquette : ${v.hist.length + 1} vidéos de ${byId[cmp.who].name}, triées par date.`);
+    const on = !!cmp.rec;
+    $('#side').innerHTML = `<div class="s2-rec"><button class="recbtn ${on ? 'on' : ''}" id="recBtn"><i></i>${on ? `Arrêter · <span id="recT2">${fmt(cmp.recS)}</span>` : 'Enregistrer mon retour'}</button>
+      <p class="hint">${on ? 'Tu peux changer ce qui est à l’écran en parlant.' : 'Ta caméra et ta voix, sur ce cadre. Change ce qui est à l’écran avec « À montrer ».'}</p></div>`;
     $('#recBtn').onclick = () => {
       if (cmp.rec) { clearInterval(cmp.rec); cmp.rec = null; st.classList.remove('recording'); cmp.stage = 'ready'; renderSide(); return; }
-      cmp.recS = 0; cmp.shown = new Set([cmp.src]); st.classList.add('recording'); $('#recT').textContent = '0:00';
-      cmp.rec = setInterval(() => { cmp.recS++; $('#recT').textContent = fmt(cmp.recS); }, 1000);
+      cmp.recS = 0; cmp.shown = new Set([cmp.main.k, ...(cmp.side ? [cmp.side.k] : [])]); st.classList.add('recording'); $('#recT').textContent = '0:00';
+      cmp.rec = setInterval(() => { cmp.recS++; $('#recT').textContent = fmt(cmp.recS); const t2 = $('#recT2'); if (t2) t2.textContent = fmt(cmp.recS); }, 1000);
       renderSide();
     };
   }
@@ -1197,8 +1152,8 @@
     if (!$('#cmpOv')) return;
     const v = cmp.v, n = toName(); closeCompare();
     const i = v && cmp.shown.has('vid') ? queue.indexOf(v) : -1;
-    if (i > -1) { queue.splice(i, 1); answered.unshift(`${n} · ${v.ex} · retour vidéo`); } else answered.unshift(`Vidéo à ${n} · ${[...cmp.shown].map((k) => SRC[k]).join(', ')}`);
-    renderCoach(); toast(`Retour vidéo envoyé à ${n}.`);
+    if (i > -1) { queue.splice(i, 1); answered.unshift(`${n} · ${v.ex} · retour vidéo`); } else answered.unshift(`Vidéo à ${n}`);
+    openId = null; renderCoach(); toast(`Retour vidéo envoyé à ${n}.`);
   }
 
   /* ---------- Fonctionnement : le workflow documenté ---------- */
