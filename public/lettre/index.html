@@ -31,31 +31,22 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
 .f:focus-within{box-shadow:0 0 0 3px rgba(217,231,194,.9),0 8px 26px -12px rgba(0,0,0,.45)}
 .f input{flex:1;border:none;background:none;outline:none;font-size:16px;color:var(--ink);padding:10px 0}
 .f input::placeholder{color:#9C968C}
-.go{position:relative;flex:none;border:none;border-radius:13px;background:var(--accent);color:#fff;font-weight:600;font-size:15px;min-height:44px;padding:0 16px;cursor:pointer;overflow:hidden;
-  box-shadow:0 4px 0 var(--accent-d);transform:translateY(-2px);transition:transform .08s,box-shadow .08s,background .25s,width .35s var(--ease)}
-.go:active{transform:translateY(2px);box-shadow:0 0 0 var(--accent-d)}
-.go::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);animation:shine 5s 2.5s infinite}
-@keyframes shine{0%,72%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}
-.go .lbl{display:inline-flex;align-items:center;gap:6px}
-.go .arr{display:inline-block;width:0;overflow:hidden;transition:width .3s var(--spring)}
-.f.ready .go{background:#5E8A4E;box-shadow:0 4px 0 #3F6334;animation:pop .45s var(--spring)}
-.f.ready .go .arr{width:14px}
-@keyframes pop{0%{transform:translateY(-2px) scale(1)}40%{transform:translateY(-2px) scale(1.08)}100%{transform:translateY(-2px) scale(1)}}
+.go{position:relative;flex:none;border:none;border-radius:13px;background:var(--accent);color:#fff;font-weight:500;font-size:15px;min-height:44px;padding:0 16px;cursor:pointer;overflow:hidden;transition:background .4s var(--ease),transform .2s var(--ease),opacity .2s}
+.go:active{transform:scale(.97)}
+.go .lbl{display:inline-flex;align-items:center;transition:opacity .3s}
+.go .arr{display:inline-block;width:0;opacity:0;overflow:hidden;transition:width .45s var(--ease),opacity .45s var(--ease),margin .45s var(--ease)}
+.f.ready .go{background:var(--deep)}
+.f.ready .go .arr{width:12px;opacity:1;margin-left:7px}
 .f.sending .go{pointer-events:none}
-.f.sending .go .lbl{opacity:0}
-.f.sending .go::before{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.f.ok .go{background:#5E8A4E}
+.f.sending .go .lbl{opacity:.35}
+.f.ok .go{background:var(--deep)}
 .f.ok .go .lbl{opacity:0}
-.f.ok .go::before{content:"";position:absolute;left:50%;top:50%;width:12px;height:7px;margin:-6px 0 0 -6px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg) scale(0);animation:tick .35s var(--spring) forwards}
-@keyframes tick{to{transform:rotate(-45deg) scale(1)}}
-.f.shake{animation:shake .4s}
-@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.f.ok .go::before{content:"";position:absolute;left:50%;top:50%;width:12px;height:6px;margin:-5px 0 0 -6px;border-left:1.8px solid #fff;border-bottom:1.8px solid #fff;transform:rotate(-45deg);clip-path:inset(0 100% 0 0);animation:draw .5s .05s var(--ease) forwards}
+@keyframes draw{to{clip-path:inset(0 0 0 0)}}
+.f.err{box-shadow:0 0 0 1.5px rgba(196,120,90,.9),0 8px 26px -12px rgba(0,0,0,.45)}
 .hint{margin-top:8px;font-size:13.5px;line-height:1.35;min-height:0}
 .hint button{background:none;border:none;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:600}
 .fine{margin-top:9px;font-size:12.5px;text-align:center}
-.burst{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:30;animation:fly .9s var(--ease) forwards}
-@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 
 /* ---------- C : dimanche 8:00 ---------- */
 .v-c .screen{color:#fff;background:#6d7680}
@@ -66,11 +57,9 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
 .v-c .time{font-family:var(--serif);font-size:clamp(70px,min(26vw,13svh),110px);line-height:.95;letter-spacing:-2px;text-shadow:0 2px 20px rgba(0,0,0,.2);font-variant-numeric:tabular-nums;animation:rise .8s .1s var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 .v-c .stack{margin-top:auto;display:flex;flex-direction:column;gap:8px;text-align:left}
-.v-c .n{display:flex;gap:11px;background:rgba(245,242,235,.8);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);color:var(--ink);border-radius:18px;padding:11px 13px;opacity:0;transform:translateY(-26px) scale(.94)}
-.v-c .n.on{animation:notif .65s var(--spring) forwards}
-@keyframes notif{0%{opacity:0;transform:translateY(-26px) scale(.94)}100%{opacity:1;transform:none}}
-.v-c .n.on img{animation:bump .5s .2s var(--spring)}
-@keyframes bump{50%{transform:scale(1.15)}}
+.v-c .n{display:flex;gap:11px;background:rgba(245,242,235,.8);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);color:var(--ink);border-radius:18px;padding:11px 13px;opacity:0;transform:translateY(-12px)}
+.v-c .n.on{animation:notif .9s var(--ease) forwards}
+@keyframes notif{to{opacity:1;transform:none}}
 .v-c .n img{width:38px;height:38px;border-radius:10px;object-fit:cover;flex:none}
 .v-c .n div{flex:1}
 .v-c .n p:first-child{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:600}
@@ -94,32 +83,32 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
 .v-f .who img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid #fff}
 .v-f .who span{font-weight:400;opacity:.75}
 .v-f .bot{margin-top:auto}
-.v-f .float{animation:float 5s 2.6s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(.6deg)}}
+.v-f .float{animation:float 7s 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .v-f .sticker{display:inline-block;background:#fff;color:var(--ink);border-radius:18px;padding:14px 16px;transform:rotate(-2deg);box-shadow:0 14px 34px rgba(0,0,0,.35);max-width:94%;opacity:0}
-.v-f .sticker.on{animation:stick .7s var(--spring) forwards}
-@keyframes stick{0%{opacity:0;transform:rotate(-6deg) scale(.7)}100%{opacity:1;transform:rotate(-2deg) scale(1)}}
+.v-f .sticker.on{animation:stick .9s var(--ease) forwards}
+@keyframes stick{0%{opacity:0;transform:rotate(-2deg) translateY(14px)}100%{opacity:1;transform:rotate(-2deg)}}
 .v-f .sticker b{display:block;font-family:var(--serif);font-weight:400;font-size:27px;line-height:1.04}
-.v-f .sticker b span{display:inline-block;opacity:0;transform:translateY(8px)}
-.v-f .sticker.on b span{animation:word .45s var(--ease) forwards}
+.v-f .sticker b span{display:inline-block;opacity:0;transform:translateY(5px)}
+.v-f .sticker.on b span{animation:word .7s var(--ease) forwards}
 @keyframes word{to{opacity:1;transform:none}}
 .v-f .sticker b em{color:var(--accent)}
 .v-f .sticker ul{list-style:none;margin-top:8px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:#4D4A44}
-.v-f .sticker li{opacity:0;transform:translateX(-8px)}
-.v-f .sticker.on li{animation:word .45s var(--ease) forwards}
+.v-f .sticker li{opacity:0;transform:translateY(4px)}
+.v-f .sticker.on li{animation:word .7s var(--ease) forwards}
 .v-f .sticker li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:2px}
 .v-f .f{margin-top:16px;background:rgba(0,0,0,.28);border:1.5px solid rgba(255,255,255,.85);box-shadow:none;padding-left:16px;border-radius:26px}
 .v-f .f:focus-within{box-shadow:0 0 0 3px rgba(255,255,255,.25)}
 .v-f .f input{color:#fff}.v-f .f input::placeholder{color:rgba(255,255,255,.9)}
-.v-f .go{width:44px;padding:0;border-radius:50%;background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(255,255,255,.45)}
-.v-f .go .lbl svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;transition:transform .3s var(--spring)}
+.v-f .go{width:44px;height:44px;padding:0;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center}
+.v-f .go .lbl{display:grid;place-items:center;width:100%;height:100%}
+.v-f .go .lbl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;transform:translate(-1px,1px);transition:transform .45s var(--ease)}
 .v-f .go .arr{display:none}
-.v-f .f.ready .go{background:#C9E29B;color:var(--deep);box-shadow:0 3px 0 #9DB873}
-.v-f .f.ready .go .lbl svg{transform:rotate(-12deg) scale(1.1)}
-.v-f .go.hop{animation:hop .9s var(--spring)}
-@keyframes hop{0%,100%{transform:translateY(-2px)}25%{transform:translateY(-12px) rotate(-10deg)}45%{transform:translateY(-2px) rotate(0)}60%{transform:translateY(-7px) rotate(6deg)}75%{transform:translateY(-2px)}}
-.v-f .psst{position:absolute;right:2px;bottom:calc(100% + 10px);background:#fff;color:var(--ink);font-size:13.5px;font-weight:500;padding:7px 11px;border-radius:12px 12px 4px 12px;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0;transform:translateY(6px) scale(.9);transform-origin:bottom right;pointer-events:none;transition:opacity .3s,transform .4s var(--spring);white-space:nowrap}
-.v-f .psst.on{opacity:1;transform:none}
+.v-f .f.ready .go{background:#fff}
+.v-f .f.ready .go .lbl svg{transform:translate(0,0) rotate(-8deg)}
+.v-f .f.ok .go::before{border-color:var(--ink)}
+.v-f .f.breathe{animation:breathe 2.4s var(--ease)}
+@keyframes breathe{40%{border-color:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.14)}}
 .v-f .fine,.v-f .hint{color:rgba(255,255,255,.75)}
 
 /* ---------- I : trois vidéos ---------- */
@@ -133,7 +122,7 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
 .v-i h1 em{color:var(--accent)}
 .v-i .lead{margin-top:6px;font-size:14.5px;color:var(--muted);animation:rise .7s .14s var(--ease) both}
 .v-i .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:clamp(12px,2.4svh,20px);height:clamp(150px,calc(100svh - 370px),380px)}
-.v-i .t{position:relative;border-radius:16px;overflow:hidden;background:#DDD7CB;opacity:0;transform:translateY(16px) scale(.96);animation:tile .7s var(--spring) forwards;box-shadow:0 10px 22px -14px rgba(46,44,40,.5)}
+.v-i .t{position:relative;border-radius:16px;overflow:hidden;background:#DDD7CB;opacity:0;transform:translateY(10px);animation:tile .9s var(--ease) forwards;box-shadow:0 10px 22px -14px rgba(46,44,40,.5)}
 .v-i .t:nth-child(1){animation-delay:.2s}.v-i .t:nth-child(2){animation-delay:.32s}.v-i .t:nth-child(3){animation-delay:.44s}
 @keyframes tile{to{opacity:1;transform:none}}
 .v-i .t video,.v-i .t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -153,13 +142,13 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
 .done{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(20,22,18,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .done.on{display:flex;animation:fade .3s both}
 @keyframes fade{from{opacity:0}}
-.sheet{width:100%;max-width:480px;background:#F7F5F0;border-radius:22px 22px 0 0;padding:26px 22px calc(var(--sb) + 22px);animation:up .55s var(--spring) both}
-@keyframes up{from{transform:translateY(60px);opacity:0}}
-.sheet img{width:54px;height:54px;border-radius:50%;object-fit:cover;animation:bump .6s .3s var(--spring)}
+.sheet{width:100%;max-width:480px;background:#F7F5F0;border-radius:22px 22px 0 0;padding:26px 22px calc(var(--sb) + 22px);animation:up .6s var(--ease) both}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sheet img{width:54px;height:54px;border-radius:50%;object-fit:cover}
 .sheet h2{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.05;margin-top:12px}
 .sheet p{color:var(--muted);margin-top:8px;font-size:15.5px}
-.sheet a{display:block;text-align:center;margin-top:18px;border-radius:13px;padding:14px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;box-shadow:0 4px 0 var(--accent-d);transition:transform .08s,box-shadow .08s}
-.sheet a:active{transform:translateY(4px);box-shadow:none}
+.sheet a{display:block;text-align:center;margin-top:18px;border-radius:13px;padding:14px;background:var(--accent);color:#fff;text-decoration:none;font-weight:500;transition:transform .2s var(--ease)}
+.sheet a:active{transform:scale(.98)}
 @media (max-height:600px){.v-c .n:nth-child(3){display:none}.v-c .ask{font-size:23px;margin:12px 0 10px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important}}
 </style>
@@ -197,7 +186,7 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
       <div class="bot">
         <div class="float"><div class="sticker"><b><span>Chaque</span> <span>dimanche,</span> <em><span>dans</span> <span>ta</span> <span>boîte</span> <span>mail.</span></em></b>
           <ul><li>1 séance, 1 conseil nutrition, 1 conseil mental</li><li>Les places de coaching 48 h avant tout le monde</li><li>Les invitations aux lives en premier</li></ul></div></div>
-        <form class="f" novalidate><span class="psst" aria-hidden="true">Psst, ton email ici</span><input type="email" inputmode="email" autocomplete="email" placeholder="Réponds avec ton email…" maxlength="120" enterkeyhint="send" aria-label="Ton email"><button class="go" type="submit" aria-label="Je m’inscris"><span class="lbl"><svg viewBox="0 0 24 24"><path d="M3 11.5 21 3l-8.5 18-2-7.5z"/></svg><span class="arr"></span></span></button></form>
+        <form class="f" novalidate><input type="email" inputmode="email" autocomplete="email" placeholder="Réponds avec ton email…" maxlength="120" enterkeyhint="send" aria-label="Ton email"><button class="go" type="submit" aria-label="Je m’inscris"><span class="lbl"><svg viewBox="0 0 24 24"><path d="M3 11.5 21 3l-8.5 18-2-7.5z"/></svg><span class="arr"></span></span></button></form>
         <p class="hint" hidden></p>
         <p class="fine">1 email, le dimanche. Désinscription en 1 clic.</p>
       </div>
@@ -268,9 +257,8 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
     o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
   };
   const sound = {
-    notif() { tone(1318.5, 0, 0.35, 0.07); tone(1760, 0.09, 0.45, 0.06); },
-    tap() { tone(880, 0, 0.08, 0.035); },
-    win() { tone(784, 0, 0.18, 0.06); tone(988, 0.08, 0.2, 0.06); tone(1318.5, 0.16, 0.45, 0.07); },
+    notif() { tone(1318.5, 0, 0.4, 0.045); tone(1760, 0.1, 0.5, 0.035); },
+    done() { tone(1046.5, 0, 0.6, 0.04); tone(1568, 0.12, 0.8, 0.03); },
   };
   const buzz = (p) => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch {} };
 
@@ -284,7 +272,7 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
       time.textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
     };
     tick(); setInterval(tick, 1000);
-    root.querySelectorAll('.n').forEach((n, k) => setTimeout(() => { n.classList.add('on'); sound.notif(); buzz(12); }, reduce ? 0 : 900 + k * 1400));
+    root.querySelectorAll('.n').forEach((n, k) => setTimeout(() => { n.classList.add('on'); sound.notif(); }, reduce ? 0 : 1000 + k * 1600));
   }
 
   /* ---------- F : barre de story liée à la vidéo, message qui apparaît, bouton qui relance ---------- */
@@ -295,14 +283,12 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
     const st = root.querySelector('.sticker');
     st.querySelectorAll('b span').forEach((s, k) => { s.style.animationDelay = (0.25 + k * 0.07) + 's'; });
     st.querySelectorAll('li').forEach((s, k) => { s.style.animationDelay = (0.9 + k * 0.25) + 's'; });
-    setTimeout(() => { st.classList.add('on'); sound.tap(); }, reduce ? 0 : 700);
-    const go = root.querySelector('.go'), input = root.querySelector('input'), psst = root.querySelector('.psst');
-    let shown = false;
+    setTimeout(() => st.classList.add('on'), reduce ? 0 : 800);
+    const fm = root.querySelector('form'), inp = root.querySelector('input');
     setInterval(() => {
-      if (input.value || document.activeElement === input || reduce) return;
-      go.classList.remove('hop'); void go.offsetWidth; go.classList.add('hop');
-      if (!shown) { shown = true; psst.classList.add('on'); setTimeout(() => psst.classList.remove('on'), 2600); }
-    }, 6000);
+      if (inp.value || document.activeElement === inp || reduce) return;
+      fm.classList.remove('breathe'); void fm.offsetWidth; fm.classList.add('breathe');
+    }, 7000);
   }
 
   /* ---------- Formulaire commun ---------- */
@@ -311,29 +297,16 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
   const OK = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/;
   const FIX = { 'gmail.fr': 'gmail.com', 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.co': 'gmail.com', 'hotmial.com': 'hotmail.com', 'hotmail.co': 'hotmail.com', 'outlok.com': 'outlook.com', 'icloud.fr': 'icloud.com', 'yahoo.co': 'yahoo.com' };
   const say = (txt) => { hint.textContent = txt; hint.hidden = false; };
-  const shake = () => { form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); buzz([10, 40, 10]); };
+  const flag = () => { form.classList.add('err'); setTimeout(() => form.classList.remove('err'), 1800); };
   input.addEventListener('input', () => {
     const ready = OK.test(input.value.trim().toLowerCase());
-    if (ready && !form.classList.contains('ready')) { sound.tap(); buzz(8); }
     form.classList.toggle('ready', ready);
   });
-  const burst = () => {
-    if (reduce) return;
-    const r = btn.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const C = ['#C9E29B', '#6B7A63', '#E7B7A6', '#F3E58C', '#FFFFFF'];
-    for (let k = 0; k < 18; k++) {
-      const p = document.createElement('i'), a = (Math.PI * 2 * k) / 18 + Math.random() * 0.4, d = 40 + Math.random() * 50;
-      p.className = 'burst'; p.style.left = cx + 'px'; p.style.top = cy + 'px'; p.style.background = C[k % C.length];
-      p.style.setProperty('--x', Math.cos(a) * d + 'px'); p.style.setProperty('--y', Math.sin(a) * d - 20 + 'px'); p.style.setProperty('--r', (Math.random() * 360) + 'deg');
-      document.body.appendChild(p); setTimeout(() => p.remove(), 950);
-    }
-  };
-
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const val = input.value.trim().toLowerCase();
     hint.hidden = true;
-    if (!OK.test(val)) { say('Cet email a l’air incomplet. Tu peux vérifier ?'); shake(); input.focus(); return; }
+    if (!OK.test(val)) { say('Cet email a l’air incomplet. Tu peux vérifier ?'); flag(); input.focus(); return; }
     const dom = val.split('@')[1];
     if (FIX[dom] && !form.dataset.fixed) {
       const fixed = val.replace(/@.*/, '@' + FIX[dom]);
@@ -349,11 +322,11 @@ body[data-v=c] .v-c,body[data-v=f] .v-f,body[data-v=i] .v-i{display:block}
       const r = await send({ type: 'signup', email: val, variant: v, source, test });
       if (!r.ok) throw new Error();
     } catch {
-      form.classList.remove('sending'); say('Petit souci de connexion. Tu peux réessayer ?'); shake(); return;
+      form.classList.remove('sending'); say('Petit souci de connexion. Tu peux réessayer ?'); flag(); return;
     }
     form.classList.remove('sending'); form.classList.add('ok');
-    input.blur(); burst(); sound.win(); buzz([15, 60, 25]);
-    setTimeout(() => document.getElementById('done').classList.add('on'), reduce ? 0 : 750);
+    input.blur(); sound.done(); buzz(10);
+    setTimeout(() => document.getElementById('done').classList.add('on'), reduce ? 0 : 900);
   });
 }
 </script>
