@@ -569,3 +569,39 @@ kbd{display:inline-block;min-width:20px;text-align:center;font:500 11px/1 var(--
   .lnav{margin-bottom:18px}
   .les{flex-wrap:wrap}.seen{width:100%;padding-left:48px}
 }
+
+/* Suivi : séances, assiettes, photos, sommeil */
+.trkm{display:flex !important;align-items:center;gap:4px;margin-top:3px}
+.trkm span{margin-left:5px}
+.trkm i,.legend i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none}
+.trkm i svg,.legend i svg{width:12px;height:12px}
+i.ok{background:var(--accent-soft)}i.ok svg{fill:var(--sage)}
+i.mid{background:var(--sable-soft)}i.mid svg{fill:#A88458}
+i.low{background:#A88458}i.low svg{fill:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin-top:10px;padding:0 4px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend.k{margin-top:6px}.legend.k i{width:10px;height:10px}
+.trk2{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.tk{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:8px;padding:8px 10px}
+.tk+.tk{border-top:1px dashed var(--line)}
+.tk>i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
+.tk>i svg{width:13px;height:13px}
+.tkl{font-size:13px;color:var(--muted)}
+.tkv{display:flex;align-items:center;gap:8px;text-align:right}
+.tkv b{display:block;font-weight:600;font-size:13px;line-height:1.2}
+.tkv small{display:block;font-size:11.5px;color:var(--muted)}
+.tk.low .tkv b{color:#7D5F37}
+.nights{display:flex;align-items:flex-end;gap:2px;height:22px}
+.nights i{width:4px;border-radius:2px;background:var(--sage)}
+.nights i.mid{background:#C9AE85}.nights i.low{background:#A88458}.nights i.nil{background:none;border:1px dashed #C9C2B4}
+.nuit .nuitb{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0}
+.nuit .nuitb button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 6px;font-size:14px}
+.nuit .nuitb button:active{background:var(--accent);color:#fff}
+.nuit.ok p{margin-top:4px;font-size:14px}
+.tkl{white-space:nowrap}
+@media (max-width:1000px){#coach .grid{grid-template-columns:minmax(0,1fr)}}
+.tk>i svg{fill:var(--muted)}
+.dp{margin:-6px 0 14px;max-width:640px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:900px){.grid4{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.grid4{grid-template-columns:1fr}}

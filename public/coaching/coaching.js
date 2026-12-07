@@ -13,6 +13,10 @@
     chev: '<svg class="chev" viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg>',
     cam: '<svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg>',
     check: '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>',
+    dumb: '<svg viewBox="0 0 24 24"><path d="M20.57 14.86 22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"/></svg>',
+    plate: '<svg viewBox="0 0 24 24"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>',
+    photo: '<svg viewBox="0 0 24 24"><path d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 13a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>',
+    moon: '<svg viewBox="0 0 24 24"><path d="M14.5 2.5A9.5 9.5 0 1 0 21.5 17 8 8 0 0 1 14.5 2.5z"/></svg>',
     up: '<svg viewBox="0 0 24 24"><path d="m16 6 2.3 2.3-4.9 4.9-4-4L2 16.6 3.4 18l6-6 4 4 6.3-6.3L22 12V6z"/></svg>',
   };
   const fig = '<svg viewBox="0 0 100 140" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><g class="mv"><circle cx="50" cy="22" r="11" fill="#fff" stroke="none"/><path d="M50 36v42M50 46 30 66M50 46l20 20M50 78l-16 32M50 78l16 32"/></g><path d="M18 132h64" stroke-opacity=".35"/></svg>';
@@ -22,19 +26,25 @@
   const people = [
     { id: 'camille', name: 'Camille', age: 31, job: 'Infirmière, Bruxelles', col: '#8C7B6B', week: 7, phase: 'Répéter', plan: 3, done: 3, last: 'Hier, 19 h',
       quote: 'Première traction sans élastique. Je crie encore.', feel: [['Kiffé', 'ok'], ['Aucune douleur', '']], win: 'Première traction stricte',
-      sig: null },
+      sig: { tone: 'sable', t: 'Nuits courtes : 5\u00a0h\u00a053 en moyenne', d: 'Gardes de nuit cette semaine. 3 nuits sous 5\u00a0h\u00a030.' },
+      msg: 'Hey Camille, je vois que les gardes te prennent tes nuits. Cette semaine, 2 séances suffisent. Une sieste de 20 min après la garde, c’est une victoire.',
+      mc: 8, ml: 'Dernière il y a 3 h', ph: { k: 'ok', v: 'À jour', d: 'Prochain point dans 1 semaine' }, sl: [6.0, 5.2, 7.5, 5.0, 6.1, 5.4, 6.0] },
     { id: 'thomas', name: 'Thomas', age: 34, job: 'Chef de projet, Lyon', col: '#6B7A63', week: 3, phase: 'Découvrir', plan: 3, done: 2, last: 'Vendredi, 12 h',
-      quote: 'Le tempo lent, ça brûle. Mais je sens enfin mes dorsaux.', feel: [['Ça va', ''], ['Aucune douleur', '']], win: null, sig: null },
+      quote: 'Le tempo lent, ça brûle. Mais je sens enfin mes dorsaux.', feel: [['Ça va', ''], ['Aucune douleur', '']], win: null, sig: null,
+      mc: 11, ml: 'Dernière aujourd’hui', ph: { k: 'ok', v: 'À jour', d: 'Prochain point dans 2 semaines' }, sl: [7.0, 6.5, 6.8, 7.2, 6.4, 7.0, null] },
     { id: 'julien', name: 'Julien', age: 38, job: 'Commercial, Lille', col: '#A88458', week: 5, phase: 'Répéter', plan: 3, done: 1, last: 'Il y a 8 jours',
       quote: 'Grosse semaine au boulot, je reprends lundi.', feel: [['Dur aujourd’hui', 'sable']], win: null,
       sig: { tone: 'sable', t: 'Pas de nouvelles depuis 8 jours', d: '1 séance sur les 14 derniers jours.' },
-      msg: 'Hey Julien ! Ça fait une semaine, comment tu vas ? Dis-moi juste où tu en es, on adapte la semaine ensemble. Même 2 séances, c’est top.' },
+      msg: 'Hey Julien ! Ça fait une semaine, comment tu vas ? Dis-moi juste où tu en es, on adapte la semaine ensemble. Même 2 séances, c’est top.',
+      mc: 0, ml: 'Dernière il y a 8 jours', ph: { k: 'low', v: 'En retard de 8 jours', d: 'Point de la semaine 4 en attente' }, sl: [null, null, null, null, null, null, null] },
     { id: 'karim', name: 'Karim', age: 29, job: 'Développeur, Paris', col: '#6F7F8C', week: 9, phase: 'Progresser', plan: 3, done: 3, last: 'Hier, 7 h',
       quote: 'L’épaule tire en bas des pompes. Le reste, nickel.', feel: [['Kiffé', 'ok'], ['Épaule 6 sur 10', 'brume']], win: null,
       sig: { tone: 'brume', t: 'Gêne à l’épaule droite, 6 sur 10', d: 'Signalée après les pompes, 2 séances de suite.' },
-      msg: 'Hey Karim, j’ai vu pour l’épaule. On remplace les pompes par des pompes sur poignées cette semaine. Tu peux me filmer 3 rotations externes ?' },
+      msg: 'Hey Karim, j’ai vu pour l’épaule. On remplace les pompes par des pompes sur poignées cette semaine. Tu peux me filmer 3 rotations externes ?',
+      mc: 6, ml: 'Dernière il y a 1 h', ph: { k: 'ok', v: 'À jour', d: '' }, sl: [7.5, 8.0, 7.2, 7.8, 7.6, 7.4, 7.9] },
     { id: 'lea', name: 'Léa', age: 41, job: 'Architecte, Genève', col: '#8A7FA3', week: 2, phase: 'Découvrir', plan: 2, done: 2, last: 'Hier, 20 h', isNew: true,
-      quote: 'Je découvre le squat. Je ne sais pas si je descends assez bas.', feel: [['Kiffé', 'ok'], ['Aucune douleur', '']], win: null, sig: null },
+      quote: 'Je découvre le squat. Je ne sais pas si je descends assez bas.', feel: [['Kiffé', 'ok'], ['Aucune douleur', '']], win: null, sig: null,
+      mc: 4, ml: 'Dernière hier, 20 h', ph: { k: 'ok', v: 'Photos de départ faites', d: 'Prochain point en semaine 4' }, sl: [7.0, 7.4, 6.6, 7.2, 7.5, 7.1, 6.9] },
   ];
   const byId = Object.fromEntries(people.map((p) => [p.id, p]));
 
@@ -157,12 +167,30 @@
       { kind: 'mob', t: 'Mobilité de fin', d: '6 min', moves: [['Pigeon', '1 min par côté'], ['Suspension passive', '3 × 20 s'], ['Respiration au sol', '1 min']] },
     ],
   };
-  const st = { open: 0, done: {}, sets: {}, filmed: {}, feel: null, pain: null, zone: null, word: '', seanceDone: false };
+  const st = { open: 0, done: {}, sets: {}, filmed: {}, feel: null, pain: null, zone: null, word: '', seanceDone: false, sleep: null };
 
   /* ---------- Outils ---------- */
   const toast = (t) => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.k); toast.k = setTimeout(() => el.classList.remove('on'), 2600); };
   const waves = (n = 26) => Array.from({ length: n }, (_, i) => `<i style="height:${25 + ((i * 37) % 60)}%;animation-delay:${(i % 7) * 0.09}s"></i>`).join('');
   const dots = (p) => Array.from({ length: p.plan }, (_, i) => `<i class="${i < p.done ? 'on' : ''}"></i>`).join('');
+
+  /* Suivi : 4 signaux par coaché, sur 7 jours. ok = ça roule, mid = à surveiller, low = à relancer */
+  const avg = (a) => { const v = a.filter((x) => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+  const hm = (h) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}\u00a0h\u00a0${String(m % 60).padStart(2, '0')}`; };
+  function track(p) {
+    const pt = points.find((x) => x.who === p.id), a = avg(p.sl), miss = p.sl.filter((x) => x == null).length;
+    return [
+      { l: 'Séances', i: ico.dumb, k: p.done >= p.plan ? 'ok' : p.done >= p.plan - 1 ? 'mid' : 'low', v: `${p.done} sur ${p.plan}`, d: 'en 7 jours', dots: true },
+      { l: 'Assiettes', i: ico.plate, k: p.mc >= 5 ? 'ok' : p.mc >= 2 ? 'mid' : 'low', v: `${p.mc} photo${p.mc > 1 ? 's' : ''} en 7 jours`, d: p.ml },
+      pt ? { l: 'Photos progrès', i: ico.photo, k: 'ok', v: 'Point du mois envoyé', d: pt.when } : { l: 'Photos progrès', i: ico.photo, ...p.ph },
+      { l: 'Sommeil', i: ico.moon, k: a == null || miss > 3 ? 'low' : a >= 7 ? 'ok' : a >= 6 ? 'mid' : 'low', v: a == null ? 'Pas de réponse depuis 8 jours' : `${hm(a)} en moyenne`, d: a == null ? '' : miss ? `${7 - miss} nuits notées sur 7` : '7 nuits notées', bars: p.sl },
+    ];
+  }
+  const kLbl = { ok: 'ça roule', mid: 'à surveiller', low: 'à relancer' };
+  const trkMini = (p) => track(p).map((x) => `<i class="${x.k}" title="${x.l} : ${x.v}, ${kLbl[x.k]}">${x.i}</i>`).join('');
+  const nights = (a) => `<span class="nights">${a.map((h) => `<i class="${h == null ? 'nil' : h < 6 ? 'low' : h < 7 ? 'mid' : ''}" style="height:${h == null ? 4 : Math.round((Math.min(h, 9) / 9) * 22)}px"></i>`).join('')}</span>`;
+  const trkFull = (p) => `<div class="trk2">${track(p).map((x) => `<div class="tk ${x.k}"><i>${x.i}</i><span class="tkl">${x.l}</span>
+      <span class="tkv">${x.dots ? `<span class="dots">${dots(p)}</span>` : x.bars ? nights(x.bars) : ''}<span><b>${x.v}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</span></span></div>`).join('')}</div>`;
 
   /* ---------- Vue Livio : une liste « À faire », 5 lignes coachés ---------- */
   let ltab = 'today', libFam = 'Tout', libQ = '';
@@ -194,9 +222,9 @@
     const rows = L.map((t) => { const [i, a, b] = head(t); return `<article class="td t-${t.type}" data-id="${t.id}">
       <button class="th">${i}<span class="tt"><b>${esc(a)}</b><small>${esc(b)}</small></span>${ico.chev}</button><div class="tb2">${todoBody(t)}</div></article>`; }).join('');
     const roster = [...people].sort((x, y) => !!y.sig - !!x.sig).map((p) => `<div class="pr" data-p="${p.id}">
-      <button class="prh"><span class="av sm" style="background:${p.col}">${p.name[0]}</span><span class="tt"><b>${p.name}</b><small>Semaine ${p.week}${p.isNew ? ' · nouvelle' : ''}</small></span>
+      <button class="prh"><span class="av sm" style="background:${p.col}">${p.name[0]}</span><span class="tt"><b>${p.name}</b><small class="trkm">${trkMini(p)}<span>Semaine ${p.week}${p.isNew ? ' · nouvelle' : ''}</span></small></span>
         <span class="st ${p.sig ? p.sig.tone : 'ok'}">${p.sig ? 'À regarder' : 'Tout va bien'}</span></button>
-      <div class="prb"><div class="row"><span class="dots">${dots(p)}</span><span class="nw">${p.done} séance${p.done > 1 ? 's' : ''} sur ${p.plan} en 7 jours</span></div>
+      <div class="prb">${trkFull(p)}
         <p class="quote">« ${esc(p.quote)} »</p>
         <div class="feel">${p.feel.map(([t, c]) => `<span class="chip ${c}">${esc(t)}</span>`).join('')}${p.win ? `<span class="chip win">★ ${esc(p.win)}</span>` : ''}</div>
         ${p.sig ? `<div class="sig ${p.sig.tone}"><b>${esc(p.sig.t)}</b>${esc(p.sig.d)}</div>` : `<p class="muted sm">Dernière nouvelle : ${esc(p.last.toLowerCase())}.</p>`}
@@ -207,7 +235,9 @@
         <section><div class="h2"><h2>À faire</h2><span>Une chose à la fois.</span></div>
           <div class="todo">${rows || '<div class="empty"><b>Tout est fait.</b>Les prochaines demandes arrivent ici.</div>'}</div>
           ${answered.length ? `<details class="done-d"><summary>Fait aujourd’hui · ${answered.length}</summary><ul class="done-list">${answered.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}</section>
-        <aside><div class="h2"><h2>Tes coachés</h2><span>${watch ? watch + ' à regarder' : 'Tout va bien'}</span></div><div class="roster2">${roster}</div></aside>
+        <aside><div class="h2"><h2>Tes coachés</h2><span>${watch ? watch + ' à regarder' : 'Tout va bien'}</span></div><div class="roster2">${roster}</div>
+          <p class="legend"><span><i class="ok">${ico.dumb}</i>Séances</span><span><i class="ok">${ico.plate}</i>Assiettes</span><span><i class="ok">${ico.photo}</i>Photos</span><span><i class="ok">${ico.moon}</i>Sommeil</span></p>
+          <p class="legend k"><span><i class="ok"></i>Ça roule</span><span><i class="mid"></i>À surveiller</span><span><i class="low"></i>À relancer</span></p></aside>
       </div>`;
   }
   function todoBody(t) {
@@ -417,7 +447,12 @@
       : `<div class="card sess"><span class="lbl">Aujourd’hui</span><h2>${session.name}</h2>
           <div class="blocks"><div>Échauffement et mobilité <span>8 min</span></div><div>4 exercices de base <span>35 min</span></div><div>Mobilité de fin <span>6 min</span></div></div>
           <button class="btn dark wide" data-go="session">Commencer la séance</button></div>`;
+    const SL = [['Moins de 6 h', 5.5], ['6 à 7 h', 6.5], ['7 à 8 h', 7.5], ['Plus de 8 h', 8.5]];
+    const night = st.sleep ? `<div class="card nuit ok"><span class="lbl">Ta nuit</span><p>${st.sleep}, c’est noté. Belle journée.</p></div>`
+      : `<div class="card nuit"><span class="lbl">Ta nuit, en 1 appui</span><div class="nuitb">${SL.map(([t, h]) => `<button data-sl="${h}">${t}</button>`).join('')}</div>
+        <p class="muted sm">Livio regarde ta moyenne sur la semaine, jamais une nuit seule.</p></div>`;
     return `<div class="c-hi"><small>Semaine 3 sur 12 · Découvrir</small><h1>Salut Thomas.</h1></div>
+      ${night}
       <div class="week">${week}</div>
       ${sess}
       ${lastWord.video ? `<div class="card"><span class="lbl">Nouveau · Le retour vidéo de Livio</span>
@@ -569,10 +604,11 @@
       points.unshift({ id: 'pt', who: 'thomas', w: 'Semaine 3', when: 'À l’instant', from: { w: 'Semaine 1', m: thomasStart.m }, to: { m }, k: [1, 0.95], note: 'Je sens que ça bouge au niveau du ventre.' });
       go('progress'); toast('Point envoyé à Livio.');
     };
+    $$('[data-sl]').forEach((b) => (b.onclick = () => { byId.thomas.sl[6] = +b.dataset.sl; st.sleep = b.textContent; keep(); }));
     const snap = $('#snap'); if (snap) snap.onclick = () => {
       if (thomasMeals[0].id === 'tm0') { toast('Ton assiette est déjà chez Livio.'); return; }
       const m = { id: 'tm0', who: 'thomas', meal: 'Déjeuner', day: 'Aujourd’hui', when: 'À l’instant', desc: 'Omelette, épinards, pain complet', pl: 'omelette' };
-      thomasMeals.unshift(m); meals.unshift(m); keep(); toast('Photo envoyée à Livio.');
+      thomasMeals.unshift(m); meals.unshift(m); byId.thomas.mc++; byId.thomas.ml = 'Dernière à l’instant'; keep(); toast('Photo envoyée à Livio.');
     };
     const send = $('#sendFb');
     if (send) send.onclick = () => {
@@ -768,7 +804,15 @@
       <div class="grid3">
         <div class="card"><b>1 liste « À faire »</b><p>Triée pour lui : nouvelles à prendre, vidéos, points du mois, assiettes. Il ouvre une ligne, répond, la ligne disparaît.</p></div>
         <div class="card"><b>5 lignes « Tes coachés »</b><p>Chaque coaché affiche « Tout va bien » ou « À regarder ». Un clic déplie le détail.</p></div>
-        <div class="card"><b>Les alertes, pas les chiffres</b><p>8 jours sans nouvelles, une douleur au-dessus de 5 sur 10, une séance ratée 2 fois : l’appli fait remonter la ligne.</p></div>
+        <div class="card"><b>Les alertes, pas les chiffres</b><p>8 jours sans nouvelles, une douleur au-dessus de 5 sur 10, des nuits sous 6 h en moyenne : l’appli fait remonter la ligne.</p></div>
+      </div>
+      <h2 class="dh">Le suivi de chaque coaché</h2>
+      <p class="muted dp">4 pastilles sous chaque prénom, calculées sur les 7 derniers jours. Vert : ça roule. Sable clair : à surveiller. Sable plein : à relancer.</p>
+      <div class="grid4">
+        <div class="card"><b>Séances</b><p>Faites sur prévues. Une de moins : à surveiller. Deux de moins : à relancer.</p></div>
+        <div class="card"><b>Assiettes</b><p>Photos envoyées. 5 et plus : ça roule. Moins de 2 : à relancer.</p></div>
+        <div class="card"><b>Photos progrès</b><p>Le point du mois. En retard de plus de 3 jours : à relancer.</p></div>
+        <div class="card"><b>Sommeil</b><p>1 appui chaque matin. Moyenne de 7 h et plus : ça roule. Sous 6 h : à relancer.</p></div>
       </div>
       <h2 class="dh">Le trajet d’une vidéo</h2>
       <ol class="flow">${flow.map(([k, who, t, d], i) => `<li class="${k}"><span class="who">${who}</span><b>${i + 1}. ${t}</b><p>${d}</p></li>`).join('')}</ol>
@@ -816,7 +860,7 @@
       <h2 class="dh">Ce que la maquette simule</h2>
       <ul class="sim"><li>Les vidéos sont des silhouettes animées.</li><li>L’enregistrement compte le temps, sans filmer.</li><li>Rien n’est stocké : recharger la page remet tout à zéro.</li><li>Le bouton WhatsApp ouvre un vrai message, sans destinataire.</li></ul>
       <h2 class="dh">À valider avec Livio</h2>
-      <ul class="sim q"><li>Ses coachés acceptent-ils de filmer dans l’appli plutôt que sur WhatsApp ?</li><li>Préfère-t-il prévenir lui-même sur WhatsApp, ou un envoi automatique ?</li><li>Combien de temps garder les vidéos : 12 semaines, puis seulement un avant et un après ?</li><li>Le point du mois : toutes les 4 semaines lui convient ?</li><li>Quels sont ses 15 exercices clés à filmer en premier ?</li></ul>
+      <ul class="sim q"><li>Ses coachés acceptent-ils de filmer dans l’appli plutôt que sur WhatsApp ?</li><li>Préfère-t-il prévenir lui-même sur WhatsApp, ou un envoi automatique ?</li><li>Combien de temps garder les vidéos : 12 semaines, puis seulement un avant et un après ?</li><li>Le point du mois : toutes les 4 semaines lui convient ?</li><li>Quels sont ses 15 exercices clés à filmer en premier ?</li><li>Sommeil : 1 appui le matin lui suffit ? La lecture automatique depuis la montre demande une appli à installer.</li><li>Les seuils des pastilles lui conviennent ?</li></ul>
     </div>`;
   }
 
