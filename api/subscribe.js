@@ -1,4 +1,4 @@
-// Inscription à la lettre : transmet l'email et l'objectif à la base Convex.
+// Page /lettre : enregistre une visite ou une inscription dans la base Convex.
 // Variable attendue dans Vercel : CONVEX_DEPLOY_KEY (l'adresse de la base en est déduite),
 // ou CONVEX_URL (ex. https://xxx.convex.cloud).
 const convexUrl = () => {
@@ -7,18 +7,24 @@ const convexUrl = () => {
   const m = (process.env.CONVEX_DEPLOY_KEY || '').match(/^(?:prod|dev):([a-z0-9-]+)\|/);
   return m ? `https://${m[1]}.convex.cloud` : '';
 };
+const str = (x, max) => (typeof x === 'string' ? x.slice(0, max) : undefined);
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const url = convexUrl();
   if (!url) return res.status(503).json({ error: 'no convex url' });
-  const { email, goal, source } = req.body || {};
-  if (typeof email !== 'string' || email.length > 120) return res.status(400).json({ error: 'bad email' });
+  const b = req.body || {};
+  let path, args;
+  if (b.type === 'view') {
+    path = 'subscribers:view';
+    args = { variant: str(b.variant, 4) || '', source: str(b.source, 40) };
+  } else {
+    if (typeof b.email !== 'string' || b.email.length > 120) return res.status(400).json({ error: 'bad email' });
+    path = 'subscribers:add';
+    args = { email: b.email, variant: str(b.variant, 4), source: str(b.source, 40), test: b.test === true ? true : undefined };
+  }
   try {
-    const r = await fetch(url + '/api/mutation', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ path: 'subscribers:add', format: 'json', args: { email, goal: typeof goal === 'string' ? goal : undefined, source: typeof source === 'string' ? source : 'lien-bio' } }),
-    });
+    const r = await fetch(url + '/api/mutation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path, format: 'json', args }) });
     const data = await r.json().catch(() => ({}));
     if (!r.ok || data.status !== 'success') return res.status(502).json({ error: 'convex' });
     return res.json({ ok: true });
