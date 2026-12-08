@@ -17,6 +17,7 @@
     plate: '<svg viewBox="0 0 24 24"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>',
     photo: '<svg viewBox="0 0 24 24"><path d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 13a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>',
     moon: '<svg viewBox="0 0 24 24"><path d="M14.5 2.5A9.5 9.5 0 1 0 21.5 17 8 8 0 0 1 14.5 2.5z"/></svg>',
+    copy: '<svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"/></svg>',
     up: '<svg viewBox="0 0 24 24"><path d="m16 6 2.3 2.3-4.9 4.9-4-4L2 16.6 3.4 18l6-6 4 4 6.3-6.3L22 12V6z"/></svg>',
   };
   const fig = '<svg viewBox="0 0 100 140" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><g class="mv"><circle cx="50" cy="22" r="11" fill="#fff" stroke="none"/><path d="M50 36v42M50 46 30 66M50 46l20 20M50 78l-16 32M50 78l16 32"/></g><path d="M18 132h64" stroke-opacity=".35"/></svg>';
@@ -205,14 +206,22 @@
   /* ---------- Vue Livio : une liste « À faire », 5 lignes coachés ---------- */
   let ltab = 'today', libFam = 'Tout', libQ = '', fTab = 'msg', cTab = 'lib', openId = null;
   const PRIO = [];
-  const MIN = { msg: 2, news: 2, video: 3, point: 5, meals: 4 };
+  const MIN = { msg: 2, news: 2, video: 3, point: 5, meals: 4, pay: 1, test: 8, build: 10, late: 1, end: 2 };
   const todoIco = { news: ico.wa, video: '', point: '', meal: '' };
   function todos() {
     const L = [];
+    arrList().forEach((a) => {
+      const s = a.steps;
+      if (!s.paid && (a.payClaimed || a.payAge >= 2)) L.push({ type: 'pay', id: 'pay-' + a.id, p: a });
+      if (s.paid && s.quiz && !s.testSent) L.push({ type: 'test', id: 'test-' + a.id, p: a });
+      if (s.testBack && !s.prog) L.push({ type: 'build', id: 'build-' + a.id, p: a });
+      if (a.late >= 3 && !a.nudged && Object.keys(a.A.photos).length < 3) L.push({ type: 'late', id: 'late-' + a.id, p: a });
+    });
     people.filter((p) => convos[p.id].unread).forEach((p) => L.push({ type: 'msg', id: 'c-' + p.id, p }));
     people.filter((p) => p.sig && !p.newsDone && !convos[p.id].unread).forEach((p) => L.push({ type: 'news', id: 'n-' + p.id, p }));
     queue.forEach((v) => L.push({ type: 'video', id: v.id, v, p: byId[v.who] }));
     points.filter((x) => !x.done).forEach((x) => L.push({ type: 'point', id: x.id, x, p: byId[x.who] }));
+    if (!endKarim) L.push({ type: 'end', id: 'end-karim', p: byId.karim });
     if (Object.keys(MW).some((id) => !mealSent[id])) L.push({ type: 'meals', id: 'meals' });
     // L'ordre des coachés est fixé le matin : la liste ne saute pas quand Livio avance
     const who = (t) => (t.p ? t.p.id : '~');
@@ -221,7 +230,7 @@
     return PRIO.flatMap((k) => L.filter((t) => who(t) === k));
   }
   function renderCoach() {
-    if (ltab === 'people' && fTab === 'msg') convos[progP].unread = false;
+    if (ltab === 'people' && fTab === 'msg' && convos[progP]) convos[progP].unread = false;
     $('#coach').innerHTML = `<div class="wrap">
       <div class="lrow"><nav class="lnav"><button data-lt="today" class="${ltab === 'today' ? 'on' : ''}">Aujourd’hui${todos().length ? ` <span class="nb">${todos().length}</span>` : ''}</button><button data-lt="people" class="${ltab === 'people' ? 'on' : ''}">Coachés</button><button data-lt="content" class="${ltab === 'content' ? 'on' : ''}">Contenus</button></nav><button class="recg" id="recg"><i></i>Enregistrer une vidéo</button></div>
       ${({ today: coachToday, people: coachPeople, content: coachContent })[ltab]()}</div>`;
@@ -229,12 +238,25 @@
     $('#recg').onclick = () => pickStudio();
     $$('#coach [data-goprog]').forEach((b) => (b.onclick = () => { progP = b.dataset.goprog; progS = 0; progPh = null; progMenu = -1; ltab = 'people'; fTab = 'prog'; renderCoach(); scrollTo(0, 0); }));
     $$('#coach [data-gomsg]').forEach((b) => (b.onclick = () => { progP = b.dataset.gomsg; ltab = 'people'; fTab = 'msg'; renderCoach(); scrollTo(0, 0); }));
+    $$('#coach [data-goarr]').forEach((b) => (b.onclick = () => { progP = b.dataset.goarr; ltab = 'people'; renderCoach(); scrollTo(0, 0); }));
+    $$('#coach [data-gpt]').forEach((b) => (b.onclick = () => openGpt(b.dataset.gpt)));
+    $$('#coach [data-contract]').forEach((b) => (b.onclick = () => openContract(b.dataset.contract)));
+    $$('#coach [data-paid]').forEach((b) => (b.onclick = () => {
+      const a = ARR[b.dataset.paid], el = b.closest('.td'), f = () => { a.steps.paid = '7 déc.'; answered.unshift(`Paiement reçu · ${a.name}`); };
+      toast(`Paiement noté. ${a.name} passe à l’étape suivante.`);
+      if (el) { el.classList.add('gone'); setTimeout(() => { f(); openId = null; renderCoach(); }, 350); } else { f(); renderCoach(); }
+    }));
     ({ today: bindCoach, people: bindPeople, content: bindContent })[ltab]();
   }
   function coachToday() {
     const L = todos(), watch = people.filter((p) => p.sig).length;
     const head = (t) => {
       const p = t.p;
+      if (t.type === 'pay') return ['<span class="ti eur">€</span>', `Paiement de ${p.name} : reçu ?`, p.payClaimed ? `${p.name} dit avoir payé · ${p.price} à vérifier dans Revolut` : `Lien Revolut envoyé le ${p.steps.payLink} · ${p.price} attendus`];
+      if (t.type === 'test') return [`<span class="ti arr">${ico.dumb}</span>`, `Préparer la séance test de ${p.name}`, 'Paiement et questionnaire reçus · séance proposée, à ajuster'];
+      if (t.type === 'build') return [`<span class="ti arr">${ico.dumb}</span>`, `Construire le programme de ${p.name}`, 'Son retour sur la séance test est arrivé'];
+      if (t.type === 'late') return [`<span class="ti ph">${ico.photo}</span>`, `${p.name} · photos de départ en retard`, `Demandées le ${p.photosAsked} · ${p.late} jours de retard`];
+      if (t.type === 'end') return [`<span class="ti arr">${ico.check}</span>`, `${p.name} · fin de l’accompagnement dans 27 jours`, 'Le dimanche 3 janvier · propose-lui la suite'];
       if (t.type === 'news') return [`<span class="ti news">${ico.wa}</span>`, `Prendre des nouvelles de ${p.name}`, p.sig.t];
       if (t.type === 'video') return [`<span class="ti vid"></span>`, `${p.name} · ${t.v.ex}`, `Vidéo · ${t.v.when} · « ${t.v.note} »`];
       if (t.type === 'point') return [`<span class="ti pt">${body('Face', t.x.k[1])}</span>`, `${p.name} · Point du mois`, `${t.x.w} · 3 photos, poids, 5 mesures`];
@@ -245,7 +267,7 @@
     const mins = L.reduce((n, t) => n + MIN[t.type], 0), nd = answered.length;
     const gid = (t) => (t.p ? t.p.id : '~');
     const rows = L.map((t, n) => { const [i, a, b] = head(t), g = gid(t), grp = L.filter((x) => gid(x) === g);
-      return (!n || gid(L[n - 1]) !== g ? `<p class="tdg">${t.p ? `<span class="av xs" style="background:${t.p.col}">${t.p.name[0]}</span>${t.p.name}` : 'Pour tous'}<small>${grp.length} chose${grp.length > 1 ? 's' : ''} · ${grp.reduce((m, x) => m + MIN[x.type], 0)} min</small></p>` : '') + `<article class="td t-${t.type}${t.id === openId ? ' open' : ''}" data-id="${t.id}">
+      return (!n || gid(L[n - 1]) !== g ? `<p class="tdg">${t.p ? `<span class="av xs" style="background:${t.p.col}">${t.p.name[0]}</span>${t.p.name}${ARR[t.p.id] ? '<em class="arrt">Arrivée</em>' : ''}` : 'Pour tous'}<small>${grp.length} chose${grp.length > 1 ? 's' : ''} · ${grp.reduce((m, x) => m + MIN[x.type], 0)} min</small></p>` : '') + `<article class="td t-${t.type}${t.id === openId ? ' open' : ''}" data-id="${t.id}">
       <button class="th">${i}<span class="tt"><b>${esc(a)}</b><small>${esc(b)}</small></span><span class="mn">${MIN[t.type]} min</span>${ico.chev}</button><div class="tb2">${todoBody(t)}</div></article>`; }).join('');
     const roster = [...people].sort((x, y) => !!y.sig - !!x.sig).map((p) => `<div class="pr" data-p="${p.id}">
       <button class="prh"><span class="av sm" style="background:${p.col}">${p.name[0]}</span><span class="tt"><b>${p.name}</b><small class="trkm">${trkMini(p)}<span>Semaine ${p.week}${p.isNew ? ' · nouvelle' : ''}</span></small></span>
@@ -263,13 +285,25 @@
         <section><div class="h2"><h2>À faire</h2><span>Une chose à la fois.</span></div>
           <div class="todo">${rows || '<div class="empty"><b>Tout est fait.</b>Les prochaines demandes arrivent ici.</div>'}</div>
           ${answered.length ? `<details class="done-d"><summary>Fait aujourd’hui · ${answered.length}</summary><ul class="done-list">${answered.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}</section>
-        <aside><div class="h2"><h2>Tes coachés</h2><span>${watch ? watch + ' à regarder' : 'Tout va bien'}</span></div><div class="roster2">${roster}</div>
+        <aside>${arrBlock()}<div class="h2"><h2>Tes coachés</h2><span>${watch ? watch + ' à regarder' : 'Tout va bien'}</span></div><div class="roster2">${roster}</div>
           <p class="legend"><span><i class="ok">${ico.dumb}</i>Séances</span><span><i class="ok">${ico.plate}</i>Assiettes</span><span><i class="ok">${ico.photo}</i>Photos</span><span><i class="ok">${ico.moon}</i>Sommeil</span></p>
           <p class="legend k"><span><i class="ok"></i>Ça roule</span><span><i class="mid"></i>À surveiller</span><span><i class="low"></i>À relancer</span></p></aside>
       </div>`;
   }
   function todoBody(t) {
     const p = t.p;
+    if (t.type === 'pay') return `${stepper(p)}<p class="muted sm">${p.payClaimed ? `${p.name} a appuyé sur « J’ai payé ». ` : ''}Compte Revolut perso : regarde ton appli Revolut. Avec un compte Business, cette case se cochera toute seule.</p>
+      <div class="acts" style="margin-top:10px"><button class="btn dark" data-paid="${p.id}">${ico.check}Oui, ${p.price} reçus</button><button class="btn" data-goarr="${p.id}">Voir sa fiche</button></div>
+      ${p.payNudged ? '<p class="muted sm" style="margin-top:10px">Message envoyé aujourd’hui.</p>' : `<details class="vocal"><summary>Pas encore reçu ? Lui écrire</summary><div class="reply"><textarea class="nmsg">Hey ${p.name} ! Petit point paiement : le lien Revolut est juste au-dessus dans notre discussion. Dis-moi si quelque chose bloque.</textarea><button class="btn dark wa2" data-nudge="${t.id}">${ico.wa}Envoyer sur WhatsApp</button></div></details>`}`;
+    if (t.type === 'test') { const A = p.A, pn = painOf(A); return `<dl class="kv"><dt>Objectif</dt><dd>${esc(goalTxt(A))}</dd><dt>Matériel</dt><dd>${esc(eqTxt(A))}</dd>${pn ? `<dt>À surveiller</dt><dd class="warn">${esc(pn)}</dd>` : ''}</dl>
+      <button class="btn dark wide" data-goarr="${p.id}" style="margin-top:10px">Ouvrir sa séance test</button>`; }
+    if (t.type === 'build') return `${backHtml(p)}<button class="btn dark wide" data-goarr="${p.id}">Ouvrir sa fiche</button>`;
+    if (t.type === 'late') return `<p class="muted sm">Photos demandées le ${p.photosAsked}, avec son questionnaire. ${p.name} reçoit seulement les rappels que tu envoies.</p>
+      <textarea class="nmsg">Hey ${p.name} ! Petit rappel pour tes 3 photos de départ : 2 minutes, dans l’appli. Dans 12 semaines, tu seras contente de les avoir.</textarea>
+      <div class="acts"><button class="btn dark wa2" data-nudge="${t.id}">${ico.wa}Envoyer sur WhatsApp</button><button class="btn" data-skip="${t.id}">Je laisse passer</button></div>`;
+    if (t.type === 'end') return `<p class="muted sm">12 semaines, du ${CT.karim[0]} au ${CT.karim[1]}. Payé le ${CT.karim[2]}</p>
+      <textarea class="nmsg">Hey Karim ! On arrive au bout de tes 12 semaines le 3 janvier. Quel chemin depuis octobre. On se cale 15 minutes cette semaine pour parler de la suite ?</textarea>
+      <div class="acts"><button class="btn dark wa2" data-nudge="${t.id}">${ico.wa}Envoyer sur WhatsApp</button><button class="btn" data-contract="karim">Voir son contrat</button></div>`;
     if (t.type === 'news') return `<p class="muted">${esc(p.sig.d)}</p><p class="quote">« ${esc(p.quote)} »</p>
       <textarea class="nmsg">${esc(p.msg)}</textarea>
       <div class="acts"><button class="btn dark wa2" data-write="${p.id}">${ico.wa}Écrire depuis l’appli</button><button class="btn" data-news="${p.id}">C’est fait</button></div>
@@ -342,6 +376,15 @@
     });
     $$('[data-write]').forEach((b) => (b.onclick = () => { const id = b.dataset.write; msgDraft[id] = $('.nmsg', b.closest('.td')).value; progP = id; ltab = 'people'; fTab = 'msg'; renderCoach(); scrollTo(0, 0); }));
     $$('[data-news]').forEach((b) => (b.onclick = () => { const p = byId[b.dataset.news]; done(b.closest('.td'), `Nouvelles prises · ${p.name}`, () => (p.newsDone = true)); }));
+    $$('[data-nudge]').forEach((b) => (b.onclick = () => {
+      const id = b.dataset.nudge, el = b.closest('.td'), x = $('.nmsg', el).value.trim(), k = id.split('-')[0], pid = id.slice(k.length + 1), w = ARR[pid] || byId[pid];
+      if (!x) { toast('Écris un mot à ' + w.name + '.'); return; }
+      toast(`Envoyé sur WhatsApp à ${w.name}.`);
+      if (k === 'pay') { w.payNudged = true; renderCoach(); return; }
+      if (convos[pid]) convos[pid].m.push({ f: 'l', x, at: 'À l’instant' });
+      done(el, k === 'late' ? `Rappel photos · ${w.name}` : `Fin d’accompagnement · ${w.name}`, () => { if (k === 'late') w.nudged = true; else endKarim = true; });
+    }));
+    $$('[data-skip]').forEach((b) => (b.onclick = () => { const w = ARR[b.dataset.skip.slice(5)]; done(b.closest('.td'), `Photos de ${w.name} : plus tard`, () => (w.nudged = true)); }));
     $$('[data-cmp]').forEach((b) => (b.onclick = () => openCompare(queue.find((x) => x.id === b.dataset.cmp))));
     $$('[data-point]').forEach((b) => (b.onclick = () => openPoint(points.find((x) => x.id === b.dataset.point))));
   }
@@ -588,7 +631,10 @@
     };
   }
 
+  const ppsNav = () => `<nav class="pps">${people.map((x) => `<button data-pp="${x.id}" class="${x.id === progP ? 'on' : ''}"><i class="av sm" style="background:${x.col}">${x.name[0]}</i><span><b>${x.name}</b><small>Semaine ${x.week} sur 12</small></span>${x.sig || convos[x.id].unread ? '<em class="dot"></em>' : ''}</button>`).join('')}
+    <span class="ppsep">Arrivées</span>${arrList().map((x) => `<button data-pp="${x.id}" class="arrb ${x.id === progP ? 'on' : ''}"><i class="av sm" style="background:${x.col}">${x.name[0]}</i><span><b>${x.name}</b><small>Arrivée · ${nDone(x)} sur 5</small></span>${todos().some((t) => t.p && t.p.id === x.id) ? '<em class="dot"></em>' : ''}</button>`).join('')}</nav>`;
   function coachPeople() {
+    if (ARR[progP]) return ppsNav() + arrFiche(ARR[progP]);
     const p = byId[progP], pr = PG[progP], c = convos[progP];
     const ups = pr.S.flatMap((x) => x.rows.filter((r) => r.up).map((r) => [x.k, r]));
     const body = fTab === 'msg' ? coachMsg() : fTab === 'prog' ? coachProg() : `<div class="sv1">
@@ -598,10 +644,12 @@
         <section><h3>En bref</h3><dl class="kv">
           <dt>Progressions validées</dt><dd>${ups.length ? ups.map(([k, r]) => `${esc(r.n)} : ${esc(r.up)} la prochaine fois`).join('<br>') : 'Aucune cette semaine'}</dd>
           <dt>Point du mois</dt><dd>${esc(p.ph.v)}${p.ph.d ? ' · ' + esc(p.ph.d) : ''}</dd>
-          <dt>Matériel</dt><dd>${esc(EQ[p.id])}</dd></dl></section>
+          <dt>Matériel</dt><dd>${esc(EQ[p.id])}</dd>
+          <dt>Accompagnement</dt><dd>12 semaines, du ${CT[p.id][0]} au ${CT[p.id][1]} · payé le ${CT[p.id][2]} · <button class="lnk" data-contract="${p.id}">Voir le contrat</button></dd></dl></section>
       </div>`;
-    return `<nav class="pps">${people.map((x) => `<button data-pp="${x.id}" class="${x.id === progP ? 'on' : ''}"><i class="av sm" style="background:${x.col}">${x.name[0]}</i><span><b>${x.name}</b><small>Semaine ${x.week} sur 12</small></span>${x.sig || convos[x.id].unread ? '<em class="dot"></em>' : ''}</button>`).join('')}</nav>
+    return `${ppsNav()}
       <div class="fh"><span class="av" style="background:${p.col}">${p.name[0]}</span><div class="tt"><h1>${p.name}</h1><small>${p.age} ans · ${esc(p.job)} · Semaine ${p.week} sur 12 · ${pr.S.length} séances par semaine</small></div>
+        <button class="btn sm gptb" data-gpt="${p.id}">${ico.copy}Copier pour ChatGPT</button>
         ${p.sig ? `<div class="sig ${p.sig.tone}"><b>${esc(p.sig.t)}</b>${esc(p.sig.d)}</div>` : ''}</div>
       <nav class="lnav sm ftab"><button data-ft="msg" class="${fTab === 'msg' ? 'on' : ''}">Échanges${c.unread ? ' <span class="nb">1</span>' : ''}</button><button data-ft="prog" class="${fTab === 'prog' ? 'on' : ''}">Programme</button><button data-ft="suivi" class="${fTab === 'suivi' ? 'on' : ''}">Suivi</button></nav>
       ${body}`;
@@ -609,6 +657,7 @@
   function bindPeople() {
     $$('[data-pp]').forEach((b) => (b.onclick = () => { if (fTab === 'msg' && $('#mtx')) msgDraft[progP] = $('#mtx').value; progP = b.dataset.pp; progS = 0; progPh = null; progMenu = -1; renderCoach(); }));
     $$('#coach [data-ft]').forEach((b) => (b.onclick = () => { fTab = b.dataset.ft; renderCoach(); }));
+    if (ARR[progP]) { bindArr(); return; }
     ({ msg: bindMsg, prog: bindProg, suivi: () => {} })[fTab]();
   }
   function coachContent() {
@@ -745,6 +794,424 @@
     };
   }
 
+  /* ---------- Arrivées : contrat, paiement, questionnaire, séance test, programme ----------
+     Après le closing, Livio envoie 1 seul lien. Le coaché accepte, paie, répond.
+     L'appli range tout et propose une séance test. Livio ajuste et envoie. */
+  const EQUIP = [
+    ['Barres et suspensions', ['Barre de traction', 'Anneaux', 'Barres parallèles', 'Parallettes', 'Espalier', 'Sangles TRX', 'Barre basse']],
+    ['Poids libres', ['Haltères fixes', 'Haltères réglables', 'Barre et disques', 'Barre EZ', 'Kettlebells', 'Ceinture de lest', 'Gilet lesté', 'Sac de sable', 'Médecine ball', 'Slam ball', 'Poids de cheville']],
+    ['Bancs et racks', ['Banc plat', 'Banc inclinable', 'Rack à squat', 'Banc à lombaires', 'GHD', 'Banc nordic', 'Box de saut', 'Landmine']],
+    ['Machines', ['Poulie', 'Presse à cuisses', 'Hack squat', 'Smith machine', 'Leg extension', 'Leg curl', 'Tirage vertical', 'Chaise à abdos']],
+    ['Petit matériel', ['Élastiques', 'Mini-bandes', 'Swiss ball', 'Balle à serrer', 'Rouleau de massage', 'Roue abdominale', 'Corde à sauter', 'Step', 'Tapis', 'Bâton']],
+    ['Cardio', ['Rameur', 'Vélo', 'Tapis de course', 'Assault bike', 'SkiErg']],
+  ];
+  const GYM = ['Barre de traction', 'Barres parallèles', 'Haltères fixes', 'Barre et disques', 'Barre EZ', 'Kettlebells', 'Médecine ball', 'Banc plat', 'Banc inclinable', 'Rack à squat', 'Banc à lombaires', 'Box de saut',
+    'Poulie', 'Presse à cuisses', 'Smith machine', 'Leg extension', 'Leg curl', 'Tirage vertical', 'Chaise à abdos', 'Élastiques', 'Swiss ball', 'Rouleau de massage', 'Tapis', 'Rameur', 'Vélo', 'Tapis de course'];
+  const LIEUX = ['Salle', 'Maison', 'Extérieur'];
+  const MOVES = ['Squat', 'Soulevé de terre', 'Tractions', 'Fentes', 'Dips', 'Pompes'];
+  const DEFR = { Squat: 10, 'Soulevé de terre': 8, Tractions: 4, Fentes: 10, Dips: 5, Pompes: 8 };
+  const LVL = ['Jamais', 'Je débute', 'À l’aise'];
+  const GOALS = ['Réussir un mouvement', 'Gagner en force', 'Prendre du muscle', 'Perdre du gras', 'Avoir plus d’énergie', 'Bouger sans douleur'];
+  const ZONES = ['Épaules', 'Bras', 'Pectoraux', 'Dos', 'Abdos', 'Fessiers', 'Cuisses', 'Mollets'];
+  const LIKES = ['Tractions', 'Pompes', 'Dips', 'Squat', 'Fentes', 'Gainage', 'Course', 'Burpees', 'Sauts', 'Mobilité'];
+  const PAINZ = ['Épaule', 'Coude', 'Poignet', 'Dos', 'Hanche', 'Genou', 'Cheville', 'Autre'];
+  const OSTEPS = [['contract', 'Contrat'], ['paid', 'Paiement'], ['quiz', 'Questionnaire'], ['test', 'Séance test'], ['prog', 'Programme']];
+  const VTX = {
+    call: 'En vrai, je veux surtout retrouver de la force et ne plus avoir mal au dos au travail.',
+    pain: 'Le bas du dos tire quand je reste assise longtemps. Mon kiné m’a dit de bouger plus, pas de contre-indication.',
+    first: 'L’entraînement, parce que c’est ce qui me motive le plus.',
+    more: 'Je suis un peu stressée de reprendre, ça fait 2 ans. Mais super motivée.',
+  };
+  const newA = () => ({ call: '', callOk: '', callFix: '', goals: [], zones: {}, since: '', mv: {}, days: '', dur: '', where: [], eq: {}, eqOther: '', pain: '', painZ: [], painTxt: '', likes: {},
+    meals: '', bk: '', fast: '', hunger: '', diet: [], bed: '', wake: '', rest: '', first: '', voice: {}, voiceTx: {}, photos: {}, photosLater: false, more: '' });
+  const ARR = {
+    nora: { id: 'nora', name: 'Nora', age: 27, job: 'Graphiste, Nantes', col: '#9A7A6E', plan: '12 semaines · 3 séances par semaine', price: '390 €', start: 'lundi 14 décembre', end: 'dimanche 7 mars',
+      steps: { contract: '2 déc.', payLink: '2 déc.', paid: '3 déc.', quiz: '4 déc.', testSent: null, testBack: null, prog: null }, quizAt: 5, photosAsked: '4 déc.', late: 3,
+      back: { feel: 'Kiffé', liked: 'Les tractions à l’élastique', less: 'Le squat sur box, un peu facile', diff: 'Juste bien', word: 'Le roumain au kettlebell, je sens enfin mes ischios. Le genou a tenu.' },
+      A: Object.assign(newA(), {
+        call: 'Faire ta première traction stricte d’ici 12 semaines. Te sentir forte et à l’aise dans ton corps.', callOk: 'C’est ça',
+        goals: ['Réussir un mouvement', 'Gagner en force', 'Avoir plus d’énergie'], zones: { Dos: 'dev', Épaules: 'dev', Fessiers: 'dev', Mollets: 'keep' }, since: 'Moins de 6 mois',
+        mv: { Squat: { lv: 'Je débute', reps: 10, w: 'Charge', kg: '12' }, 'Soulevé de terre': { lv: 'Jamais' }, Tractions: { lv: 'Je débute', reps: 4, w: 'Élastique' },
+          Fentes: { lv: 'À l’aise', reps: 10, w: 'Poids du corps' }, Dips: { lv: 'Jamais' }, Pompes: { lv: 'Je débute', reps: 6, w: 'Poids du corps' } },
+        days: '3', dur: '1 h', where: ['Maison', 'Extérieur'], eq: { Maison: ['Barre de traction', 'Élastiques', 'Kettlebells', 'Tapis'], Extérieur: ['Barres parallèles', 'Barre basse'] }, eqOther: 'Kettlebell de 12 kg',
+        pain: 'Oui', painZ: ['Genou'], painTxt: 'Genou gauche, gêne légère en descendant les escaliers.', likes: { Tractions: 'like', Gainage: 'like', Course: 'no', Burpees: 'no' },
+        meals: '3', bk: 'Parfois', fast: 'Non', hunger: 'Forte par moments', diet: ['Rien de particulier'], bed: 'Minuit', wake: '7 h', rest: 'Bof', first: 'L’entraînement',
+        voice: { more: '0:38' }, voiceTx: { more: 'Je travaille toute la journée sur écran, j’ai souvent le haut du dos raide le soir.' } }) },
+    sofia: { id: 'sofia', name: 'Sofia', age: 33, job: 'Juriste, Bordeaux', col: '#7E8A6F', plan: '12 semaines · 3 séances par semaine', price: '390 €', start: 'lundi 21 décembre', end: 'dimanche 14 mars',
+      steps: { contract: '5 déc.', payLink: '5 déc.', paid: null, quiz: null, testSent: null, testBack: null, prog: null }, quizAt: 0, payClaimed: false, payAge: 2,
+      back: { feel: 'Kiffé', liked: 'Les pompes, j’en ai fait 6 !', less: 'Le gainage, dur', diff: 'Juste bien', word: 'Le dos va bien, je n’ai rien senti.' },
+      A: Object.assign(newA(), { call: 'Retrouver de la force après 2 ans sans sport. Réussir 10 pompes d’affilée.' }) },
+  };
+  const arrList = () => Object.values(ARR);
+  // Contrats des coachés en cours : début, fin, payé le
+  const CT = { camille: ['26 oct.', '17 janv.', '26 oct.'], thomas: ['23 nov.', '14 févr.', '22 nov.'], julien: ['9 nov.', '31 janv.', '8 nov.'], karim: ['12 oct.', '3 janv.', '11 oct.'], lea: ['30 nov.', '21 févr.', '28 nov.'] };
+  const gptLast = { camille: 'jeudi 3 décembre', thomas: 'vendredi 4 décembre', julien: 'lundi 30 novembre', karim: 'mercredi 2 décembre', lea: 'samedi 5 décembre', nora: 'jeudi 3 décembre' };
+  let endKarim = false;
+
+  const isDone = (a) => ({ contract: !!a.steps.contract, paid: !!a.steps.paid, quiz: !!a.steps.quiz, test: !!a.steps.testBack, prog: !!a.steps.prog });
+  const nDone = (a) => Object.values(isDone(a)).filter(Boolean).length;
+  function stepSub(a) {
+    const s = a.steps;
+    return {
+      contract: s.contract ? `Accepté le ${s.contract}` : 'Envoyé',
+      paid: s.paid ? `Reçu le ${s.paid}` : a.payClaimed ? 'Payé selon elle · à vérifier' : `Lien envoyé le ${s.payLink}`,
+      quiz: s.quiz ? `Rempli le ${s.quiz}` : a.quizAt ? `En cours · étape ${a.quizAt} sur 5` : 'Pas commencé',
+      test: s.testBack ? `Faite le ${s.testBack}` : s.testSent ? `Envoyée le ${s.testSent}` : s.paid && s.quiz ? 'À préparer' : 'Après paiement et questionnaire',
+      prog: s.prog ? `Créé le ${s.prog}` : 'Après la séance test',
+    };
+  }
+  function arrNow(a) {
+    const s = a.steps;
+    if (!s.paid) return a.payClaimed ? 'Paiement à vérifier' : 'Paiement attendu';
+    if (!s.quiz) return a.quizAt ? `Questionnaire · étape ${a.quizAt} sur 5` : 'Questionnaire pas commencé';
+    if (!s.testSent) return 'Séance test à préparer';
+    if (!s.testBack) return 'Séance test envoyée';
+    if (!s.prog) return 'Programme à construire';
+    return `Prête · démarre le ${a.start}`;
+  }
+  const arrBlock = () => `<div class="h2"><h2>Arrivées</h2><span>${arrList().filter((a) => !a.steps.prog).length} en cours</span></div>
+    <div class="roster2 arrl">${arrList().map((a) => `<button class="arow" data-goarr="${a.id}"><span class="av sm" style="background:${a.col}">${a.name[0]}</span><span class="tt"><b>${a.name}</b><small>${esc(arrNow(a))}</small></span>${odots(a)}</button>`).join('')}</div>`;
+  const stepper = (a) => { const d = isDone(a), sub = stepSub(a), cur = OSTEPS.findIndex(([k]) => !d[k]);
+    return `<ol class="onb">${OSTEPS.map(([k, t], i) => `<li class="${d[k] ? 'ok' : i === cur ? 'cur' : ''}"><i>${d[k] ? ico.check : i + 1}</i><b>${t}</b><small>${esc(sub[k])}</small></li>`).join('')}</ol>`; };
+  const odots = (a) => { const d = isDone(a); return `<span class="odots">${OSTEPS.map(([k]) => `<i class="${d[k] ? 'on' : ''}"></i>`).join('')}</span>`; };
+
+  // Textes courts tirés des réponses
+  const has = (A, x) => Object.values(A.eq).some((l) => l.includes(x));
+  const goalTxt = (A) => A.goals.length ? A.goals.join(' · ') : 'Pas répondu';
+  const eqTxt = (A) => { const all = [...new Set(Object.values(A.eq).flat())]; return all.length ? `${A.where.join(' et ')} : ${all.slice(0, 5).join(', ')}${all.length > 5 ? ` et ${all.length - 5} autres` : ''}` : 'Pas répondu'; };
+  const painOf = (A) => A.pain === 'Oui' ? `${A.painZ.join(', ') || 'Douleur'}${A.painTxt ? ' · ' + A.painTxt : ''}` : '';
+  const mvTxt = (x) => !x.lv ? '·' : x.lv === 'Jamais' ? 'Jamais pratiqué' : `${x.lv} · ${x.reps || '?'} rép. · ${x.w === 'Charge' ? (x.kg ? x.kg + ' kg' : 'avec charge') : (x.w || 'Poids du corps').toLowerCase()}${x.pain ? ' · gêne' : ''}`;
+
+  // La séance test proposée : son matériel, son niveau, ses douleurs
+  function genTest(a) {
+    const A = a.A, lv = (m) => (A.mv[m] || {}).lv || 'Jamais', rp = (m) => (A.mv[m] || {}).reps || DEFR[m], pz = A.pain === 'Oui' ? A.painZ : [];
+    const kb = has(A, 'Kettlebells') ? 'au kettlebell' : has(A, 'Haltères fixes') || has(A, 'Haltères réglables') ? 'aux haltères' : null;
+    const R = [];
+    if (has(A, 'Barre de traction') || has(A, 'Anneaux')) {
+      if (lv('Tractions') === 'À l’aise') R.push(['Traction stricte', `3 × ${Math.max(2, rp('Tractions') - 2)}`, `Tractions à l’aise : ${rp('Tractions')} rép., on garde de la marge`]);
+      else if (has(A, 'Élastiques')) R.push(['Traction à l’élastique', `3 × ${Math.max(4, rp('Tractions'))}`, 'Tractions en débutant : l’élastique donne l’amplitude complète']);
+      else R.push(['Traction négative', '3 × 3', 'Sans élastique : on travaille la descente, 5 secondes']);
+    } else if (has(A, 'Barre basse') || has(A, 'Sangles TRX')) R.push(['Traction australienne', '3 × 8', 'Pas de barre haute : on tire sous la barre basse']);
+    else if (kb) R.push([`Rowing ${kb}`, '3 × 10', 'Pas de barre : on tire avec la charge']);
+    else R.push(['Tirage à l’élastique', '3 × 12', 'Peu de matériel : l’élastique suffit pour démarrer']);
+    if (pz.includes('Genou')) R.push(['Squat sur box', '3 × 10', 'Genou signalé : profondeur contrôlée par la box']);
+    else if (has(A, 'Rack à squat') && has(A, 'Barre et disques') && lv('Squat') === 'À l’aise') R.push(['Squat à la barre', '3 × 8', 'Squat à l’aise et un rack : on charge la barre']);
+    else if (kb) R.push([`Squat gobelet ${kb}`, '3 × 10', has(A, 'Rack à squat') ? 'On apprend le geste avant la barre' : 'Pas de rack : gobelet, simple et sûr']);
+    else R.push(['Squat au poids du corps', '3 × 12', 'Sans charge : tempo lent, 4 secondes']);
+    if (pz.includes('Dos')) R.push(['Pont fessier', '3 × 12', 'Dos signalé : on commence au sol']);
+    else if (has(A, 'Barre et disques') && lv('Soulevé de terre') !== 'Jamais') R.push(['Soulevé de terre roumain à la barre', '3 × 8', 'Déjà pratiqué : on reprend à la barre']);
+    else if (kb) R.push([`Soulevé de terre roumain ${kb}`, '3 × 10', lv('Soulevé de terre') === 'Jamais' ? '1re fois : on apprend la charnière, charge légère' : 'Charnière avec son matériel']);
+    else R.push(['Pont fessier', '3 × 12', 'Sans charge : on apprend à pousser avec les hanches']);
+    if (pz.includes('Épaule') || pz.includes('Coude')) R.push(['Pompes mains surélevées', '3 × 8', 'Épaule ou coude signalé : angle plus doux']);
+    else if ((has(A, 'Barres parallèles') || has(A, 'Anneaux')) && lv('Dips') === 'À l’aise') R.push(['Dips', `3 × ${Math.max(3, rp('Dips') - 2)}`, 'Dips à l’aise et des barres : on garde de la marge']);
+    else if (lv('Pompes') === 'Jamais') R.push(['Pompes mains surélevées', '3 × 8', '1re fois : mains sur un banc ou une chaise']);
+    else R.push(['Pompes', `3 × ${Math.max(4, rp('Pompes') - 1)}`, `Pompes : ${rp('Pompes')} rép. aujourd’hui, on garde 1 de marge`]);
+    R.push(lv('Tractions') === 'À l’aise' && lv('Pompes') === 'À l’aise' ? ['Hollow body', '3 × 25 s', 'Bon niveau : gainage plus exigeant'] : ['Planche', '3 × 30 s', 'Gainage de base']);
+    if (Object.values(A.voiceTx).some((t) => /dos/i.test(t)) && !pz.includes('Dos')) R.push(['Rotation thoracique', '2 × 8 par côté', 'Haut du dos raide le soir : dit dans son vocal']);
+    return R.map(([n, sr, why]) => ({ n, sr, why }));
+  }
+
+  function briefHtml(a) {
+    const A = a.A, s = a.steps, nr = '<span class="nr">Pas répondu</span>';
+    if (!s.quiz) return `<section class="card ob-brief"><div class="obh"><span class="lbl">Ce qu’il faut savoir sur ${a.name}</span></div>
+      <p class="muted sm">Ses réponses arrivent ici dès qu’elle envoie son questionnaire.${a.quizAt ? ` Elle en est à l’étape ${a.quizAt} sur 5.` : ''}</p>
+      <dl class="kv"><dt>Ce qu’on s’est dit</dt><dd>« ${esc(A.call)} »<br><small class="muted">Notes Fathom du closing</small></dd></dl></section>`;
+    const zd = ZONES.filter((z) => A.zones[z] === 'dev'), zk = ZONES.filter((z) => A.zones[z] === 'keep');
+    const like = LIKES.filter((k) => A.likes[k] === 'like'), no = LIKES.filter((k) => A.likes[k] === 'no');
+    const daily = [A.meals && `${A.meals} repas`, A.bk && `petit-déj : ${A.bk.toLowerCase()}`, A.fast && A.fast !== 'Non' && A.fast.toLowerCase().replace('oui', 'saute des repas'), A.hunger && `faim : ${A.hunger.toLowerCase()}`,
+      A.diet.filter((x) => x !== 'Rien de particulier').join(', ')].filter(Boolean).join(' · ');
+    const sleep = A.bed || A.wake ? `Coucher ${A.bed || '?'}, lever ${A.wake || '?'}${A.rest ? `, au réveil : ${A.rest.toLowerCase()}` : ''}` : '';
+    const lvRows = MOVES.map((m) => { const x = A.mv[m] || {}; return `<tr><td>${m}</td><td><span class="lvb ${x.lv === 'À l’aise' ? 'hi' : x.lv === 'Je débute' ? 'mid' : ''}">${x.lv || '·'}</span></td><td>${x.lv && x.lv !== 'Jamais' ? esc(mvTxt(x).split(' · ').slice(1).join(' · ')) : ''}</td></tr>`; }).join('');
+    const eq = A.where.length ? A.where.map((l) => `<div class="eql"><small>${l}</small><div>${(A.eq[l] || []).map((x) => `<span class="chip">${esc(x)}</span>`).join('') || nr}</div></div>`).join('') : nr;
+    const vocals = Object.keys(A.voiceTx).map((k) => `<p class="lastm"><small>Son vocal · ${A.voice[k]} · transcrit</small>« ${esc(A.voiceTx[k])} »</p>`).join('');
+    const nph = Object.keys(A.photos).length;
+    return `<section class="card ob-brief"><div class="obh"><span class="lbl">Ce qu’il faut savoir sur ${a.name}</span><small class="muted">Questionnaire du ${s.quiz}</small></div>
+      ${A.pain === 'Oui' ? `<div class="sig brume"><b>À surveiller : ${esc(A.painZ.join(', ') || 'une douleur')}</b>${esc(A.painTxt || 'Sans précision.')}</div>` : ''}
+      <dl class="kv">
+        <dt>Ce qu’on s’est dit</dt><dd>« ${esc(A.call)} » ${A.callOk === 'C’est ça' ? '<span class="chip ok">confirmé</span>' : A.callOk === 'Je corrige' ? `<br>Corrigé : « ${esc(A.callFix || A.voiceTx.call || '')} »` : ''}</dd>
+        <dt>Objectifs</dt><dd>${A.goals.length ? `<b>1. ${esc(A.goals[0])}</b>${A.goals.slice(1).map((g, i) => `<br>${i + 2}. ${esc(g)}`).join('')}` : nr}</dd>
+        <dt>Zones</dt><dd>${zd.length ? 'À développer : ' + zd.join(', ') : ''}${zd.length && zk.length ? '<br>' : ''}${zk.length ? 'À maintenir : ' + zk.join(', ') : ''}${zd.length || zk.length ? '' : 'Aucune préférence'}</dd>
+        <dt>Cadre</dt><dd>${A.days ? `${A.days} jours par semaine` : nr}${A.dur ? ' · ' + A.dur : ''}${A.since ? `<br>S’entraîne depuis : ${A.since.toLowerCase()}` : ''}</dd>
+        <dt>Aime · évite</dt><dd>${like.length ? '♥ ' + like.join(', ') : '·'}${no.length ? `<br>✕ ${no.join(', ')}` : ''}</dd>
+        <dt>Quotidien</dt><dd>${daily || nr}${sleep ? `<br>${sleep}` : ''}</dd>
+        <dt>Commencer par</dt><dd><b>${esc(A.first || '·')}</b></dd>
+        <dt>Photos de départ</dt><dd>${nph >= 3 ? 'Faites' : A.photosLater || a.photosAsked ? `<span class="warn">À faire</span>${a.late ? ` · ${a.late} jours de retard` : ''}` : nr}</dd>
+      </dl>
+      <span class="lbl sub2">Son niveau</span><table class="lvt">${lvRows}</table>
+      <span class="lbl sub2">Son matériel</span>${eq}${A.eqOther ? `<p class="muted sm">Autre : ${esc(A.eqOther)}</p>` : ''}
+      ${vocals ? `<span class="lbl sub2">Ses vocaux</span>${vocals}` : ''}${A.more ? `<p class="lastm"><small>Son mot</small>« ${esc(A.more)} »</p>` : ''}</section>`;
+  }
+
+  function testHtml(a) {
+    const s = a.steps;
+    if (!s.paid || !s.quiz) return `<section class="card ob-test"><span class="lbl">Séance test</span><p class="muted sm">Proposée ici dès que le paiement et le questionnaire sont là. Elle part de son matériel, son niveau et ses douleurs.</p></section>`;
+    if (!a.test) a.test = genTest(a);
+    const edit = !s.testSent;
+    return `<section class="card ob-test"><div class="obh"><span class="lbl">Séance test · full body · ≈ 45 min</span>${edit ? '<small class="muted">Proposée, à ajuster</small>' : `<small class="muted">Envoyée le ${s.testSent}</small>`}</div>
+      <p class="tl0">Échauffement · 8 min</p>
+      <ol class="tl2">${a.test.map((r, i) => `<li><span class="tt"><b>${esc(r.n)}</b><small>${esc(r.why)}</small></span><em>${esc(r.sr)}</em>
+        ${edit ? `<span class="tla"><button class="lnk" data-tsw="${i}">Changer</button><button class="lnk" data-trm="${i}">Retirer</button></span>` : ''}</li>`).join('')}</ol>
+      <p class="tl0">Mobilité de fin · 6 min</p>
+      ${edit ? `<div class="acts"><button class="btn sm" id="tAdd">+ Ajouter un exercice</button><button class="btn sm ${a.lvRec ? 'rec' : ''}" id="tVoc">${a.lvRec ? ico.stop + 'Appuie pour arrêter' : a.lvVoice ? ico.check + `Ton vocal · ${a.lvVoice}` : ico.mic + `Un vocal pour ${a.name}`}</button></div>` : ''}
+      <p class="muted sm">Chaque exercice nouveau arrive avec ta démo, tes consignes et les erreurs fréquentes.</p></section>`;
+  }
+
+  const contractCard = (a) => `<section class="card ob-ct"><span class="lbl">Contrat</span>
+      <dl class="kv"><dt>Formule</dt><dd>${a.plan}</dd><dt>Prix</dt><dd>${a.price} · Revolut${a.steps.paid ? ` · payé le ${a.steps.paid}` : ' · <span class="warn">en attente</span>'}</dd>
+        <dt>Début</dt><dd>${a.start}</dd><dt>Fin</dt><dd>${a.end} · alerte 30 jours avant</dd></dl>
+      <div class="acts"><button class="btn sm" data-contract="${a.id}">Voir le contrat</button><button class="btn sm" data-ctrep>Remplacer le fichier</button></div>
+      <p class="muted sm">Rédigé par ChatGPT à partir des notes Fathom du closing. Accepté par ${a.name} le ${a.steps.contract}</p></section>`;
+
+  const backHtml = (a) => { const r = a.back; return `<div class="back2"><span class="chip ok">${esc(r.feel)}</span><dl class="kv"><dt>A aimé</dt><dd>${esc(r.liked)}</dd><dt>Moins aimé</dt><dd>${esc(r.less)}</dd><dt>Difficulté</dt><dd>${esc(r.diff)}</dd></dl><p class="quote">« ${esc(r.word)} »</p></div>`; };
+
+  function arrFiche(a) {
+    const s = a.steps;
+    let next;
+    if (!s.paid) next = `<b>Vérifie ton Revolut : ${a.price} attendus.</b><p>${a.payClaimed ? `${a.name} a appuyé sur « J’ai payé ».` : `Lien envoyé le ${s.payLink}`} Compte perso : tu coches à la main. Avec Revolut Business, la case se cochera toute seule.</p>
+      <div class="acts"><button class="btn dark" data-paid="${a.id}">${ico.check}Oui, ${a.price} reçus</button></div>`;
+    else if (!s.quiz) next = `<b>${a.name} remplit son questionnaire.</b><p>${a.quizAt ? `Étape ${a.quizAt} sur 5.` : 'Pas encore commencé.'} Tu reçois une alerte dès qu’elle l’envoie.</p>`;
+    else if (!s.testSent) next = `<b>Ajuste sa séance test, puis envoie-la.</b><p>Proposée à partir de son matériel, de son niveau et de ses douleurs. Change ce que tu veux.</p>
+      <div class="acts"><button class="btn dark" id="sendTest">Envoyer la séance test à ${a.name}</button></div>`;
+    else if (!s.testBack) next = `<b>Séance test envoyée le ${s.testSent}</b><p>Tu reçois une alerte quand ${a.name} l’a faite, avec son retour.</p><button class="lnk" id="simBack">Simuler son retour (maquette)</button>`;
+    else if (!s.prog) next = `<b>Son retour est arrivé. Construis son programme.</b>${backHtml(a)}
+      <div class="acts"><button class="btn dark" id="mkProg">Créer son programme à partir de la séance test</button></div>`;
+    else next = `<b>Tout est prêt.</b><p>Programme créé : 3 séances par semaine, sur 12 semaines. ${a.name} démarre le ${a.start} et rejoint « Tes coachés » ce jour-là.</p>`;
+    return `<div class="fh"><span class="av" style="background:${a.col}">${a.name[0]}</span><div class="tt"><h1>${a.name}</h1><small>${a.age} ans · ${esc(a.job)} · Arrivée · ${nDone(a)} étapes sur 5</small></div>
+        <button class="btn sm gptb" data-gpt="${a.id}">${ico.copy}Copier pour ChatGPT</button></div>
+      ${stepper(a)}
+      <div class="card nexta"><span class="lbl">Ta prochaine action</span>${next}</div>
+      <div class="arrg"><div>${briefHtml(a)}</div><div>${testHtml(a)}${contractCard(a)}</div></div>`;
+  }
+
+  function bindArr() {
+    const a = ARR[progP];
+    const on = (id, f) => { const b = $('#' + id); if (b) b.onclick = f; };
+    on('sendTest', () => { a.steps.testSent = '7 déc.'; answered.unshift(`Séance test envoyée · ${a.name}`); renderCoach(); toast(`Séance test envoyée à ${a.name}. Elle la retrouve dans son appli.`); });
+    on('simBack', () => { a.steps.testBack = '7 déc.'; renderCoach(); toast(`${a.name} a fait sa séance test. Son retour est arrivé.`); });
+    on('mkProg', () => { a.steps.prog = '7 déc.'; answered.unshift(`Programme créé · ${a.name}`); renderCoach(); toast('Programme créé : 3 séances, à partir de la séance test.'); });
+    on('tAdd', () => pickEx(`Séance test de ${a.name}`, (e) => { a.test.push({ n: e.n, sr: '3 × 10', why: 'Ajouté par toi' }); renderCoach(); }));
+    on('tVoc', () => {
+      if (a.lvRec) { clearInterval(a.lvRec); a.lvRec = null; a.lvVoice = `0:${String(Math.max(a.lvS, 6)).padStart(2, '0')}`; renderCoach(); toast(`Vocal ajouté à la séance test de ${a.name}.`); return; }
+      a.lvS = 0; a.lvRec = setInterval(() => a.lvS++, 1000); renderCoach();
+    });
+    $$('[data-tsw]').forEach((b) => (b.onclick = () => { const i = +b.dataset.tsw; pickEx(`Remplacer : ${a.test[i].n}`, (e) => { a.test[i] = { n: e.n, sr: a.test[i].sr, why: 'Choisi par toi' }; renderCoach(); }); }));
+    $$('[data-trm]').forEach((b) => (b.onclick = () => { a.test.splice(+b.dataset.trm, 1); renderCoach(); }));
+    $$('[data-ctrep]').forEach((b) => (b.onclick = () => toast('Choisis le PDF du contrat (maquette).')));
+  }
+
+  // Le dossier pour ChatGPT : ce qui est nouveau depuis la dernière copie
+  function gptText(id) {
+    const a = ARR[id];
+    if (a) {
+      const A = a.A, L = [`${a.name}, ${a.age} ans, ${a.job}. Nouvelle coachée.`, `Contrat : ${a.plan}, ${a.price}, du ${a.start} au ${a.end}. Paiement : ${a.steps.paid ? 'reçu le ' + a.steps.paid : 'en attente'}.`, `Ce qu’on s’est dit au closing : ${A.call}`];
+      if (a.steps.quiz) {
+        L.push(`Objectifs : ${goalTxt(A)}.`, `Zones à développer : ${ZONES.filter((z) => A.zones[z] === 'dev').join(', ') || 'aucune'}. À maintenir : ${ZONES.filter((z) => A.zones[z] === 'keep').join(', ') || 'aucune'}.`,
+          `Cadre : ${A.days || '?'} jours par semaine, ${A.dur || '?'}. S’entraîne depuis : ${A.since || '?'}.`, 'Niveau :', ...MOVES.map((m) => `- ${m} : ${mvTxt(A.mv[m] || {})}`),
+          `Matériel : ${A.where.map((l) => `${l} (${(A.eq[l] || []).join(', ') || 'rien coché'})`).join(' ; ')}${A.eqOther ? '. Autre : ' + A.eqOther : ''}.`,
+          `Douleur : ${painOf(A) || 'aucune'}.`, `Aime : ${LIKES.filter((k) => A.likes[k] === 'like').join(', ') || '?'}. Évite : ${LIKES.filter((k) => A.likes[k] === 'no').join(', ') || '?'}.`,
+          `Quotidien : ${A.meals || '?'} repas, petit-déj ${A.bk || '?'}, jeûne ${A.fast || '?'}, faim ${A.hunger || '?'}. Sommeil : coucher ${A.bed || '?'}, lever ${A.wake || '?'}, réveil ${A.rest || '?'}.`,
+          `Veut commencer par : ${A.first || '?'}.`, ...Object.keys(A.voiceTx).map((k) => `Son vocal (transcrit) : ${A.voiceTx[k]}`));
+        if (a.test) L.push('Séance test :', ...a.test.map((r) => `- ${r.n}, ${r.sr} (${r.why})`));
+        if (a.steps.testBack) L.push(`Retour sur la séance test : ${a.back.feel}. Aimé : ${a.back.liked}. Moins aimé : ${a.back.less}. ${a.back.word}`);
+      } else L.push(`Questionnaire : ${a.quizAt ? 'en cours, étape ' + a.quizAt + ' sur 5' : 'pas commencé'}.`);
+      return L.join('\n');
+    }
+    const p = byId[id], t = track(p), c = convos[id], pr = PG[id];
+    return [`${p.name}, ${p.age} ans, ${p.job}. Semaine ${p.week} sur 12. Contrat jusqu’au ${CT[id][1]}.`,
+      `Depuis le ${gptLast[id]} :`, ...t.map((x) => `- ${x.l} : ${x.v}${x.d ? ' (' + x.d + ')' : ''}`),
+      p.sig ? `- À regarder : ${p.sig.t}. ${p.sig.d}` : '', `- Ressenti : ${p.feel.map((f) => f[0]).join(', ')}. Dernier mot : « ${p.quote} »`,
+      'Derniers messages :', ...c.m.slice(-3).map((m) => `- ${m.f === 'c' ? p.name : 'Livio'} (${m.at})${m.v ? ', vocal transcrit' : ''} : ${m.x}`),
+      `Vidéos reçues : ${queue.filter((v) => v.who === id).map((v) => `${v.ex}, ${v.when.toLowerCase()} : « ${v.note} »`).join(' ; ') || 'aucune nouvelle'}.`,
+      `Assiettes : ${MWS[id] || 'aucune photo cette semaine'}.`, 'Son programme :', ...pr.S.map((x) => `- Séance ${x.k} : ${x.rows.map((r) => r.n).join(', ')}`)].filter(Boolean).join('\n');
+  }
+  function openGpt(id) {
+    const w = ARR[id] || byId[id], last = gptLast[id];
+    const { el, close } = modal(`<header class="cmp-h"><div><small>Pour ChatGPT</small><b>Le dossier de ${w.name}</b></div><button class="x" aria-label="Fermer">×</button></header>
+      <div class="gptw"><p class="muted sm">${last ? `Ce qui est nouveau depuis ta dernière copie, le ${last}.` : 'Tout son dossier, pour démarrer son chat.'} Colle-le dans le chat de ${w.name} sur ChatGPT.</p>
+        <pre class="gpt">${esc(gptText(id))}</pre>
+        <div class="acts"><button class="btn dark" id="gptCopy">${ico.copy}Copier le texte</button></div>
+        <p class="muted sm">Plus tard : ChatGPT lira ce dossier tout seul, toujours à jour.</p></div>`, 'gptm');
+    $('#gptCopy', el).onclick = () => {
+      try { navigator.clipboard.writeText(gptText(id)).catch(() => {}); } catch (e) { /* maquette */ }
+      gptLast[id] = 'aujourd’hui'; close(); toast(`Copié. Colle-le dans le chat de ${w.name} sur ChatGPT.`);
+    };
+  }
+  function openContract(id) {
+    const a = ARR[id], n = (a || byId[id]).name;
+    const c = a ? { plan: a.plan, price: a.price, start: a.start, end: a.end, ok: a.steps.contract } : { plan: '12 semaines · 3 séances par semaine', price: '390 €', start: CT[id][0], end: CT[id][1], ok: CT[id][0] };
+    const { el } = modal(`<header class="cmp-h"><div><small>Contrat · PDF</small><b>Accompagnement de ${n}</b></div><button class="x" aria-label="Fermer">×</button></header>
+      <div class="ctdoc"><p>Entre <b>Livio</b>, coach, et <b>${n}</b>.</p>
+        <dl class="kv"><dt>Formule</dt><dd>${c.plan}</dd><dt>Durée</dt><dd>Du ${c.start} au ${c.end}</dd><dt>Prix</dt><dd>${c.price}, payé en une fois par Revolut</dd>
+          <dt>Comprend</dt><dd>Programme sur mesure, retours vidéo, échanges sur WhatsApp, point du mois</dd><dt>Accepté le</dt><dd>${c.ok}</dd></dl>
+        <p class="muted sm">Rédigé par ChatGPT à partir des notes Fathom du closing, sur le modèle de Livio.</p>
+        <div class="acts"><button class="btn dark" id="ctDl">Télécharger le PDF</button></div></div>`, 'ctm');
+    $('#ctDl', el).onclick = () => toast('Le PDF se télécharge (maquette).');
+  }
+
+  /* ---------- Vue coaché : l'arrivée de Sofia ---------- */
+  let cWho = 'thomas', oScreen = 'home', oLieu = null, oRec = null, oRecS = 0, oRecK = null;
+  const SA = () => ARR.sofia.A;
+  const whoSw = (cls = '') => `<div class="whos ${cls}">${[['thomas', 'Thomas', 'semaine 3'], ['sofia', 'Sofia', 'son arrivée']].map(([k, n, d]) => `<button data-who="${k}" class="${cWho === k ? 'on' : ''}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>`;
+  const QT = ['Ton objectif', 'Ton niveau', 'Ton cadre', 'Ton quotidien', 'Ton départ'];
+  const QM = ['1 min', '2 min', '2 min', '2 min', '1 min'];
+  const qOne = (key, opts, cur) => `<div class="pick">${opts.map((o) => `<button class="${cur === o ? 'on' : ''}" data-one="${key}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+  const qMulti = (key, opts, arr) => `<div class="pick">${opts.map((o) => `<button class="${arr.includes(o) ? 'on' : ''}" data-multi="${key}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+  const qc = (t, hint, inner) => `<div class="qc"><b>${t}</b>${hint ? `<small>${hint}</small>` : ''}${inner}</div>`;
+  const qTri = (map, opts, cur, marks) => `<div class="pick tri">${opts.map((o) => `<button class="${cur[o] ? 'on t-' + cur[o] : ''}" data-tri="${map}" data-v="${esc(o)}">${cur[o] ? marks[cur[o]] : ''}${esc(o)}</button>`).join('')}</div>`;
+  const qMic = (k) => { const A = SA(); return A.voice[k] ? `<p class="vok">${ico.check}Vocal ${A.voice[k]} · transcrit pour Livio <button class="lnk" data-unmic="${k}">Effacer</button></p>`
+    : `<button class="qmic ${oRecK === k ? 'on' : ''}" data-mic="${k}">${oRecK === k ? ico.stop + 'Appuie pour arrêter' : ico.mic + 'Ou le dire en vocal'}</button>`; };
+  function qFrame(n, body) {
+    return `<div class="top2"><button class="back" data-o="${n === 1 ? 'home' : 'q' + (n - 1)}" aria-label="Retour">${ico.back}</button><div><b>${QT[n - 1]}</b><small>Étape ${n} sur 5 · ≈ ${QM[n - 1]} · tout est gardé</small></div></div>
+      <div class="qbar">${QT.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>
+      ${body}
+      ${n < 5 ? `<button class="btn dark wide qnext" data-o="q${n + 1}">Continuer</button>` : '<button class="btn dark wide qnext" id="oSend">Envoyer à Livio</button>'}`;
+  }
+  function oHome() {
+    const a = ARR.sofia, s = a.steps;
+    const row = (k, n, t, d, st) => `<button class="ostep ${st}" data-o="${k}"><i>${st === 'ok' ? ico.check : n}</i><span class="tt"><b>${t}</b><small>${d}</small></span>${ico.chev}</button>`;
+    return `<div class="c-hi"><small>Bienvenue chez Livio</small><h1>Salut Sofia.</h1></div>
+      <div class="card"><span class="lbl">Le mot de Livio</span>
+        <div class="voice"><img src="/livio/img/livio.jpg" alt=""><button class="play" aria-label="Écouter">${ico.play}</button><div class="wave">${waves(22)}</div><span class="t">0:21</span></div>
+        <p class="lv-txt">« Trop content de t’avoir avec nous, Sofia ! On va bien s’amuser ensemble. Retiens juste une chose : on se prend pas la tête. »</p></div>
+      <div class="card ost"><span class="lbl">Pour démarrer · ≈ 12 min</span>
+        ${row('contract', 1, 'Ton contrat', s.contract ? `Accepté le ${s.contract}` : 'Lire et accepter · 2 min', s.contract ? 'ok' : 'cur')}
+        ${row('pay', 2, 'Ton paiement', s.paid ? `Reçu par Livio le ${s.paid}` : a.payClaimed ? 'Envoyé · Livio confirme la réception' : `${a.price} · Revolut · 1 min`, s.paid ? 'ok' : a.payClaimed ? 'wait' : 'cur')}
+        ${row(s.quiz ? 'sent' : 'q' + Math.max(1, a.quizAt), 3, 'Ton questionnaire', s.quiz ? `Envoyé le ${s.quiz}` : a.quizAt ? `Étape ${a.quizAt} sur 5 · on reprend` : '5 étapes · ≈ 8 min, en touchant l’écran', s.quiz ? 'ok' : a.payClaimed || s.paid ? 'cur' : '')}</div>
+      <p class="muted sm c-note">Tu peux t’arrêter quand tu veux. Tout est gardé.</p>`;
+  }
+  function oContract() {
+    const a = ARR.sofia;
+    return `<div class="top2"><button class="back" data-o="home" aria-label="Retour">${ico.back}</button><div><b>Ton contrat</b><small>2 minutes</small></div></div>
+      <div class="card"><span class="lbl">L’essentiel</span><dl class="kv"><dt>Formule</dt><dd>${a.plan}</dd><dt>Durée</dt><dd>Du ${a.start} au ${a.end}</dd><dt>Prix</dt><dd>${a.price}, en une fois</dd><dt>Comprend</dt><dd>Programme sur mesure, retours vidéo de Livio, échanges sur WhatsApp, point du mois</dd></dl></div>
+      <details class="card ctfull"><summary>Lire le contrat complet</summary><p>Livio prépare ton programme à partir de ton questionnaire et d’une 1re séance test. Il l’ajuste toutes les semaines selon tes retours.</p><p>Tu peux lui écrire sur WhatsApp. Il répond sous 24 h, du lundi au samedi.</p><p>Tes photos, mesures et vidéos restent privées. Elles servent seulement à ton suivi.</p></details>
+      ${a.steps.contract ? `<p class="okline">${ico.check}Accepté le ${a.steps.contract}</p><button class="btn dark wide" data-o="pay">Continuer : ton paiement</button>` : '<button class="btn dark wide" id="oAccept">J’ai lu et j’accepte</button>'}`;
+  }
+  function oPay() {
+    const a = ARR.sofia, s = a.steps;
+    return `<div class="top2"><button class="back" data-o="home" aria-label="Retour">${ico.back}</button><div><b>Ton paiement</b><small>1 minute</small></div></div>
+      <div class="card paycard"><span class="lbl">12 semaines avec Livio</span><b class="big">${a.price}</b><p class="muted sm">En une fois, par Revolut.</p></div>
+      ${s.paid ? `<p class="okline">${ico.check}Reçu par Livio le ${s.paid}</p><button class="btn dark wide" data-o="q${Math.max(1, a.quizAt)}">Continuer : ton questionnaire</button>`
+        : a.payClaimed ? `<div class="card"><b>Merci Sofia !</b><p>Livio confirme la réception, en général dans la journée. Tu peux déjà remplir ton questionnaire.</p></div><button class="btn dark wide" data-o="q${Math.max(1, a.quizAt)}">Remplir mon questionnaire</button>`
+        : `<button class="btn dark wide" id="oRev">Payer avec Revolut</button>${a.revOpened ? `<button class="btn wide" id="oPaid" style="margin-top:8px">${ico.check}C’est fait, j’ai payé</button>` : ''}<p class="muted sm c-note">Le paiement s’ouvre dans Revolut. Reviens ici ensuite.</p>`}`;
+  }
+  function q1() {
+    const A = SA();
+    return qFrame(1, `${qc('Ce qu’on s’est dit pendant l’appel', 'Livio l’a noté pour toi. C’est bien ça ?', `<p class="callq">« ${esc(A.call)} »</p>${qOne('callOk', ['C’est ça', 'Je corrige'], A.callOk)}
+        ${A.callOk === 'Je corrige' ? `<textarea data-txt="callFix" placeholder="Ton objectif, avec tes mots…">${esc(A.callFix)}</textarea>${qMic('call')}` : ''}`)}
+      ${qc('Ce que tu veux en 12 semaines', 'Jusqu’à 3 choix. Le 1er touché est ta priorité.', `<div class="pick">${GOALS.map((o) => { const i = A.goals.indexOf(o); return `<button class="${i >= 0 ? 'on' : ''}" data-goal="${esc(o)}">${i >= 0 ? `<em class="rk">${i + 1}</em>` : ''}${esc(o)}</button>`; }).join('')}</div>`)}
+      ${qc('Les zones à travailler', '1 appui : à développer. 2 appuis : à maintenir.', qTri('zones', ZONES, A.zones, { dev: '↑ ', keep: '= ' }) + '<p class="tleg"><span>↑ À développer</span><span>= À maintenir</span></p>')}`);
+  }
+  function q2() {
+    const A = SA();
+    return qFrame(2, `${qc('Tu t’entraînes depuis', '', qOne('since', ['Jamais', 'Moins de 6 mois', '6 mois à 2 ans', 'Plus de 2 ans'], A.since))}
+      <p class="qhint">Pour chaque mouvement, tes repères habituels. Pas de test max. « Jamais », c’est une bonne réponse.</p>
+      ${MOVES.map((m) => { const x = A.mv[m] || {}; return `<div class="qc mvc"><b>${m}</b>
+        <div class="seg">${LVL.map((l) => `<button class="${x.lv === l ? 'on' : ''}" data-mvl="${m}" data-v="${l}">${l}</button>`).join('')}</div>
+        ${x.lv && x.lv !== 'Jamais' ? `<div class="mvx"><span class="stp"><button data-mvr="${m}" data-d="-1" aria-label="Moins">−</button><b>${x.reps}</b><small>rép.</small><button data-mvr="${m}" data-d="1" aria-label="Plus">+</button></span>
+          <div class="pick sm">${['Poids du corps', 'Élastique', 'Charge'].map((w) => `<button class="${x.w === w ? 'on' : ''}" data-mvw="${m}" data-v="${w}">${w}</button>`).join('')}${x.w === 'Charge' ? `<span class="kgi"><input inputmode="decimal" data-mvk="${m}" value="${esc(x.kg || '')}" placeholder="12"> kg</span>` : ''}</div>
+          <button class="gene ${x.pain ? 'on' : ''}" data-mvp="${m}">${x.pain ? 'Une gêne · c’est noté' : 'Une gêne sur ce mouvement ?'}</button></div>` : ''}</div>`; }).join('')}
+      ${qc('Ton programme actuel', 'Facultatif. Une capture ou une photo suffit.', A.progPic ? `<p class="vok">${ico.check}Capture ajoutée</p>` : `<button class="qmic" id="oProgPic">${ico.cam}Ajouter une capture</button>`)}`);
+  }
+  function q3() {
+    const A = SA();
+    if (!A.where.includes(oLieu)) oLieu = A.where[0] || null;
+    const cur = A.eq[oLieu] || [];
+    const fam = EQUIP.map(([f, items]) => `<div class="eqf"><span class="lbl">${f}</span><div class="pick sm">${items.map((x) => `<button class="${cur.includes(x) ? 'on' : ''}" data-eq="${esc(x)}" data-n="${esc(x.toLowerCase())}">${esc(x)}</button>`).join('')}</div></div>`).join('');
+    return qFrame(3, `${qc('Combien de jours par semaine ?', '', qOne('days', ['2', '3', '4', '5', '6'], A.days))}
+      ${qc('Combien de temps par séance ?', '', qOne('dur', ['45 min', '1 h', '1 h 15', '1 h 30'], A.dur))}
+      ${qc('Où tu t’entraînes ?', 'Plusieurs choix possibles.', qMulti('where', LIEUX, A.where))}
+      ${oLieu ? `<div class="qc eqc"><b>Ton matériel${A.where.length > 1 ? '' : ` · ${oLieu}`}</b><small>Coche ce que tu as. Chaque lieu a sa liste.</small>
+        ${A.where.length > 1 ? `<div class="seg">${A.where.map((l) => `<button class="${l === oLieu ? 'on' : ''}" data-lieu="${l}">${l} · ${(A.eq[l] || []).length}</button>`).join('')}</div>` : ''}
+        <div class="eqbar">${oLieu === 'Salle' ? '<button class="btn sm dark" id="oFull">Salle complète en 1 appui</button>' : ''}<input id="eqQ" type="search" placeholder="Chercher : anneaux, rack…"></div>
+        ${fam}
+        <input class="oin" data-txt="eqOther" value="${esc(A.eqOther)}" placeholder="Autre chose ? Écris-le ici">
+        ${A.salPic ? `<p class="vok">${ico.check}Photo ajoutée</p>` : `<button class="qmic" id="oSalPic">${ico.cam}Prendre en photo ${oLieu === 'Salle' ? 'ta salle' : 'ton matériel'}</button>`}</div>` : ''}
+      ${qc('Une douleur ou une blessure ?', 'Ajoute les consignes d’un professionnel, s’il y en a.', `${qOne('pain', ['Non', 'Oui'], A.pain)}${A.pain === 'Oui' ? `${qMulti('painZ', PAINZ, A.painZ)}<textarea data-txt="painTxt" placeholder="Ce qui gêne, depuis quand…">${esc(A.painTxt)}</textarea>${qMic('pain')}` : ''}`)}
+      ${qc('Ce que tu aimes, ce que tu préfères éviter', '1 appui : j’aime. 2 appuis : à éviter.', qTri('likes', LIKES, A.likes, { like: '♥ ', no: '✕ ' }))}`);
+  }
+  function q4() {
+    const A = SA();
+    return qFrame(4, `<p class="qhint">Pas de calories, pas de pesée. Juste ton rythme.</p>
+      ${qc('Combien de repas par jour ?', '', qOne('meals', ['1', '2', '3', '4 et plus'], A.meals))}
+      ${qc('Un petit-déjeuner ?', '', qOne('bk', ['Oui', 'Parfois', 'Non'], A.bk))}
+      ${qc('Tu sautes des repas ?', 'Par choix ou faute de temps, les deux comptent.', qOne('fast', ['Non', 'Oui, par choix', 'Oui, faute de temps'], A.fast))}
+      ${qc('Ta faim dans la journée', '', qOne('hunger', ['Régulière', 'Forte par moments', 'Rare'], A.hunger))}
+      ${qc('À savoir sur ton alimentation', 'Plusieurs choix possibles.', qMulti('diet', ['Rien de particulier', 'Allergie', 'Végétarien', 'Sans lactose', 'Sans gluten', 'Digestion difficile', 'Autre'], A.diet))}
+      ${qc('Ton sommeil', '', `<small class="sub">Coucher</small>${qOne('bed', ['22 h', '23 h', 'Minuit', 'Plus tard'], A.bed)}<small class="sub">Lever</small>${qOne('wake', ['6 h', '7 h', '8 h', 'Plus tard'], A.wake)}<small class="sub">Au réveil</small>${qOne('rest', ['En forme', 'Bof', 'À plat'], A.rest)}`)}
+      ${qc('Par quoi tu veux commencer ?', 'Vous choisirez ensemble une 1re action simple.', qOne('first', ['L’entraînement', 'L’alimentation', 'Le sommeil et la récup'], A.first) + qMic('first'))}`);
+  }
+  function q5() {
+    const A = SA(), n = Object.keys(A.photos).length;
+    return qFrame(5, `${qc('Tes photos de départ', 'Face, profil, dos. Même endroit, même lumière. Seul Livio les voit. Dans 12 semaines, tu verras tout ton chemin.',
+        `<div class="shots">${['Face', 'Profil', 'Dos'].map((q) => `<button class="shot ${A.photos[q] ? 'ok' : ''}" data-oshot="${q}">${A.photos[q] ? body(q, 1) : ico.cam}<span>${q}</span></button>`).join('')}</div>
+        ${n < 3 ? `<button class="lnk later" id="oLater">${A.photosLater ? 'C’est noté : elles t’attendent dans l’appli.' : 'Je les fais plus tard'}</button>` : ''}`)}
+      ${qc('Autre chose pour Livio ?', 'Facultatif. Ce qui t’aiderait, ce qui t’inquiète.', `<textarea data-txt="more" placeholder="Écris ici…">${esc(A.more)}</textarea>${qMic('more')}`)}`);
+  }
+  function oSent() {
+    const a = ARR.sofia;
+    return `<div class="fin"><div class="ok">${ico.check}</div><h2>Merci Sofia.</h2>
+      <p>Livio a tout reçu. Il prépare ta séance test, un full body pour faire connaissance. Elle arrive ici dès qu’elle est prête.</p>
+      ${a.steps.paid ? '' : '<p class="muted sm">Il confirme aussi la réception de ton paiement.</p>'}
+      <button class="btn" data-o="home">Retour à l’accueil</button></div>`;
+  }
+  const OSCR = { home: oHome, contract: oContract, pay: oPay, q1, q2, q3, q4, q5, sent: oSent };
+  function renderOnb() {
+    $('#client').innerHTML = `<div class="stagec">${whoSw('mob')}
+      <div class="aside-note">${whoSw()}<h2>Ce que voit Sofia à son arrivée.</h2>
+        <p>1 seul lien, reçu sur WhatsApp juste après le closing.</p>
+        <ul><li><b>Son contrat</b> : lire et accepter, 2 min.</li><li><b>Son paiement</b> : Revolut, 1 min. Livio confirme.</li><li><b>Son questionnaire</b> : 5 étapes, ≈ 8 min, presque tout en touchant l’écran.</li><li><b>Ses photos de départ</b> : guidées, tout de suite ou plus tard.</li></ul></div>
+      <div class="phone"><div class="notch"></div><div class="scr slide" id="scr">${OSCR[oScreen]()}</div></div></div>`;
+    bindOnb();
+  }
+  function keepO() { const s = $('#scr'), y = s.scrollTop; s.classList.remove('slide'); s.innerHTML = OSCR[oScreen](); s.scrollTop = y; bindOnb(); }
+  function goO(k) { oScreen = k; const m = k.match(/^q(\d)$/); if (m) ARR.sofia.quizAt = Math.max(ARR.sofia.quizAt, +m[1]); renderOnb(); const s = $('#scr'); if (s) s.scrollTop = 0; if (innerWidth <= 640) scrollTo(0, 0); }
+  function bindOnb() {
+    const a = ARR.sofia, A = a.A, C = '#client ';
+    $$(C + '[data-who]').forEach((b) => (b.onclick = () => { cWho = b.dataset.who; renderClient(); }));
+    $$(C + '[data-o]').forEach((b) => (b.onclick = () => goO(b.dataset.o)));
+    const play = $(C + '.play');
+    if (play) play.onclick = () => { const v = play.closest('.voice'), on = v.classList.toggle('playing'); play.innerHTML = on ? ico.pause : ico.play; clearTimeout(play.k); if (on) play.k = setTimeout(() => { v.classList.remove('playing'); play.innerHTML = ico.play; }, 4000); };
+    $$(C + '[data-one]').forEach((b) => (b.onclick = () => { const k = b.dataset.one, v = b.dataset.v; A[k] = A[k] === v ? '' : v; keepO(); }));
+    $$(C + '[data-multi]').forEach((b) => (b.onclick = () => {
+      const k = b.dataset.multi, v = b.dataset.v, L = A[k], i = L.indexOf(v);
+      if (i >= 0) L.splice(i, 1); else { if (k === 'diet') { if (v === 'Rien de particulier') L.length = 0; else { const j = L.indexOf('Rien de particulier'); if (j >= 0) L.splice(j, 1); } } L.push(v); }
+      if (k === 'where' && i < 0) oLieu = v;
+      keepO();
+    }));
+    $$(C + '[data-goal]').forEach((b) => (b.onclick = () => { const v = b.dataset.goal, i = A.goals.indexOf(v); if (i >= 0) A.goals.splice(i, 1); else if (A.goals.length < 3) A.goals.push(v); else { toast('3 choix maximum. Retires-en un pour changer.'); return; } keepO(); }));
+    $$(C + '[data-tri]').forEach((b) => (b.onclick = () => { const m = A[b.dataset.tri], v = b.dataset.v, cyc = b.dataset.tri === 'zones' ? ['dev', 'keep'] : ['like', 'no']; const i = cyc.indexOf(m[v]); if (i === cyc.length - 1) delete m[v]; else m[v] = cyc[i + 1]; keepO(); }));
+    $$(C + '[data-mvl]').forEach((b) => (b.onclick = () => { const m = b.dataset.mvl, x = (A.mv[m] = A.mv[m] || {}); x.lv = b.dataset.v; x.reps = x.reps || DEFR[m]; x.w = x.w || 'Poids du corps'; keepO(); }));
+    $$(C + '[data-mvr]').forEach((b) => (b.onclick = () => { const x = A.mv[b.dataset.mvr]; x.reps = Math.max(1, Math.min(50, x.reps + +b.dataset.d)); keepO(); }));
+    $$(C + '[data-mvw]').forEach((b) => (b.onclick = () => { A.mv[b.dataset.mvw].w = b.dataset.v; keepO(); }));
+    $$(C + '[data-mvk]').forEach((i) => (i.oninput = () => (A.mv[i.dataset.mvk].kg = i.value)));
+    $$(C + '[data-mvp]').forEach((b) => (b.onclick = () => { const x = A.mv[b.dataset.mvp]; x.pain = !x.pain; keepO(); }));
+    $$(C + '[data-txt]').forEach((i) => (i.oninput = () => (A[i.dataset.txt] = i.value)));
+    $$(C + '[data-mic]').forEach((b) => (b.onclick = () => {
+      const k = b.dataset.mic;
+      if (oRecK === k) { clearInterval(oRec); A.voice[k] = `0:${String(Math.max(oRecS, 5)).padStart(2, '0')}`; A.voiceTx[k] = VTX[k]; oRecK = null; keepO(); toast('Vocal transcrit pour Livio.'); return; }
+      clearInterval(oRec); oRecK = k; oRecS = 0; oRec = setInterval(() => oRecS++, 1000); keepO();
+    }));
+    $$(C + '[data-unmic]').forEach((b) => (b.onclick = () => { delete A.voice[b.dataset.unmic]; delete A.voiceTx[b.dataset.unmic]; keepO(); }));
+    $$(C + '[data-lieu]').forEach((b) => (b.onclick = () => { oLieu = b.dataset.lieu; keepO(); }));
+    $$(C + '[data-eq]').forEach((b) => (b.onclick = () => { const L = (A.eq[oLieu] = A.eq[oLieu] || []), v = b.dataset.eq, i = L.indexOf(v); if (i >= 0) L.splice(i, 1); else L.push(v); b.classList.toggle('on', i < 0); const t = $(`[data-lieu="${oLieu}"]`); if (t) t.textContent = `${oLieu} · ${L.length}`; }));
+    const q = $(C + '#eqQ');
+    if (q) q.oninput = () => { const v = q.value.trim().toLowerCase(); $$(C + '.eqf').forEach((f) => { let any = false; $$('[data-eq]', f).forEach((b) => { const ok = !v || b.dataset.n.includes(v); b.hidden = !ok; any = any || ok; }); f.hidden = !any; }); };
+    const on = (id, f) => { const b = $(C + '#' + id); if (b) b.onclick = f; };
+    on('oFull', () => { A.eq.Salle = [...new Set([...(A.eq.Salle || []), ...GYM])]; keepO(); toast(`${GYM.length} équipements cochés. Décoche ce qui manque.`); });
+    on('oSalPic', () => { A.salPic = true; keepO(); toast('Photo ajoutée pour Livio.'); });
+    on('oProgPic', () => { A.progPic = true; keepO(); toast('Capture ajoutée pour Livio.'); });
+    on('oLater', () => { A.photosLater = !A.photosLater; keepO(); });
+    on('oAccept', () => { a.steps.contract = '7 déc.'; goO('pay'); });
+    on('oRev', () => { a.revOpened = true; keepO(); toast('Revolut s’ouvre (maquette).'); });
+    on('oPaid', () => { a.payClaimed = true; keepO(); toast('Merci ! Livio est prévenu.'); });
+    on('oSend', () => {
+      a.steps.quiz = '7 déc.'; a.quizAt = 5; a.test = null;
+      if (Object.keys(A.photos).length < 3) { a.photosAsked = '7 déc.'; a.late = 0; }
+      goO('sent'); toast('Envoyé à Livio.');
+    });
+    $$(C + '[data-oshot]').forEach((b) => (b.onclick = () => { A.photos[b.dataset.oshot] = true; keepO(); }));
+  }
+
   /* ---------- Vue coaché ---------- */
   let screen = 'today';
   const SCREENS = () => ({ today: cToday, session: cSession, feedback: cFeedback, fin: cFin, meals: cMeals, progress: cProgress, point: cPoint, learn: cLearn, lesson: cLesson, demo: cDemo });
@@ -752,10 +1219,11 @@
     ['progress', 'Progrès', '<path d="M4 18h3v-6H4zm6.5 0h3V8h-3zM17 18h3V4h-3z"/>'], ['learn', 'Apprendre', '<path d="M12 4 2 9l10 5 8-4v6h2V9zM6 13v4l6 3 6-3v-4l-6 3z"/>']];
   const tabbar = () => TABS.map(([k, l, svg]) => `<button class="${screen === k ? 'on' : ''}" data-go="${k}"><svg viewBox="0 0 24 24">${svg}</svg>${l}</button>`).join('');
   function renderClient() {
+    if (cWho === 'sofia') { renderOnb(); return; }
     const body = SCREENS()[screen]();
     const tabs = TABS.some(([k]) => k === screen);
-    $('#client').innerHTML = `<div class="stagec">
-      <div class="aside-note"><h2>Ce que voit Thomas sur son téléphone.</h2>
+    $('#client').innerHTML = `<div class="stagec">${whoSw('mob')}
+      <div class="aside-note">${whoSw()}<h2>Ce que voit Thomas sur son téléphone.</h2>
         <p>4 onglets, une seule chose à faire à la fois.</p>
         <ul><li><b>Aujourd’hui</b> : la séance, le dernier mot de Livio.</li><li><b>Assiettes</b> : une photo, Livio répond.</li><li><b>Progrès</b> : le point du mois, photos, poids, mesures.</li><li><b>Apprendre</b> : l’école de Livio, 1 leçon par semaine.</li></ul></div>
       <div class="phone ${tabs ? 'has-tabs' : ''}"><div class="notch"></div><div class="scr slide" id="scr">${body}</div>${tabs ? `<nav class="tabs">${tabbar()}</nav>` : ''}</div></div>`;
@@ -902,12 +1370,18 @@
     const filmed = Object.keys(st.filmed).length;
     return `<div class="fin"><div class="ok">${ico.check}</div><h2>Merci Thomas.</h2>
       <p>Séance A faite. 3 séances sur 3 en 7 jours.${filmed ? ' Livio regarde ta vidéo dans les 24 h.' : ''}</p>
-      <button class="btn" data-go="today">Retour à aujourd’hui</button></div>`;
+      <button class="btn" data-go="today">Retour à aujourd’hui</button></div>
+      <div class="card upv"><span class="lbl">Des vidéos dans ta galerie ?</span>
+        ${st.galSent ? `<p class="vok">${ico.check}${st.galSent} vidéos envoyées à Livio, rangées par exercice.</p>`
+          : st.gal ? st.gal.map((g, i) => `<div class="galr"><span class="gth">${ico.play}<small>${g.d}</small></span><div class="pick sm">${session.blocks.filter((b) => b.kind === 'ex').map((b) => `<button class="${g.ex === b.t ? 'on' : ''}" data-galex="${i}" data-v="${esc(b.t)}">${esc(b.t)}</button>`).join('')}</div></div>`).join('') + '<button class="btn dark wide" id="galSend">Envoyer à Livio</button>'
+          : `<button class="btn wide" id="galAdd">${ico.cam}Ajouter mes vidéos</button>`}
+        <p class="muted sm">Choisis l’exercice de chaque vidéo : Livio la retrouve rangée, sans rien télécharger.</p></div>`;
   }
 
   function go(s) { screen = s; renderClient(); }
 
   function bindClient() {
+    $$('#client [data-who]').forEach((b) => (b.onclick = () => { cWho = b.dataset.who; renderClient(); }));
     $$('#client [data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go)));
     const play = $('#client .play');
     if (play) play.onclick = () => {
@@ -953,6 +1427,13 @@
       thomasPoint = { m };
       points.unshift({ id: 'pt', who: 'thomas', w: 'Semaine 3', when: 'À l’instant', from: { w: 'Semaine 1', m: thomasStart.m }, to: { m }, k: [1, 0.95], note: 'Je sens que ça bouge au niveau du ventre.' });
       go('progress'); toast('Point envoyé à Livio.');
+    };
+    const ga = $('#galAdd'); if (ga) ga.onclick = () => { st.gal = [{ d: '0:22' }, { d: '0:41' }, { d: '0:18' }]; keep(); };
+    $$('#client [data-galex]').forEach((b) => (b.onclick = () => { st.gal[+b.dataset.galex].ex = b.dataset.v; keep(); }));
+    const gs = $('#galSend'); if (gs) gs.onclick = () => {
+      if (st.gal.some((g) => !g.ex)) { toast('Choisis l’exercice de chaque vidéo.'); return; }
+      st.gal.forEach((g, i) => vdbOf('thomas').push({ id: 'thomas-g' + i, ex: g.ex, w: 'Semaine 3', d: `Aujourd’hui · galerie · ${g.d}`, a: 1 }));
+      st.galSent = st.gal.length; st.gal = null; keep(); toast('Vidéos envoyées. Livio les retrouve sous chaque exercice.');
     };
     $$('[data-sl]').forEach((b) => (b.onclick = () => { byId.thomas.sl[6] = +b.dataset.sl; st.sleep = b.textContent; keep(); }));
     const snap = $('#snap'); if (snap) snap.onclick = () => {
@@ -1207,12 +1688,28 @@
       ['Livio', 'Filmer ses 15 exercices clés', 'Ceux de ses séances A, B et C. 40 secondes chacun.'],
       ['Livio', 'Filmer les 11 leçons de l’école', '3 à 5 minutes chacune. 3 leçons suffisent pour démarrer.'],
       ['Livio', 'Mettre le programme de chaque coaché', 'Dans la fiche du coaché : 1 programme par personne, repris d’un autre puis ajusté.'],
+      ['Livio', 'Donner son modèle de contrat', 'Celui que ChatGPT remplit après chaque closing, avec les notes Fathom.'],
+      ['Livio', 'Passer Revolut en Business, plus tard', 'Le paiement se cochera alors tout seul.'],
       ['Nous', 'Ouvrir les comptes techniques', 'Vidéos, base de données, hébergement. 6 à 26 € par mois pour 5 coachés.'],
-      ['Nous', 'Recueillir l’accord des coachés', 'Photos, poids, messages et vocaux. Données hébergées en Europe.'],
+      ['Nous', 'Recueillir l’accord des coachés', 'Photos, poids, messages et vocaux. Données hébergées en Europe. On précise qu’elles passent aussi par ChatGPT.'],
+    ];
+    const arrSteps = [
+      ['l', 'Livio', 'Fait le closing en visio', 'Fathom prend les notes de l’appel.'],
+      ['g', 'ChatGPT', 'Rédige le contrat', 'À partir des notes Fathom et du modèle de Livio.'],
+      ['l', 'Livio', 'Envoie 1 seul lien sur WhatsApp', 'Contrat, paiement Revolut et questionnaire, au même endroit.'],
+      ['c', 'Coaché', 'Accepte, paie, répond', '≈ 12 min, presque tout en touchant l’écran. Photos de départ guidées.'],
+      ['l', 'Livio', 'Coche « Payé »', 'Revolut perso : 1 clic. Revolut Business : automatique.'],
+      ['a', 'Appli', 'Prépare le résumé et la séance test', 'Avec son matériel, son niveau et ses douleurs.'],
+      ['l', 'Livio', 'Ajuste et envoie la séance test', 'Un full body pour faire connaissance. Un vocal s’il veut.'],
+      ['c', 'Coaché', 'Fait la séance, donne son retour', 'Ce qu’il a aimé, moins aimé, la difficulté.'],
+      ['l', 'Livio', 'Valide le programme complet', '2 ou 3 séances par semaine, sur 12 semaines.'],
     ];
     $('#doc').innerHTML = `<div class="wrap doc">
       <section class="hello"><h1>Comment ça marche.</h1>
         <p>Un seul outil. Le coaché s’entraîne, l’appli range, Livio répond. WhatsApp reste le fil de discussion.</p></section>
+      <h2 class="dh">L’arrivée d’un coaché</h2>
+      <ol class="arrs">${arrSteps.map(([k, w, t, d], i) => `<li><i>${i + 1}</i><span class="by ${k}">${w}</span><b>${t}</b><p>${d}</p></li>`).join('')}</ol>
+      <p class="swn">Dans la fiche du nouveau coaché, une barre montre les 5 étapes : contrat, paiement, questionnaire, séance test, programme. Livio voit seulement la prochaine action.</p>
       <h2 class="dh">Le trajet d’une vidéo</h2>
       <div class="sw">
         <div class="sw-h">${Object.entries(LANES).map(([k, t]) => `<span class="${k}">${t}</span>`).join('')}</div>
@@ -1227,6 +1724,23 @@
           <p>Son 1er message dit juste : trop content, ça fait plaisir, on va bien s’amuser ensemble.</p>
           <p class="quote">« Bienvenue Léa ! Trop content de t’avoir avec nous. Retiens juste une chose : on se prend pas la tête. Le reste, on l’ajuste ensemble. »</p>
           <p class="muted sm">Les retours précis viennent ensuite, au fil des vidéos.</p></div>
+      </div>
+      <h2 class="dh">Les alertes : l’appli prévient, Livio relance</h2>
+      <div class="grid3">
+        <div class="card"><span class="lbl">Paiement</span><b>Lien envoyé, rien reçu après 2 jours</b><p>Livio vérifie son Revolut. Il coche, ou envoie un mot déjà écrit.</p></div>
+        <div class="card"><span class="lbl">Photos</span><b>3 jours de retard</b><p>Photos de départ ou du mois. Le message est prêt, Livio l’envoie s’il veut.</p></div>
+        <div class="card"><span class="lbl">Fin d’accompagnement</span><b>30 jours avant la fin</b><p>Le bon moment pour proposer la suite. Le contrat est rangé dans la fiche.</p></div>
+      </div>
+      <p class="swn">Le coaché reçoit seulement les messages de Livio. C’est Livio qui choisit qui relancer, et quand.</p>
+      <h2 class="dh">ChatGPT reste l’assistant de Livio</h2>
+      <div class="vs">
+        <div class="card"><span class="lbl">Aujourd’hui</span><b>Livio glisse tout à la main.</b><p>1 chat par coaché. Chaque vocal, texte et vidéo WhatsApp y est déposé un par un.</p></div>
+        <div class="card good"><span class="lbl">Avec l’appli</span><b>Le dossier se remplit tout seul.</b><p>Messages, vocaux transcrits, vidéos par exercice, questionnaire, contrat. « Copier pour ChatGPT » donne ce qui est nouveau, en 1 geste. Plus tard, ChatGPT lira le dossier directement : abonnement à vérifier.</p></div>
+      </div>
+      <h2 class="dh">Les vidéos envoyées sur WhatsApp</h2>
+      <div class="vs">
+        <div class="card"><span class="lbl">Dès aujourd’hui</span><b>1 fichier au lieu de 20 téléchargements.</b><p>Sur le téléphone, dans la discussion : « Exporter la discussion », avec les médias. Toutes les vidéos arrivent d’un coup. À tester sur son téléphone.</p></div>
+        <div class="card good"><span class="lbl">Avec l’appli</span><b>Les vidéos arrivent rangées.</b><p>En fin de séance, « Ajouter mes vidéos » : le coaché choisit l’exercice de chacune. Celles envoyées sur WhatsApp arrivent « à ranger ».</p></div>
       </div>
       <h2 class="dh">Ce que ça coûte</h2>
       <div class="card cost"><span class="lbl">5 coachés · par mois</span>
