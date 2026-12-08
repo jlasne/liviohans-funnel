@@ -27,7 +27,7 @@
   const people = [
     { id: 'camille', name: 'Camille', age: 31, job: 'Infirmière, Bruxelles', col: '#8C7B6B', week: 7, phase: 'Répéter', plan: 3, done: 3, last: 'Hier, 19 h',
       quote: 'Première traction sans élastique. Je crie encore.', feel: [['Kiffé', 'ok'], ['Aucune douleur', '']], win: 'Première traction stricte',
-      sig: { tone: 'sable', t: 'Nuits courtes : 5\u00a0h\u00a053 en moyenne', d: 'Gardes de nuit cette semaine. 3 nuits sous 5\u00a0h\u00a030.' },
+      sig: { tone: 'sable', tag: 'Sommeil', t: 'Nuits courtes : 5\u00a0h\u00a053 en moyenne', d: 'Gardes de nuit cette semaine. 3 nuits sous 5\u00a0h\u00a030.' },
       msg: 'Hey Camille, je vois que les gardes te prennent tes nuits. Cette semaine, 2 séances suffisent. Une sieste de 20 min après la garde, c’est une victoire.',
       mc: 8, ml: 'Dernière il y a 3 h', ph: { k: 'ok', v: 'À jour', d: 'Prochain point dans 1 semaine' }, sl: [6.0, 5.2, 7.5, 5.0, 6.1, 5.4, 6.0] },
     { id: 'thomas', name: 'Thomas', age: 34, job: 'Chef de projet, Lyon', col: '#6B7A63', week: 3, phase: 'Découvrir', plan: 3, done: 2, last: 'Vendredi, 12 h',
@@ -35,12 +35,12 @@
       mc: 11, ml: 'Dernière aujourd’hui', ph: { k: 'ok', v: 'À jour', d: 'Prochain point dans 2 semaines' }, sl: [7.0, 6.5, 6.8, 7.2, 6.4, 7.0, null] },
     { id: 'julien', name: 'Julien', age: 38, job: 'Commercial, Lille', col: '#A88458', week: 5, phase: 'Répéter', plan: 3, done: 1, last: 'Il y a 8 jours',
       quote: 'Grosse semaine au boulot, je reprends lundi.', feel: [['Dur aujourd’hui', 'sable']], win: null,
-      sig: { tone: 'sable', t: 'Pas de nouvelles depuis 8 jours', d: '1 séance sur les 14 derniers jours.' },
+      sig: { tone: 'sable', tag: 'Silence', t: 'Pas de nouvelles depuis 8 jours', d: '1 séance sur les 14 derniers jours.' },
       msg: 'Hey Julien ! Ça fait une semaine, comment tu vas ? Dis-moi juste où tu en es, on adapte la semaine ensemble. Même 2 séances, c’est top.',
       mc: 0, ml: 'Dernière il y a 8 jours', ph: { k: 'low', v: 'En retard de 8 jours', d: 'Point de la semaine 4 en attente' }, sl: [null, null, null, null, null, null, null] },
     { id: 'karim', name: 'Karim', age: 29, job: 'Développeur, Paris', col: '#6F7F8C', week: 9, phase: 'Progresser', plan: 3, done: 3, last: 'Hier, 7 h',
       quote: 'L’épaule tire en bas des pompes. Le reste, nickel.', feel: [['Kiffé', 'ok'], ['Épaule 6 sur 10', 'brume']], win: null,
-      sig: { tone: 'brume', t: 'Gêne à l’épaule droite, 6 sur 10', d: 'Signalée après les pompes, 2 séances de suite.' },
+      sig: { tone: 'brume', tag: 'Douleur', lnk: 'v2', t: 'Gêne à l’épaule droite, 6 sur 10', d: 'Signalée après les pompes, 2 séances de suite.' },
       msg: 'Hey Karim, j’ai vu pour l’épaule. On remplace les pompes par des pompes sur poignées cette semaine. Tu peux me filmer 3 rotations externes ?',
       mc: 6, ml: 'Dernière il y a 1 h', ph: { k: 'ok', v: 'À jour', d: '' }, sl: [7.5, 8.0, 7.2, 7.8, 7.6, 7.4, 7.9] },
     { id: 'lea', name: 'Léa', age: 41, job: 'Architecte, Genève', col: '#8A7FA3', week: 2, phase: 'Découvrir', plan: 2, done: 2, last: 'Hier, 20 h', isNew: true,
@@ -217,8 +217,9 @@
       if (s.testBack && !s.prog) L.push({ type: 'build', id: 'build-' + a.id, p: a });
       if (a.late >= 3 && !a.nudged && Object.keys(a.A.photos).length < 3) L.push({ type: 'late', id: 'late-' + a.id, p: a });
     });
-    people.filter((p) => convos[p.id].unread).forEach((p) => L.push({ type: 'msg', id: 'c-' + p.id, p }));
-    people.filter((p) => p.sig && !p.newsDone && !convos[p.id].unread).forEach((p) => L.push({ type: 'news', id: 'n-' + p.id, p }));
+    people.filter((p) => qOf(p.id)).forEach((p) => L.push({ type: 'msg', id: 'c-' + p.id, p }));
+    // Un signal déjà couvert par une vidéo (l'épaule de Karim) reste dans la carte vidéo
+    people.filter((p) => p.sig && !p.newsDone && !qOf(p.id) && !(p.sig.lnk && queue.some((v) => v.id === p.sig.lnk))).forEach((p) => L.push({ type: 'news', id: 'n-' + p.id, p }));
     queue.forEach((v) => L.push({ type: 'video', id: v.id, v, p: byId[v.who] }));
     points.filter((x) => !x.done).forEach((x) => L.push({ type: 'point', id: x.id, x, p: byId[x.who] }));
     if (!endKarim) L.push({ type: 'end', id: 'end-karim', p: byId.karim });
@@ -230,7 +231,7 @@
     return PRIO.flatMap((k) => L.filter((t) => who(t) === k));
   }
   function renderCoach() {
-    if (ltab === 'people' && fTab === 'msg' && convos[progP]) convos[progP].unread = false;
+    if (ltab === 'people' && fTab === 'msg' && convos[progP]) { convos[progP].unread = false; convos[progP].m.forEach((m) => (m.seen = true)); }
     $('#coach').innerHTML = `<div class="wrap">
       <div class="lrow"><nav class="lnav"><button data-lt="today" class="${ltab === 'today' ? 'on' : ''}">Aujourd’hui${todos().length ? ` <span class="nb">${todos().length}</span>` : ''}</button><button data-lt="people" class="${ltab === 'people' ? 'on' : ''}">Coachés</button><button data-lt="content" class="${ltab === 'content' ? 'on' : ''}">Contenus</button></nav><button class="recg" id="recg"><i></i>Enregistrer une vidéo</button></div>
       ${({ today: coachToday, people: coachPeople, content: coachContent })[ltab]()}</div>`;
@@ -239,6 +240,7 @@
     $$('#coach [data-goprog]').forEach((b) => (b.onclick = () => { progP = b.dataset.goprog; progS = 0; progPh = null; progMenu = -1; ltab = 'people'; fTab = 'prog'; renderCoach(); scrollTo(0, 0); }));
     $$('#coach [data-gomsg]').forEach((b) => (b.onclick = () => { progP = b.dataset.gomsg; ltab = 'people'; fTab = 'msg'; renderCoach(); scrollTo(0, 0); }));
     $$('#coach [data-goarr]').forEach((b) => (b.onclick = () => { progP = b.dataset.goarr; ltab = 'people'; renderCoach(); scrollTo(0, 0); }));
+    $$('#coach [data-newarr]').forEach((b) => (b.onclick = () => openNew()));
     $$('#coach [data-gpt]').forEach((b) => (b.onclick = () => openGpt(b.dataset.gpt)));
     $$('#coach [data-contract]').forEach((b) => (b.onclick = () => openContract(b.dataset.contract)));
     $$('#coach [data-paid]').forEach((b) => (b.onclick = () => {
@@ -257,18 +259,18 @@
       if (t.type === 'build') return [`<span class="ti arr">${ico.dumb}</span>`, `Construire le programme de ${p.name}`, 'Son retour sur la séance test est arrivé'];
       if (t.type === 'late') return [`<span class="ti ph">${ico.photo}</span>`, `${p.name} · photos de départ en retard`, `Demandées le ${p.photosAsked} · ${p.late} jours de retard`];
       if (t.type === 'end') return [`<span class="ti arr">${ico.check}</span>`, `${p.name} · fin de l’accompagnement dans 27 jours`, 'Le dimanche 3 janvier · propose-lui la suite'];
-      if (t.type === 'news') return [`<span class="ti news">${ico.wa}</span>`, `Prendre des nouvelles de ${p.name}`, p.sig.t];
-      if (t.type === 'video') return [`<span class="ti vid"></span>`, `${p.name} · ${t.v.ex}`, `Vidéo · ${t.v.when} · « ${t.v.note} »`];
+      if (t.type === 'news') return [`<span class="ti news">${ico.wa}</span>`, `Prendre des nouvelles de ${p.name}`, p.sig.t, p.sig.tag];
+      if (t.type === 'video') return [`<span class="ti vid"></span>`, `${p.name} · ${t.v.ex}`, `${t.v.when} · « ${t.v.note} »`, 'Retour vidéo'];
       if (t.type === 'point') return [`<span class="ti pt">${body('Face', t.x.k[1])}</span>`, `${p.name} · Point du mois`, `${t.x.w} · 3 photos, poids, 5 mesures`];
-      if (t.type === 'msg') { const c = convos[p.id], m = [...c.m].reverse().find((x) => x.f === 'c'); return [`<span class="ti news">${ico.wa}</span>`, `Répondre à ${p.name}`, m.v ? `Vocal · ${m.v} · ${m.at}` : `« ${m.x} »`]; }
+      if (t.type === 'msg') { const m = qOf(p.id); return [`<span class="ti news">${ico.wa}</span>`, `Répondre à ${p.name}`, m.v ? `Vocal · ${m.v} · ${m.at}` : `« ${m.x} »`, 'Question']; }
       return [`<span class="ti ml">${plate('bowl')}</span>`, 'Les assiettes de la semaine', `${Object.keys(MW).filter((id) => !mealSent[id]).length} coachés · 1 mot chacun`];
     };
     if (!L.some((t) => t.id === openId)) openId = L.length ? L[0].id : null;
     const mins = L.reduce((n, t) => n + MIN[t.type], 0), nd = answered.length;
     const gid = (t) => (t.p ? t.p.id : '~');
-    const rows = L.map((t, n) => { const [i, a, b] = head(t), g = gid(t), grp = L.filter((x) => gid(x) === g);
+    const rows = L.map((t, n) => { const [i, a, b, lu] = head(t), g = gid(t), grp = L.filter((x) => gid(x) === g);
       return (!n || gid(L[n - 1]) !== g ? `<p class="tdg">${t.p ? `<span class="av xs" style="background:${t.p.col}">${t.p.name[0]}</span>${t.p.name}${ARR[t.p.id] ? '<em class="arrt">Arrivée</em>' : ''}` : 'Pour tous'}<small>${grp.length} chose${grp.length > 1 ? 's' : ''} · ${grp.reduce((m, x) => m + MIN[x.type], 0)} min</small></p>` : '') + `<article class="td t-${t.type}${t.id === openId ? ' open' : ''}" data-id="${t.id}">
-      <button class="th">${i}<span class="tt"><b>${esc(a)}</b><small>${esc(b)}</small></span><span class="mn">${MIN[t.type]} min</span>${ico.chev}</button><div class="tb2">${todoBody(t)}</div></article>`; }).join('');
+      <button class="th">${i}<span class="tt"><b>${esc(a)}</b><small>${lu ? `<em class="lu">${lu}</em>` : ''}${esc(b)}</small></span><span class="mn">${MIN[t.type]} min</span>${ico.chev}</button><div class="tb2">${todoBody(t)}</div></article>`; }).join('');
     const roster = [...people].sort((x, y) => !!y.sig - !!x.sig).map((p) => `<div class="pr" data-p="${p.id}">
       <button class="prh"><span class="av sm" style="background:${p.col}">${p.name[0]}</span><span class="tt"><b>${p.name}</b><small class="trkm">${trkMini(p)}<span>Semaine ${p.week}${p.isNew ? ' · nouvelle' : ''}</span></small></span>
         <span class="st ${p.sig ? p.sig.tone : 'ok'}">${p.sig ? 'À regarder' : 'Tout va bien'}</span></button>
@@ -284,6 +286,8 @@
       <div class="grid">
         <section><div class="h2"><h2>À faire</h2><span>Une chose à la fois.</span></div>
           <div class="todo">${rows || '<div class="empty"><b>Tout est fait.</b>Les prochaines demandes arrivent ici.</div>'}</div>
+          ${fyiList().length ? `<details class="fyi"><summary><b>Lu pour toi · ${fyiList().length} message${fyiList().length > 1 ? 's' : ''} sans question</b><small>Rangés dans leur fiche et dans le résumé ChatGPT</small></summary>
+            <ul>${fyiList().map(({ p, m }) => `<li><span class="av xs" style="background:${p.col}">${p.name[0]}</span><span class="tt"><b>${p.name} <em class="lu">${m.fyi}</em></b><small>« ${esc(m.x)} » · ${esc(m.at)}</small></span><button class="btn sm" data-gomsg="${p.id}">Répondre</button></li>`).join('')}</ul></details>` : ''}
           ${answered.length ? `<details class="done-d"><summary>Fait aujourd’hui · ${answered.length}</summary><ul class="done-list">${answered.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}</section>
         <aside>${arrBlock()}<div class="h2"><h2>Tes coachés</h2><span>${watch ? watch + ' à regarder' : 'Tout va bien'}</span></div><div class="roster2">${roster}</div>
           <p class="legend"><span><i class="ok">${ico.dumb}</i>Séances</span><span><i class="ok">${ico.plate}</i>Assiettes</span><span><i class="ok">${ico.photo}</i>Photos</span><span><i class="ok">${ico.moon}</i>Sommeil</span></p>
@@ -308,7 +312,8 @@
       <textarea class="nmsg">${esc(p.msg)}</textarea>
       <div class="acts"><button class="btn dark wa2" data-write="${p.id}">${ico.wa}Écrire depuis l’appli</button><button class="btn" data-news="${p.id}">C’est fait</button></div>
       <button class="lnk" data-goprog="${p.id}">Adapter son programme</button>`;
-    if (t.type === 'video') { const v = t.v; return `
+    if (t.type === 'video') { const v = t.v, lm = lnkOf(v); return `
+      ${lm ? `<p class="lastm"><small>Son message WhatsApp · ${lm.v ? `vocal ${lm.v}, transcrit` : 'texte'} · ${esc(lm.at)}</small>« ${esc(lm.x)} »</p>` : ''}
       <div class="player"><div class="ov"><span>${p.name} · ${esc(v.ex)}</span><span>${v.dur}</span></div>
         <div class="fig">${fig}</div><span class="tempo">${esc(v.tempo)}</span><div class="tl"><i></i></div></div>
       <div class="ctx">${v.ctx.map(([a, b]) => `<span>${esc(a)} : <b>${esc(b)}</b></span>`).join('')}</div>
@@ -321,12 +326,14 @@
     if (t.type === 'point') { const x = t.x; return `<p class="quote">« ${esc(x.note)} »</p>
       <div class="kd">${[0, 1, 4].map((i) => `<div><small>${MES[i][0]}</small><b>${delta(x.from.m[i], x.to.m[i])} ${MES[i][1]}</b><span>depuis la ${x.from.w.toLowerCase()}</span></div>`).join('')}</div>
       <button class="btn dark wide" data-point="${x.id}">Ouvrir le point de ${p.name}</button>`; }
-    if (t.type === 'msg') { const c = convos[p.id], m = [...c.m].reverse().find((x) => x.f === 'c');
+    if (t.type === 'msg') { const m = qOf(p.id);
       return `${p.sig ? `<div class="sig ${p.sig.tone}"><b>${esc(p.sig.t)}</b>${esc(p.sig.d)}</div>` : ''}
-      <p class="lastm"><small>${m.v ? `Vocal · ${m.v} · transcrit` : 'Message'} · ${esc(m.at)}</small>« ${esc(m.x)} »</p>
+      <p class="lastm"><small>${m.v ? `Vocal · ${m.v} · transcrit` : 'Message WhatsApp'} · ${esc(m.at)}</small>« ${esc(m.x)} »</p>
+      ${m.sum ? `<p class="aisum"><b>Compris :</b> ${esc(m.sum)}</p>` : ''}
       <textarea class="nmsg" placeholder="Ta réponse à ${p.name}…">${esc(msgDraft[p.id] ?? (p.msg || ''))}</textarea>
       <div class="acts"><button class="btn dark wa2" data-reply="${p.id}">${ico.wa}Envoyer sur WhatsApp</button><button class="btn" data-gomsg="${p.id}">Toute la conversation</button></div>
-      ${p.sig ? `<button class="lnk" data-goprog="${p.id}">Adapter son programme</button>` : ''}`; }
+      ${p.sig || (m && m.prog) ? `<button class="lnk" data-goprog="${p.id}">Adapter son programme</button>` : ''}
+      <p class="muted sm">Tu réponds depuis ton téléphone ? La carte se ferme toute seule.</p>`; }
     return `${Object.keys(MW).map((id) => { const x = byId[id]; return mealSent[id] ? `<p class="mw sent">${ico.check}${x.name} · envoyé</p>` : `<div class="mw" data-mw="${id}">
         <div class="mwh"><span class="av sm" style="background:${x.col}">${x.name[0]}</span><span class="tt"><b>${x.name}</b><small>${esc(MWS[id])}</small></span></div>
         <div class="mwp">${MW[id].map((k) => plate(k)).join('')}</div>
@@ -371,7 +378,7 @@
         if (!s && !ta.value.trim()) { toast('Enregistre une note vocale ou écris un mot.'); return; }
         const p = byId[v.who];
         if (p.id === 'thomas') lastWord = { txt: ta.value.trim() || 'Note vocale de Livio sur ta vidéo.', dur: `0:${String(Math.max(s, 8)).padStart(2, '0')}`, fresh: true };
-        done(el, `Vocal à ${p.name} · ${v.ex}`, () => queue.splice(queue.indexOf(v), 1)); toast(`Retour envoyé à ${p.name}.`);
+        done(el, `Vocal à ${p.name} · ${v.ex}`, () => { queue.splice(queue.indexOf(v), 1); if (p.sig && p.sig.lnk === v.id) p.newsDone = true; }); toast(`Retour envoyé à ${p.name}.`);
       };
     });
     $$('[data-write]').forEach((b) => (b.onclick = () => { const id = b.dataset.write; msgDraft[id] = $('.nmsg', b.closest('.td')).value; progP = id; ltab = 'people'; fTab = 'msg'; renderCoach(); scrollTo(0, 0); }));
@@ -395,20 +402,28 @@
     camille: { open: '22 h', unread: true, m: [
       { f: 'c', x: 'Garde de nuit encore ce soir. Je saute la séance de demain ?', at: 'Hier, 18 h 40' },
       { f: 'l', x: 'Oui, saute-la et dors. On la décale à vendredi.', at: 'Hier, 19 h 02' },
-      { f: 'c', v: '0:42', x: 'Première traction sans élastique ! Je l’ai filmée, elle est dans l’appli. Je crie encore.', at: 'Il y a 2 h' }] },
+      { f: 'c', x: 'Séance faite ce matin avant la garde. Courte, mais faite.', at: 'Ce matin, 7 h 10', fyi: 'Séance faite' },
+      { f: 'c', v: '0:42', x: 'Première traction sans élastique ! Je l’ai filmée, elle est dans l’appli. Je crie encore.', at: 'Il y a 2 h', lnk: 'v1' }] },
     karim: { open: '19 h', unread: true, m: [
       { f: 'l', x: 'Envoie-moi une série de pompes, je regarde l’épaule.', at: 'Lundi, 9 h' },
-      { f: 'c', x: 'C’est dans l’appli. L’épaule tire en bas du mouvement.', at: 'Il y a 5 h' }] },
+      { f: 'c', x: 'C’est dans l’appli. L’épaule tire en bas du mouvement.', at: 'Il y a 5 h', lnk: 'v2' }] },
     lea: { open: '3 h', unread: true, m: [
-      { f: 'c', v: '0:31', x: 'Je découvre le squat, j’adore. Par contre je me demande si je descends assez bas. Tu me diras ?', at: 'Hier, 20 h 05' }] },
+      { f: 'c', v: '0:31', x: 'Je découvre le squat, j’adore. Par contre je me demande si je descends assez bas. Tu me diras ?', at: 'Hier, 20 h 05', lnk: 'v3' },
+      { f: 'c', x: 'Mardi j’ai seulement 40 min au lieu d’1 h. Je coupe quoi ?', at: 'Il y a 40 min', sum: 'Séance de mardi en 40 min au lieu d’1 h', prog: true }] },
     thomas: { open: null, since: '3 jours', m: [
       { f: 'l', v: '0:24', x: 'Sur ta traction australienne de vendredi : gainage parfait. Cette semaine, on garde 4 secondes à la descente.', at: 'Vendredi, 11 h 50' },
-      { f: 'c', x: 'Merci ! Je garde 4 secondes.', at: 'Vendredi, 12 h 10' }] },
+      { f: 'c', x: 'Merci ! Je garde 4 secondes.', at: 'Vendredi, 12 h 10', fyi: 'Merci' }] },
     julien: { open: null, since: '8 jours', m: [
       { f: 'c', x: 'Grosse semaine au boulot, je reprends lundi.', at: 'Il y a 8 jours' },
       { f: 'l', x: 'Ça marche. Même 2 séances, c’est top.', at: 'Il y a 8 jours' }] },
   };
   let msgP = 'camille';
+  // Les messages du coaché reçus depuis la dernière réponse de Livio
+  const newIn = (id) => { const L = [], m = convos[id].m; for (let i = m.length - 1; i >= 0 && m[i].f === 'c'; i--) L.unshift(m[i]); return L; };
+  // Une question = un message qui n'est ni lié à une vidéo, ni « pour info »
+  const qOf = (id) => (convos[id].unread ? [...newIn(id)].reverse().find((m) => !m.lnk && !m.fyi) : null);
+  const lnkOf = (v) => (convos[v.who] ? convos[v.who].m.find((m) => m.lnk === v.id) : null);
+  const fyiList = () => people.flatMap((p) => convos[p.id].m.filter((m) => m.fyi && !m.seen).map((m) => ({ p, m })));
   const msgDraft = {};
   function coachMsg() {
     msgP = progP;
@@ -632,7 +647,7 @@
   }
 
   const ppsNav = () => `<nav class="pps">${people.map((x) => `<button data-pp="${x.id}" class="${x.id === progP ? 'on' : ''}"><i class="av sm" style="background:${x.col}">${x.name[0]}</i><span><b>${x.name}</b><small>Semaine ${x.week} sur 12</small></span>${x.sig || convos[x.id].unread ? '<em class="dot"></em>' : ''}</button>`).join('')}
-    <span class="ppsep">Arrivées</span>${arrList().map((x) => `<button data-pp="${x.id}" class="arrb ${x.id === progP ? 'on' : ''}"><i class="av sm" style="background:${x.col}">${x.name[0]}</i><span><b>${x.name}</b><small>Arrivée · ${nDone(x)} sur 5</small></span>${todos().some((t) => t.p && t.p.id === x.id) ? '<em class="dot"></em>' : ''}</button>`).join('')}</nav>`;
+    <span class="ppsep">Arrivées</span>${arrList().map((x) => `<button data-pp="${x.id}" class="arrb ${x.id === progP ? 'on' : ''}"><i class="av sm" style="background:${x.col}">${x.name[0]}</i><span><b>${x.name}</b><small>Arrivée · ${nDone(x)} sur 5</small></span>${todos().some((t) => t.p && t.p.id === x.id) ? '<em class="dot"></em>' : ''}</button>`).join('')}<button class="pnew" data-newarr>+ Nouveau coaché</button></nav>`;
   function coachPeople() {
     if (ARR[progP]) return ppsNav() + arrFiche(ARR[progP]);
     const p = byId[progP], pr = PG[progP], c = convos[progP];
@@ -826,7 +841,7 @@
     meals: '', bk: '', fast: '', hunger: '', diet: [], bed: '', wake: '', rest: '', first: '', voice: {}, voiceTx: {}, photos: {}, photosLater: false, more: '' });
   const ARR = {
     nora: { id: 'nora', name: 'Nora', age: 27, job: 'Graphiste, Nantes', col: '#9A7A6E', plan: '12 semaines · 3 séances par semaine', price: '390 €', start: 'lundi 14 décembre', end: 'dimanche 7 mars',
-      steps: { contract: '2 déc.', payLink: '2 déc.', paid: '3 déc.', quiz: '4 déc.', testSent: null, testBack: null, prog: null }, quizAt: 5, photosAsked: '4 déc.', late: 3,
+      steps: { linkSent: '2 déc.', contract: '2 déc.', payLink: '2 déc.', paid: '3 déc.', quiz: '4 déc.', testSent: null, testBack: null, prog: null }, quizAt: 5, photosAsked: '4 déc.', late: 3,
       back: { feel: 'Kiffé', liked: 'Les tractions à l’élastique', less: 'Le squat sur box, un peu facile', diff: 'Juste bien', word: 'Le roumain au kettlebell, je sens enfin mes ischios. Le genou a tenu.' },
       A: Object.assign(newA(), {
         call: 'Faire ta première traction stricte d’ici 12 semaines. Te sentir forte et à l’aise dans ton corps.', callOk: 'C’est ça',
@@ -838,9 +853,19 @@
         meals: '3', bk: 'Parfois', fast: 'Non', hunger: 'Forte par moments', diet: ['Rien de particulier'], bed: 'Minuit', wake: '7 h', rest: 'Bof', first: 'L’entraînement',
         voice: { more: '0:38' }, voiceTx: { more: 'Je travaille toute la journée sur écran, j’ai souvent le haut du dos raide le soir.' } }) },
     sofia: { id: 'sofia', name: 'Sofia', age: 33, job: 'Juriste, Bordeaux', col: '#7E8A6F', plan: '12 semaines · 3 séances par semaine', price: '390 €', start: 'lundi 21 décembre', end: 'dimanche 14 mars',
-      steps: { contract: '5 déc.', payLink: '5 déc.', paid: null, quiz: null, testSent: null, testBack: null, prog: null }, quizAt: 0, payClaimed: false, payAge: 2,
+      steps: { linkSent: '5 déc.', contract: '5 déc.', payLink: '5 déc.', paid: null, quiz: null, testSent: null, testBack: null, prog: null }, quizAt: 0, payClaimed: false, payAge: 2,
+      notes: `Résumé Fathom · Appel de closing · samedi 5 décembre, 11 h
+Participants : Livio, Sofia
+
+Sofia, 33 ans, juriste à Bordeaux. A arrêté le sport il y a 2 ans.
+Objectif : retrouver de la force et réussir 10 pompes d’affilée.
+Douleur : bas du dos qui tire au travail, rien de grave selon son kiné.
+Disponibilités : 3 séances par semaine.
+Salle : elle s’inscrit dans la salle à côté de son bureau.
+Accord : accompagnement 12 semaines, 390 €, démarrage lundi 21 décembre.`,
       back: { feel: 'Kiffé', liked: 'Les pompes, j’en ai fait 6 !', less: 'Le gainage, dur', diff: 'Juste bien', word: 'Le dos va bien, je n’ai rien senti.' },
-      A: Object.assign(newA(), { call: 'Retrouver de la force après 2 ans sans sport. Réussir 10 pompes d’affilée.' }) },
+      A: Object.assign(newA(), { call: 'Retrouver de la force après 2 ans sans sport. Réussir 10 pompes d’affilée.', goals: ['Gagner en force', 'Réussir un mouvement'],
+        pain: 'Oui', painZ: ['Dos'], painTxt: 'Bas du dos qui tire au travail, rien de grave selon son kiné.', days: '3', where: ['Salle'], pre: ['goals', 'pain', 'days', 'where'] }) },
   };
   const arrList = () => Object.values(ARR);
   // Contrats des coachés en cours : début, fin, payé le
@@ -853,8 +878,8 @@
   function stepSub(a) {
     const s = a.steps;
     return {
-      contract: s.contract ? `Accepté le ${s.contract}` : 'Envoyé',
-      paid: s.paid ? `Reçu le ${s.paid}` : a.payClaimed ? 'Payé selon elle · à vérifier' : `Lien envoyé le ${s.payLink}`,
+      contract: s.contract ? `Accepté le ${s.contract}` : s.linkSent ? `Lien envoyé le ${s.linkSent}` : 'Lien à envoyer',
+      paid: s.paid ? `Reçu le ${s.paid}` : a.payClaimed ? 'Payé selon elle · à vérifier' : s.payLink ? `Lien envoyé le ${s.payLink}` : 'Dans le lien',
       quiz: s.quiz ? `Rempli le ${s.quiz}` : a.quizAt ? `En cours · étape ${a.quizAt} sur 5` : 'Pas commencé',
       test: s.testBack ? `Faite le ${s.testBack}` : s.testSent ? `Envoyée le ${s.testSent}` : s.paid && s.quiz ? 'À préparer' : 'Après paiement et questionnaire',
       prog: s.prog ? `Créé le ${s.prog}` : 'Après la séance test',
@@ -862,6 +887,8 @@
   }
   function arrNow(a) {
     const s = a.steps;
+    if (!s.linkSent) return 'Lien à envoyer';
+    if (!s.contract) return 'Contrat à accepter';
     if (!s.paid) return a.payClaimed ? 'Paiement à vérifier' : 'Paiement attendu';
     if (!s.quiz) return a.quizAt ? `Questionnaire · étape ${a.quizAt} sur 5` : 'Questionnaire pas commencé';
     if (!s.testSent) return 'Séance test à préparer';
@@ -870,7 +897,8 @@
     return `Prête · démarre le ${a.start}`;
   }
   const arrBlock = () => `<div class="h2"><h2>Arrivées</h2><span>${arrList().filter((a) => !a.steps.prog).length} en cours</span></div>
-    <div class="roster2 arrl">${arrList().map((a) => `<button class="arow" data-goarr="${a.id}"><span class="av sm" style="background:${a.col}">${a.name[0]}</span><span class="tt"><b>${a.name}</b><small>${esc(arrNow(a))}</small></span>${odots(a)}</button>`).join('')}</div>`;
+    <div class="roster2 arrl">${arrList().map((a) => `<button class="arow" data-goarr="${a.id}"><span class="av sm" style="background:${a.col}">${a.name[0]}</span><span class="tt"><b>${a.name}</b><small>${esc(arrNow(a))}</small></span>${odots(a)}</button>`).join('')}
+      <button class="arow newa" data-newarr><span class="av sm plus">+</span><span class="tt"><b>Nouveau coaché</b><small>Après un closing : colle les notes Fathom</small></span></button></div>`;
   const stepper = (a) => { const d = isDone(a), sub = stepSub(a), cur = OSTEPS.findIndex(([k]) => !d[k]);
     return `<ol class="onb">${OSTEPS.map(([k, t], i) => `<li class="${d[k] ? 'ok' : i === cur ? 'cur' : ''}"><i>${d[k] ? ico.check : i + 1}</i><b>${t}</b><small>${esc(sub[k])}</small></li>`).join('')}</ol>`; };
   const odots = (a) => { const d = isDone(a); return `<span class="odots">${OSTEPS.map(([k]) => `<i class="${d[k] ? 'on' : ''}"></i>`).join('')}</span>`; };
@@ -913,9 +941,15 @@
 
   function briefHtml(a) {
     const A = a.A, s = a.steps, nr = '<span class="nr">Pas répondu</span>';
-    if (!s.quiz) return `<section class="card ob-brief"><div class="obh"><span class="lbl">Ce qu’il faut savoir sur ${a.name}</span></div>
-      <p class="muted sm">Ses réponses arrivent ici dès qu’elle envoie son questionnaire.${a.quizAt ? ` Elle en est à l’étape ${a.quizAt} sur 5.` : ''}</p>
-      <dl class="kv"><dt>Ce qu’on s’est dit</dt><dd>« ${esc(A.call)} »<br><small class="muted">Notes Fathom du closing</small></dd></dl></section>`;
+    const notesD = a.notes ? `<details class="fnotes"><summary>Notes Fathom complètes</summary><pre class="gpt">${esc(a.notes)}</pre></details>` : '';
+    if (!s.quiz) return `<section class="card ob-brief"><div class="obh"><span class="lbl">Ce qu’il faut savoir sur ${a.name}</span><small class="muted">Pré-rempli depuis l’appel</small></div>
+      <p class="muted sm" style="margin-bottom:10px">Le questionnaire complète le reste.${a.quizAt ? ` ${a.name} en est à l’étape ${a.quizAt} sur 5.` : ''}</p>
+      ${A.pain === 'Oui' ? `<div class="sig brume"><b>À surveiller : ${esc(A.painZ.join(', ') || 'une douleur')}</b>${esc(A.painTxt || '')}</div>` : ''}
+      <dl class="kv"><dt>Ce qu’on s’est dit</dt><dd>« ${esc(A.call)} »</dd>
+        ${A.goals.length ? `<dt>Objectifs</dt><dd>${A.goals.map(esc).join(' · ')}</dd>` : ''}
+        ${A.days || A.dur ? `<dt>Cadre</dt><dd>${A.days ? A.days + ' jours par semaine' : ''}${A.days && A.dur ? ' · ' : ''}${A.dur || ''}</dd>` : ''}
+        ${A.since ? `<dt>S’entraîne depuis</dt><dd>${esc(A.since)}</dd>` : ''}
+        ${A.where.length ? `<dt>Matériel évoqué</dt><dd>${A.where.map((l) => `${l} : ${(A.eq[l] || []).join(', ') || 'à préciser'}`).join('<br>')}</dd>` : ''}</dl>${notesD}</section>`;
     const zd = ZONES.filter((z) => A.zones[z] === 'dev'), zk = ZONES.filter((z) => A.zones[z] === 'keep');
     const like = LIKES.filter((k) => A.likes[k] === 'like'), no = LIKES.filter((k) => A.likes[k] === 'no');
     const daily = [A.meals && `${A.meals} repas`, A.bk && `petit-déj : ${A.bk.toLowerCase()}`, A.fast && A.fast !== 'Non' && A.fast.toLowerCase().replace('oui', 'saute des repas'), A.hunger && `faim : ${A.hunger.toLowerCase()}`,
@@ -939,7 +973,7 @@
       </dl>
       <span class="lbl sub2">Son niveau</span><table class="lvt">${lvRows}</table>
       <span class="lbl sub2">Son matériel</span>${eq}${A.eqOther ? `<p class="muted sm">Autre : ${esc(A.eqOther)}</p>` : ''}
-      ${vocals ? `<span class="lbl sub2">Ses vocaux</span>${vocals}` : ''}${A.more ? `<p class="lastm"><small>Son mot</small>« ${esc(A.more)} »</p>` : ''}</section>`;
+      ${vocals ? `<span class="lbl sub2">Ses vocaux</span>${vocals}` : ''}${A.more ? `<p class="lastm"><small>Son mot</small>« ${esc(A.more)} »</p>` : ''}${notesD}</section>`;
   }
 
   function testHtml(a) {
@@ -960,14 +994,17 @@
       <dl class="kv"><dt>Formule</dt><dd>${a.plan}</dd><dt>Prix</dt><dd>${a.price} · Revolut${a.steps.paid ? ` · payé le ${a.steps.paid}` : ' · <span class="warn">en attente</span>'}</dd>
         <dt>Début</dt><dd>${a.start}</dd><dt>Fin</dt><dd>${a.end} · alerte 30 jours avant</dd></dl>
       <div class="acts"><button class="btn sm" data-contract="${a.id}">Voir le contrat</button><button class="btn sm" data-ctrep>Remplacer le fichier</button></div>
-      <p class="muted sm">Rédigé par ChatGPT à partir des notes Fathom du closing. Accepté par ${a.name} le ${a.steps.contract}</p></section>`;
+      <p class="muted sm">Rédigé par ChatGPT à partir des notes Fathom du closing. ${a.steps.contract ? `Accepté par ${a.name} le ${a.steps.contract}` : 'En attente de son accord'}</p></section>`;
 
   const backHtml = (a) => { const r = a.back; return `<div class="back2"><span class="chip ok">${esc(r.feel)}</span><dl class="kv"><dt>A aimé</dt><dd>${esc(r.liked)}</dd><dt>Moins aimé</dt><dd>${esc(r.less)}</dd><dt>Difficulté</dt><dd>${esc(r.diff)}</dd></dl><p class="quote">« ${esc(r.word)} »</p></div>`; };
 
   function arrFiche(a) {
     const s = a.steps;
     let next;
-    if (!s.paid) next = `<b>Vérifie ton Revolut : ${a.price} attendus.</b><p>${a.payClaimed ? `${a.name} a appuyé sur « J’ai payé ».` : `Lien envoyé le ${s.payLink}`} Compte perso : tu coches à la main. Avec Revolut Business, la case se cochera toute seule.</p>
+    if (!s.linkSent) next = `<b>Envoie son lien à ${a.name}.</b><p>1 message WhatsApp : son contrat, le paiement Revolut et son questionnaire déjà pré-rempli.</p>
+      <div class="acts"><button class="btn dark wa2" id="sendLink">${ico.wa}Envoyer le lien sur WhatsApp</button></div>`;
+    else if (!s.contract) next = `<b>Lien envoyé le ${s.linkSent}</b><p>${a.name} accepte son contrat, paie et remplit son questionnaire. Tu reçois une alerte à chaque étape.</p>`;
+    else if (!s.paid) next = `<b>Vérifie ton Revolut : ${a.price} attendus.</b><p>${a.payClaimed ? `${a.name} a appuyé sur « J’ai payé ».` : `Lien envoyé le ${s.payLink}`} Compte perso : tu coches à la main. Avec Revolut Business, la case se cochera toute seule.</p>
       <div class="acts"><button class="btn dark" data-paid="${a.id}">${ico.check}Oui, ${a.price} reçus</button></div>`;
     else if (!s.quiz) next = `<b>${a.name} remplit son questionnaire.</b><p>${a.quizAt ? `Étape ${a.quizAt} sur 5.` : 'Pas encore commencé.'} Tu reçois une alerte dès qu’elle l’envoie.</p>`;
     else if (!s.testSent) next = `<b>Ajuste sa séance test, puis envoie-la.</b><p>Proposée à partir de son matériel, de son niveau et de ses douleurs. Change ce que tu veux.</p>
@@ -986,6 +1023,7 @@
   function bindArr() {
     const a = ARR[progP];
     const on = (id, f) => { const b = $('#' + id); if (b) b.onclick = f; };
+    on('sendLink', () => { a.steps.linkSent = a.steps.payLink = '7 déc.'; answered.unshift(`Lien envoyé · ${a.name}`); renderCoach(); toast(`Lien envoyé sur WhatsApp à ${a.name}.`); });
     on('sendTest', () => { a.steps.testSent = '7 déc.'; answered.unshift(`Séance test envoyée · ${a.name}`); renderCoach(); toast(`Séance test envoyée à ${a.name}. Elle la retrouve dans son appli.`); });
     on('simBack', () => { a.steps.testBack = '7 déc.'; renderCoach(); toast(`${a.name} a fait sa séance test. Son retour est arrivé.`); });
     on('mkProg', () => { a.steps.prog = '7 déc.'; answered.unshift(`Programme créé · ${a.name}`); renderCoach(); toast('Programme créé : 3 séances, à partir de la séance test.'); });
@@ -1014,6 +1052,7 @@
         if (a.test) L.push('Séance test :', ...a.test.map((r) => `- ${r.n}, ${r.sr} (${r.why})`));
         if (a.steps.testBack) L.push(`Retour sur la séance test : ${a.back.feel}. Aimé : ${a.back.liked}. Moins aimé : ${a.back.less}. ${a.back.word}`);
       } else L.push(`Questionnaire : ${a.quizAt ? 'en cours, étape ' + a.quizAt + ' sur 5' : 'pas commencé'}.`);
+      if (a.notes) L.push('Notes Fathom du closing :', a.notes);
       return L.join('\n');
     }
     const p = byId[id], t = track(p), c = convos[id], pr = PG[id];
@@ -1048,6 +1087,112 @@
     $('#ctDl', el).onclick = () => toast('Le PDF se télécharge (maquette).');
   }
 
+  /* ---------- Nouveau coaché : après le closing, Livio colle les notes Fathom ----------
+     L'appli lit les notes et pré-remplit la fiche et le questionnaire. Le coaché confirme au lieu de réécrire. */
+  const FATHOM_EX = `Résumé Fathom · Appel de closing · lundi 7 décembre, 18 h 30
+Participants : Livio, Inès
+
+Inès, 29 ans, infirmière à Lyon. Muscu en salle depuis 1 an, surtout sur machines.
+Objectif : réussir ses premières tractions et prendre du muscle sur le haut du corps.
+Douleur : poignet droit, gêne sur les pompes depuis l’été.
+Disponibilités : 3 séances par semaine, 1 h, horaires décalés à cause des gardes.
+Salle : rack, haltères, poulies, barre de traction. Elle a aussi des élastiques à la maison.
+Accord : accompagnement 12 semaines, 390 €, démarrage lundi 14 décembre.
+Prochaines étapes : Livio envoie le contrat, le lien de paiement et le questionnaire.`;
+  const EQK = [[/rack/i, 'Rack à squat'], [/halt[eè]re/i, 'Haltères fixes'], [/poulie/i, 'Poulie'], [/barre de traction|barre fixe/i, 'Barre de traction'], [/anneau/i, 'Anneaux'], [/kettlebell/i, 'Kettlebells'],
+    [/[ée]lastique/i, 'Élastiques'], [/\bbanc\b/i, 'Banc plat'], [/parall[eè]le/i, 'Barres parallèles'], [/trx|sangle/i, 'Sangles TRX'], [/swiss ?ball|gros ballon/i, 'Swiss ball'], [/rameur/i, 'Rameur'],
+    [/disques|barre olympique/i, 'Barre et disques'], [/presse/i, 'Presse à cuisses'], [/tapis de course/i, 'Tapis de course']];
+  const GKW = [[/traction|muscle-up|handstand|dips|pompes? d.affil/i, 'Réussir un mouvement'], [/muscle|masse/i, 'Prendre du muscle'], [/force|plus fort/i, 'Gagner en force'],
+    [/perdre|gras|s[eè]che|mincir/i, 'Perdre du gras'], [/[ée]nergie|en forme/i, 'Avoir plus d’énergie'], [/sans douleur|soulager|mal au dos/i, 'Bouger sans douleur']];
+  const PZK = { Épaule: /[ée]paule/i, Coude: /coude/i, Poignet: /poignet/i, Dos: /\bdos\b|lombaire/i, Hanche: /hanche/i, Genou: /genou/i, Cheville: /cheville/i };
+  const cap = (x) => (x ? x[0].toUpperCase() + x.slice(1) : x);
+  // Maquette : quelques règles simples. En vrai, une IA lit les notes.
+  function parseNotes(t) {
+    const line = (re) => { const l = t.split('\n').find((x) => re.test(x)); return l ? l.replace(/^[^:]*:\s*/, '').trim() : ''; };
+    const m = (re, i = 1) => { const r = t.match(re); return r ? r[i].trim() : ''; };
+    const obj = line(/^\s*objectif/i), pain = line(/^\s*(douleur|blessure)/i), eq = {}, where = [];
+    t.split(/[.\n]/).forEach((s) => {
+      const l = /maison|chez (elle|lui|moi)/i.test(s) ? 'Maison' : /parc|ext[ée]rieur|dehors/i.test(s) ? 'Extérieur' : /salle/i.test(s) ? 'Salle' : null;
+      if (!l) return;
+      if (!where.includes(l)) where.push(l);
+      EQK.forEach(([re, n]) => { if (re.test(s)) (eq[l] = eq[l] || []).includes(n) || eq[l].push(n); });
+    });
+    const sinceT = m(/depuis\s+(\d+\s*(?:ans?|mois))/i), sinceN = parseInt(sinceT, 10) || 0;
+    const h = t.match(/(\d)\s*h(?:\s*(\d{2}))?\b/);
+    return {
+      name: m(/Participants\s*:\s*Livio,\s*([^\s,\n]+)/i) || m(/^\s*([A-ZÉ][a-zéèëï-]+),\s*\d{2}\s*ans/m),
+      age: m(/(\d{2})\s*ans/), job: cap(m(/\d{2}\s*ans,\s*([^.\n]+)/)), phone: '',
+      call: cap(obj) || t.trim().slice(0, 160), goals: GKW.filter(([re]) => re.test(obj || t)).map(([, g]) => g).slice(0, 3),
+      pain: pain ? 'Oui' : '', painZ: Object.keys(PZK).filter((k) => PZK[k].test(pain)), painTxt: cap(pain),
+      days: m(/(\d)\s*(?:s[ée]ances?|fois|jours?)\s*par semaine/i), dur: h ? `${h[1]} h${h[2] ? ' ' + h[2] : ''}` : '',
+      since: !sinceT ? '' : /mois/.test(sinceT) ? (sinceN < 6 ? 'Moins de 6 mois' : '6 mois à 2 ans') : sinceN >= 2 ? 'Plus de 2 ans' : '6 mois à 2 ans',
+      where, eq, weeks: m(/(\d+)\s*semaines/) || '12', price: m(/(\d[\d\s]*)\s*€/) ? m(/(\d[\d\s]*)\s*€/) + ' €' : '', start: m(/(?:d[ée]marrage|d[ée]but|commence)\s+(?:le\s+)?([^.,\n]+)/i),
+    };
+  }
+  const COLS = ['#8E7A9C', '#7A8E8A', '#A0785F', '#6F7F8C', '#8C7B6B'];
+  function openNew() {
+    let step = 'paste', notes = FATHOM_EX, F = null, ctFile = null;
+    const { el, close } = modal(`<header class="cmp-h"><div><small>Après le closing</small><b>Nouveau coaché</b></div><button class="x" aria-label="Fermer">×</button></header><div class="nwb"></div>`, 'nwm');
+    const B = $('.nwb', el);
+    const steps = () => `<ol class="nwst">${['Les notes', 'Vérifier', 'Envoyer'].map((t, i) => `<li class="${['paste', 'check', 'send'].indexOf(step) >= i ? 'on' : ''}"><i>${i + 1}</i>${t}</li>`).join('')}</ol>`;
+    const fill = (k) => (F[k] && (!Array.isArray(F[k]) || F[k].length) ? ' fill' : '');
+    const inp = (k, l, ph = '') => `<label class="nwf${fill(k)}"><span>${l}${F[k] ? '<em>Fathom</em>' : ''}</span><input data-f="${k}" value="${esc(F[k] || '')}" placeholder="${ph}"></label>`;
+    const chips = (k, opts, multi) => `<div class="pick sm">${opts.map((o) => `<button class="${(multi ? F[k].includes(o) : F[k] === o) ? 'on' : ''}" data-fc="${k}" data-m="${multi ? 1 : ''}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+    function draw() {
+      if (step === 'paste') B.innerHTML = `${steps()}
+        <p class="nwp">Colle les notes Fathom de l’appel. L’appli pré-remplit sa fiche et son questionnaire.</p>
+        <textarea id="fNotes" class="nwt">${esc(notes)}</textarea>
+        <div class="acts"><button class="btn" id="fFile">${ico.copy}Déposer le fichier Fathom</button><button class="btn dark" id="fPre">Pré-remplir la fiche</button></div>
+        <p class="muted sm">Un exemple de notes est déjà collé. Plus tard, les notes pourraient arriver toutes seules depuis Fathom : à vérifier.</p>`;
+      else if (step === 'check') B.innerHTML = `${steps()}
+        <p class="nwp">Vérifie. Ce qui vient de Fathom est en vert. Tout arrive pré-rempli dans son questionnaire : ${esc(F.name || 'le coaché')} confirme au lieu de réécrire.</p>
+        <div class="nwg">
+          <section><span class="lbl">La personne</span>${inp('name', 'Prénom')}${inp('age', 'Âge')}${inp('job', 'Métier et ville')}${inp('phone', 'Numéro WhatsApp', '+33 6 …')}</section>
+          <section><span class="lbl">L’accompagnement</span>${inp('weeks', 'Semaines')}${inp('price', 'Prix', '390 €')}${inp('start', 'Début', 'lundi 14 décembre')}
+            <div class="nwf${ctFile ? ' fill' : ''}"><span>Contrat · rédigé par ChatGPT</span>${ctFile ? `<p class="vok">${ico.check}${esc(ctFile)}</p>` : `<button class="btn sm" id="fCt">Déposer le PDF du contrat</button>`}</div></section>
+        </div>
+        <section class="nws"><span class="lbl">Ce qu’on s’est dit</span><textarea data-f="call" class="nwt sm${fill('call')}">${esc(F.call)}</textarea></section>
+        <section class="nws"><span class="lbl">Objectifs${F.goals.length ? ' <em class="ftg">Fathom</em>' : ''}</span>${chips('goals', GOALS, true)}</section>
+        <section class="nws"><span class="lbl">Douleur${F.pain ? ' <em class="ftg">Fathom</em>' : ''}</span>${chips('painZ', PAINZ, true)}<input data-f="painTxt" class="nwi${fill('painTxt')}" value="${esc(F.painTxt)}" placeholder="Aucune douleur évoquée"></section>
+        <section class="nws"><span class="lbl">Cadre${F.days ? ' <em class="ftg">Fathom</em>' : ''}</span>${chips('days', ['2', '3', '4', '5'], false)}${chips('dur', ['45 min', '1 h', '1 h 15', '1 h 30'], false)}</section>
+        <section class="nws"><span class="lbl">Matériel évoqué${F.where.length ? ' <em class="ftg">Fathom</em>' : ''}</span>${F.where.length ? F.where.map((l) => `<div class="eql"><small>${l}</small><div>${(F.eq[l] || []).map((x) => `<span class="chip">${esc(x)}</span>`).join('') || '<span class="nr">Rien de précis</span>'}</div></div>`).join('') : '<p class="muted sm">Rien d’évoqué. Le questionnaire le demande.</p>'}</section>
+        <div class="acts nwa"><button class="btn" id="fBack">Revoir les notes</button><button class="btn dark" id="fCreate">Créer la fiche de ${esc(F.name || 'ce coaché')}</button></div>`;
+      else B.innerHTML = `${steps()}
+        <p class="okline">${ico.check}La fiche de ${esc(F.name)} est créée.</p>
+        <p class="nwp">Envoie-lui son lien. Il contient son contrat, le paiement Revolut et son questionnaire déjà pré-rempli.</p>
+        <textarea id="fMsg" class="nwt sm">Hey ${F.name} ! Trop content de t’avoir avec nous. Voici ton lien pour démarrer : ton contrat, le paiement, et un questionnaire de 10 minutes. On va bien s’amuser !</textarea>
+        <p class="lnkp">${ico.copy}Son lien personnel est ajouté à la fin du message.</p>
+        <div class="acts nwa"><button class="btn dark wa2" id="fSend">${ico.wa}Envoyer sur WhatsApp</button><button class="btn" id="fLater">Plus tard</button></div>`;
+      bind();
+    }
+    function create() {
+      const id = (F.name || 'nouveau').toLowerCase().normalize('NFD').replace(/[^a-z]/g, '') + (ARR[(F.name || '').toLowerCase()] ? '2' : '');
+      const A = Object.assign(newA(), { call: F.call, goals: [...F.goals], pain: F.painZ.length || F.painTxt ? 'Oui' : '', painZ: [...F.painZ], painTxt: F.painTxt, days: F.days, dur: F.dur, since: F.since,
+        where: [...F.where], eq: JSON.parse(JSON.stringify(F.eq)) });
+      A.pre = ['goals', 'pain', 'days', 'dur', 'where', 'since'].filter((k) => (Array.isArray(A[k]) ? A[k].length : A[k]));
+      ARR[id] = { id, name: F.name || 'Nouveau', age: F.age || '?', job: F.job || '', col: COLS[Object.keys(ARR).length % COLS.length], phone: F.phone,
+        plan: `${F.weeks || 12} semaines · ${F.days || 3} séances par semaine`, price: F.price || '390 €', start: F.start || 'à définir', end: 'à 12 semaines du début', notes, ctFile,
+        steps: { linkSent: null, contract: null, payLink: null, paid: null, quiz: null, testSent: null, testBack: null, prog: null }, quizAt: 0, payAge: 0,
+        back: { feel: 'Kiffé', liked: 'Les tractions', less: 'Rien de particulier', diff: 'Juste bien', word: 'Hâte de la suite !' }, A };
+      return id;
+    }
+    function bind() {
+      const on = (id, f) => { const b = $('#' + id, el); if (b) b.onclick = f; };
+      const n = $('#fNotes', el); if (n) n.oninput = () => (notes = n.value);
+      on('fFile', () => toast('Choisis le fichier exporté de Fathom (maquette).'));
+      on('fPre', () => { if (!notes.trim()) { toast('Colle d’abord les notes de l’appel.'); return; } F = parseNotes(notes); step = 'check'; draw(); toast('Fiche pré-remplie depuis les notes Fathom.'); });
+      $$('[data-f]', el).forEach((i) => (i.oninput = () => (F[i.dataset.f] = i.value)));
+      $$('[data-fc]', el).forEach((b) => (b.onclick = () => { const k = b.dataset.fc, v = b.dataset.v; if (b.dataset.m) { const L = F[k], j = L.indexOf(v); if (j >= 0) L.splice(j, 1); else L.push(v); } else F[k] = F[k] === v ? '' : v; draw(); }));
+      on('fCt', () => { ctFile = `contrat-${(F.name || 'coache').toLowerCase()}.pdf`; draw(); });
+      on('fBack', () => { step = 'paste'; draw(); });
+      on('fCreate', () => { if (!F.name) { toast('Il manque le prénom.'); return; } F.id = create(); step = 'send'; draw(); renderCoach(); });
+      const go = () => { progP = F.id; ltab = 'people'; close(); renderCoach(); scrollTo(0, 0); };
+      on('fSend', () => { const a = ARR[F.id]; a.steps.linkSent = a.steps.payLink = '7 déc.'; answered.unshift(`Lien envoyé · ${a.name}`); go(); toast(`Lien envoyé sur WhatsApp à ${a.name}.`); });
+      on('fLater', go);
+    }
+    draw();
+  }
+
   /* ---------- Vue coaché : l'arrivée de Sofia ---------- */
   let cWho = 'thomas', oScreen = 'home', oLieu = null, oRec = null, oRecS = 0, oRecK = null;
   const SA = () => ARR.sofia.A;
@@ -1056,6 +1201,9 @@
   const QM = ['1 min', '2 min', '2 min', '2 min', '1 min'];
   const qOne = (key, opts, cur) => `<div class="pick">${opts.map((o) => `<button class="${cur === o ? 'on' : ''}" data-one="${key}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
   const qMulti = (key, opts, arr) => `<div class="pick">${opts.map((o) => `<button class="${arr.includes(o) ? 'on' : ''}" data-multi="${key}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+  // Une réponse notée pendant l'appel reste cachée. Elle revient si le coaché veut corriger.
+  const ask = (k) => !(SA().pre || []).includes(k) || SA().callOk === 'Je corrige';
+  const preT = (k) => ((SA().pre || []).includes(k) ? '<em class="pret">Noté pendant l’appel</em>' : '');
   const qc = (t, hint, inner) => `<div class="qc"><b>${t}</b>${hint ? `<small>${hint}</small>` : ''}${inner}</div>`;
   const qTri = (map, opts, cur, marks) => `<div class="pick tri">${opts.map((o) => `<button class="${cur[o] ? 'on t-' + cur[o] : ''}" data-tri="${map}" data-v="${esc(o)}">${cur[o] ? marks[cur[o]] : ''}${esc(o)}</button>`).join('')}</div>`;
   const qMic = (k) => { const A = SA(); return A.voice[k] ? `<p class="vok">${ico.check}Vocal ${A.voice[k]} · transcrit pour Livio <button class="lnk" data-unmic="${k}">Effacer</button></p>`
@@ -1076,7 +1224,7 @@
       <div class="card ost"><span class="lbl">Pour démarrer · ≈ 12 min</span>
         ${row('contract', 1, 'Ton contrat', s.contract ? `Accepté le ${s.contract}` : 'Lire et accepter · 2 min', s.contract ? 'ok' : 'cur')}
         ${row('pay', 2, 'Ton paiement', s.paid ? `Reçu par Livio le ${s.paid}` : a.payClaimed ? 'Envoyé · Livio confirme la réception' : `${a.price} · Revolut · 1 min`, s.paid ? 'ok' : a.payClaimed ? 'wait' : 'cur')}
-        ${row(s.quiz ? 'sent' : 'q' + Math.max(1, a.quizAt), 3, 'Ton questionnaire', s.quiz ? `Envoyé le ${s.quiz}` : a.quizAt ? `Étape ${a.quizAt} sur 5 · on reprend` : '5 étapes · ≈ 8 min, en touchant l’écran', s.quiz ? 'ok' : a.payClaimed || s.paid ? 'cur' : '')}</div>
+        ${row(s.quiz ? 'sent' : 'q' + Math.max(1, a.quizAt), 3, 'Ton questionnaire', s.quiz ? `Envoyé le ${s.quiz}` : a.quizAt ? `Étape ${a.quizAt} sur 5 · on reprend` : ((A0) => (A0.pre || []).length ? `5 étapes · ≈ 6 min · ${A0.pre.length} réponses déjà notées par Livio` : '5 étapes · ≈ 8 min, en touchant l’écran')(a.A), s.quiz ? 'ok' : a.payClaimed || s.paid ? 'cur' : '')}</div>
       <p class="muted sm c-note">Tu peux t’arrêter quand tu veux. Tout est gardé.</p>`;
   }
   function oContract() {
@@ -1096,14 +1244,19 @@
   }
   function q1() {
     const A = SA();
-    return qFrame(1, `${qc('Ce qu’on s’est dit pendant l’appel', 'Livio l’a noté pour toi. C’est bien ça ?', `<p class="callq">« ${esc(A.call)} »</p>${qOne('callOk', ['C’est ça', 'Je corrige'], A.callOk)}
+    return qFrame(1, `${qc('Ce que Livio a noté pendant l’appel', 'Déjà rempli pour toi. C’est bien ça ?', `<p class="callq">« ${esc(A.call)} »</p>${(A.pre || []).length ? `<dl class="prel">
+        ${A.pre.includes('goals') ? `<dt>Objectifs</dt><dd>${A.goals.map(esc).join(' · ')}</dd>` : ''}
+        ${A.pre.includes('days') ? `<dt>Rythme</dt><dd>${A.days} jours par semaine${A.pre.includes('dur') && A.dur ? ` · ${A.dur}` : ''}</dd>` : ''}
+        ${A.pre.includes('where') ? `<dt>Où</dt><dd>${A.where.join(', ')}</dd>` : ''}
+        ${A.pre.includes('since') && A.since ? `<dt>Sport</dt><dd>${esc(A.since)}</dd>` : ''}
+        ${A.pre.includes('pain') ? `<dt>Douleur</dt><dd>${A.pain === 'Oui' ? esc(A.painZ.join(', ') + (A.painTxt ? ' · ' + A.painTxt : '')) : 'Aucune'}</dd>` : ''}</dl>` : ''}${qOne('callOk', ['C’est ça', 'Je corrige'], A.callOk)}
         ${A.callOk === 'Je corrige' ? `<textarea data-txt="callFix" placeholder="Ton objectif, avec tes mots…">${esc(A.callFix)}</textarea>${qMic('call')}` : ''}`)}
-      ${qc('Ce que tu veux en 12 semaines', 'Jusqu’à 3 choix. Le 1er touché est ta priorité.', `<div class="pick">${GOALS.map((o) => { const i = A.goals.indexOf(o); return `<button class="${i >= 0 ? 'on' : ''}" data-goal="${esc(o)}">${i >= 0 ? `<em class="rk">${i + 1}</em>` : ''}${esc(o)}</button>`; }).join('')}</div>`)}
+      ${!ask('goals') ? '' : qc(`Ce que tu veux en 12 semaines${preT('goals')}`, 'Jusqu’à 3 choix. Le 1er touché est ta priorité.', `<div class="pick">${GOALS.map((o) => { const i = A.goals.indexOf(o); return `<button class="${i >= 0 ? 'on' : ''}" data-goal="${esc(o)}">${i >= 0 ? `<em class="rk">${i + 1}</em>` : ''}${esc(o)}</button>`; }).join('')}</div>`)}
       ${qc('Les zones à travailler', '1 appui : à développer. 2 appuis : à maintenir.', qTri('zones', ZONES, A.zones, { dev: '↑ ', keep: '= ' }) + '<p class="tleg"><span>↑ À développer</span><span>= À maintenir</span></p>')}`);
   }
   function q2() {
     const A = SA();
-    return qFrame(2, `${qc('Tu t’entraînes depuis', '', qOne('since', ['Jamais', 'Moins de 6 mois', '6 mois à 2 ans', 'Plus de 2 ans'], A.since))}
+    return qFrame(2, `${!ask('since') ? '' : qc(`Tu t’entraînes depuis${preT('since')}`, '', qOne('since', ['Jamais', 'Moins de 6 mois', '6 mois à 2 ans', 'Plus de 2 ans'], A.since))}
       <p class="qhint">Pour chaque mouvement, tes repères habituels. Pas de test max. « Jamais », c’est une bonne réponse.</p>
       ${MOVES.map((m) => { const x = A.mv[m] || {}; return `<div class="qc mvc"><b>${m}</b>
         <div class="seg">${LVL.map((l) => `<button class="${x.lv === l ? 'on' : ''}" data-mvl="${m}" data-v="${l}">${l}</button>`).join('')}</div>
@@ -1117,16 +1270,16 @@
     if (!A.where.includes(oLieu)) oLieu = A.where[0] || null;
     const cur = A.eq[oLieu] || [];
     const fam = EQUIP.map(([f, items]) => `<div class="eqf"><span class="lbl">${f}</span><div class="pick sm">${items.map((x) => `<button class="${cur.includes(x) ? 'on' : ''}" data-eq="${esc(x)}" data-n="${esc(x.toLowerCase())}">${esc(x)}</button>`).join('')}</div></div>`).join('');
-    return qFrame(3, `${qc('Combien de jours par semaine ?', '', qOne('days', ['2', '3', '4', '5', '6'], A.days))}
-      ${qc('Combien de temps par séance ?', '', qOne('dur', ['45 min', '1 h', '1 h 15', '1 h 30'], A.dur))}
-      ${qc('Où tu t’entraînes ?', 'Plusieurs choix possibles.', qMulti('where', LIEUX, A.where))}
-      ${oLieu ? `<div class="qc eqc"><b>Ton matériel${A.where.length > 1 ? '' : ` · ${oLieu}`}</b><small>Coche ce que tu as. Chaque lieu a sa liste.</small>
+    return qFrame(3, `${!ask('days') ? '' : qc(`Combien de jours par semaine ?${preT('days')}`, '', qOne('days', ['2', '3', '4', '5', '6'], A.days))}
+      ${!ask('dur') ? '' : qc(`Combien de temps par séance ?${preT('dur')}`, '', qOne('dur', ['45 min', '1 h', '1 h 15', '1 h 30'], A.dur))}
+      ${!ask('where') ? '' : qc(`Où tu t’entraînes ?${preT('where')}`, 'Plusieurs choix possibles.', qMulti('where', LIEUX, A.where))}
+      ${oLieu ? `<div class="qc eqc"><b>Ton matériel${A.where.length > 1 ? '' : ` · ${oLieu}`}${preT('where')}</b><small>Coche ce que tu as. Chaque lieu a sa liste.</small>
         ${A.where.length > 1 ? `<div class="seg">${A.where.map((l) => `<button class="${l === oLieu ? 'on' : ''}" data-lieu="${l}">${l} · ${(A.eq[l] || []).length}</button>`).join('')}</div>` : ''}
         <div class="eqbar">${oLieu === 'Salle' ? '<button class="btn sm dark" id="oFull">Salle complète en 1 appui</button>' : ''}<input id="eqQ" type="search" placeholder="Chercher : anneaux, rack…"></div>
         ${fam}
         <input class="oin" data-txt="eqOther" value="${esc(A.eqOther)}" placeholder="Autre chose ? Écris-le ici">
         ${A.salPic ? `<p class="vok">${ico.check}Photo ajoutée</p>` : `<button class="qmic" id="oSalPic">${ico.cam}Prendre en photo ${oLieu === 'Salle' ? 'ta salle' : 'ton matériel'}</button>`}</div>` : ''}
-      ${qc('Une douleur ou une blessure ?', 'Ajoute les consignes d’un professionnel, s’il y en a.', `${qOne('pain', ['Non', 'Oui'], A.pain)}${A.pain === 'Oui' ? `${qMulti('painZ', PAINZ, A.painZ)}<textarea data-txt="painTxt" placeholder="Ce qui gêne, depuis quand…">${esc(A.painTxt)}</textarea>${qMic('pain')}` : ''}`)}
+      ${!ask('pain') ? '' : qc(`Une douleur ou une blessure ?${preT('pain')}`, 'Ajoute les consignes d’un professionnel, s’il y en a.', `${qOne('pain', ['Non', 'Oui'], A.pain)}${A.pain === 'Oui' ? `${qMulti('painZ', PAINZ, A.painZ)}<textarea data-txt="painTxt" placeholder="Ce qui gêne, depuis quand…">${esc(A.painTxt)}</textarea>${qMic('pain')}` : ''}`)}
       ${qc('Ce que tu aimes, ce que tu préfères éviter', '1 appui : j’aime. 2 appuis : à éviter.', qTri('likes', LIKES, A.likes, { like: '♥ ', no: '✕ ' }))}`);
   }
   function q4() {
@@ -1159,7 +1312,7 @@
     $('#client').innerHTML = `<div class="stagec">${whoSw('mob')}
       <div class="aside-note">${whoSw()}<h2>Ce que voit Sofia à son arrivée.</h2>
         <p>1 seul lien, reçu sur WhatsApp juste après le closing.</p>
-        <ul><li><b>Son contrat</b> : lire et accepter, 2 min.</li><li><b>Son paiement</b> : Revolut, 1 min. Livio confirme.</li><li><b>Son questionnaire</b> : 5 étapes, ≈ 8 min, presque tout en touchant l’écran.</li><li><b>Ses photos de départ</b> : guidées, tout de suite ou plus tard.</li></ul></div>
+        <ul><li><b>Son contrat</b> : lire et accepter, 2 min.</li><li><b>Son paiement</b> : Revolut, 1 min. Livio confirme.</li><li><b>Son questionnaire</b> : ≈ 6 min. Ce qui a été dit à l’appel est déjà rempli : elle confirme en 1 appui.</li><li><b>Ses photos de départ</b> : guidées, tout de suite ou plus tard.</li></ul></div>
       <div class="phone"><div class="notch"></div><div class="scr slide" id="scr">${OSCR[oScreen]()}</div></div></div>`;
     bindOnb();
   }
@@ -1696,8 +1849,8 @@
     const arrSteps = [
       ['l', 'Livio', 'Fait le closing en visio', 'Fathom prend les notes de l’appel.'],
       ['g', 'ChatGPT', 'Rédige le contrat', 'À partir des notes Fathom et du modèle de Livio.'],
-      ['l', 'Livio', 'Envoie 1 seul lien sur WhatsApp', 'Contrat, paiement Revolut et questionnaire, au même endroit.'],
-      ['c', 'Coaché', 'Accepte, paie, répond', '≈ 12 min, presque tout en touchant l’écran. Photos de départ guidées.'],
+      ['l', 'Livio', 'Crée la fiche, colle les notes Fathom', 'L’appli pré-remplit la fiche et le questionnaire. Puis 1 seul lien sur WhatsApp : contrat, paiement, questionnaire.'],
+      ['c', 'Coaché', 'Accepte, paie, répond', '≈ 10 min. Ce qui a été dit à l’appel est déjà rempli : il confirme.'],
       ['l', 'Livio', 'Coche « Payé »', 'Revolut perso : 1 clic. Revolut Business : automatique.'],
       ['a', 'Appli', 'Prépare le résumé et la séance test', 'Avec son matériel, son niveau et ses douleurs.'],
       ['l', 'Livio', 'Ajuste et envoie la séance test', 'Un full body pour faire connaissance. Un vocal s’il veut.'],
@@ -1715,7 +1868,18 @@
         <div class="sw-h">${Object.entries(LANES).map(([k, t]) => `<span class="${k}">${t}</span>`).join('')}</div>
         <ol>${steps.map(([k, t], i) => `<li class="${k}"><em>${LANES[k]}</em><i>${i + 1}</i><b>${t}</b></li>`).join('')}</ol>
       </div>
-      <p class="swn">Filmée depuis l’appli, la vidéo connaît son exercice. Reçue sur WhatsApp, elle arrive « à ranger » : Livio choisit l’exercice en 1 clic.</p>
+      <p class="swn">Filmée depuis l’appli, la vidéo connaît son exercice. Reçue sur WhatsApp, l’appli propose l’exercice du jour : Livio confirme en 1 clic.</p>
+      <h2 class="dh">Ce qui arrive dans « Aujourd’hui »</h2>
+      <p class="swn" style="margin:-4px 0 12px">Le coaché écrit sur WhatsApp, comme aujourd’hui. L’appli lit chaque message, transcrit les vocaux et range. Livio décide : rien ne part sans lui.</p>
+      <div class="card flowt"><ul>${[
+        ['Une vidéo filmée dans l’appli', 'Carte « Retour vidéo ». L’exercice, la série et l’historique sont déjà là.'],
+        ['Une vidéo envoyée sur WhatsApp', 'L’appli propose l’exercice de la séance du jour. Livio confirme en 1 clic, puis même carte.'],
+        ['Une vidéo et son message', '1 seule carte : la vidéo, avec le message à côté.'],
+        ['Une question, en texte ou en vocal', 'Carte « Répondre ». Le vocal est transcrit, la question résumée en 1 ligne.'],
+        ['Une douleur, un sommeil court, 7 jours de silence', 'Carte « Prendre des nouvelles », en haut de la liste. Le message est prêt.'],
+        ['Un merci, un pouce, « séance faite »', 'Rangé dans « Lu pour toi ». Aucune carte. Livio le lit s’il veut.'],
+        ['Livio répond depuis son téléphone', 'L’appli voit la réponse. La carte se ferme toute seule.'],
+      ].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></div>
       <h2 class="dh">La 1re fois d’un coaché</h2>
       <div class="vs first">
         <div class="card"><span class="lbl">L’appli explique</span><b>Chaque exercice nouveau arrive avec tout.</b>
@@ -1749,7 +1913,8 @@
           ['La base de données', 'Comptes, programmes, messages, photos', '0 à 20 €'],
           ['Les vidéos', 'Stockage et lecture, en Europe', '≈ 5 €'],
           ['WhatsApp', 'Messages reçus et réponses sous 24 h : gratuits', '≈ 0 €'],
-          ['Les vocaux en texte', 'Environ 3 h de vocaux par mois', '≈ 1 €'],
+          ['La lecture des notes Fathom', 'Par une IA, quelques centimes par closing', '≈ 0 €'],
+          ['Les vocaux en texte et le tri des messages', 'Environ 3 h de vocaux et 600 messages par mois', '≈ 2 €'],
         ].map(([t, d, p]) => `<li><span><b>${t}</b><small>${d}</small></span><em>${p}</em></li>`).join('')}
           <li class="tot"><span><b>Total</b><small>Soit 1 à 5 € par coaché</small></span><em>6 à 26 €</em></li></ul>
         <p class="muted sm">À 50 coachés : environ 85 € par mois. Le prix monte avec les vidéos, le reste bouge peu.</p></div>
