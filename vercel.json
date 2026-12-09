@@ -37,6 +37,14 @@
     {
       "source": "/coaching",
       "destination": "/coaching/index.html"
+    },
+    {
+      "source": "/app",
+      "destination": "/coaching/index.html"
+    },
+    {
+      "source": "/app/",
+      "destination": "/coaching/index.html"
     }
   ]
 }
