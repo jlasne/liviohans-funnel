@@ -1355,6 +1355,14 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     newMod({ kind: 'bilan', title: 'La séance en 1 minute', est: 55,
       ai: 'Tu progresses, ça se voit. Avec tes gardes, 2 séances suffisent cette semaine. Prends du plaisir, on continue.', sug: [['les', 'life-0']] }),
   ];
+  const CAMV = { camille: [
+    { t: 'Traction stricte', dt: '2026-12-01', dl: 'Mar. 1er déc.', sx: 'Séance B · semaine 6', via: 'Appli', dur: '0:35' },
+    { t: 'Pike push-up', dt: '2026-12-01', dl: 'Mar. 1er déc.', sx: 'Séance B · semaine 6', via: 'WhatsApp', dur: '0:29' },
+    { t: 'Traction australienne', dt: '2026-11-24', dl: 'Mar. 24 nov.', sx: 'Séance A · semaine 5', via: 'Appli', dur: '0:40' },
+    { t: 'Traction stricte', dt: '2026-11-10', dl: 'Mar. 10 nov.', sx: 'Séance B · semaine 4', via: 'WhatsApp', dur: '0:31' },
+    { t: 'Pompes', dt: '2026-10-27', dl: 'Mar. 27 oct.', sx: 'Séance A · semaine 2', via: 'WhatsApp', dur: '0:22' },
+    { t: 'Squat gobelet', dt: '2026-10-20', dl: 'Mar. 20 oct.', sx: 'Séance A · semaine 1', via: 'Appli', dur: '0:30' },
+  ] };
   const lesOf = (k) => { const [mid, i] = k.split('-'), m = SCHOOL.find((x) => x.id === mid); return m && m.L[+i] ? { m, l: m.L[+i] } : null; };
   const attName = ([k, v]) => (k === 'ex' ? v : (lesOf(v) || { l: [v] }).l[0]);
   const attLbl = ([k, v]) => (k === 'ex' ? `Exercice · ${styleOf(v)}` : `Leçon · ${(lesOf(v) || { l: ['', ''] }).l[1]}`);
@@ -1366,11 +1374,11 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   // Les vidéos d'un module : celles du coaché, celles de Livio, YouTube, un fichier glissé. 2 à l'écran au plus.
   const initClips = (m) => { if (m.clips) return m;
     m.clips = [m.kind === 'ex' ? { s: 'her', t: m.vid ? m.vid[0] : m.ex, d: (m.vid ? m.vid[1] + ' · ' : '') + 'cette séance' } : m.kind === 'meal' ? { s: 'meal', t: 'Ses repas', d: '2 photos' } : m.kind === 'bilan' ? { s: 'bilan', t: 'Son bilan', d: 'la séance' } : { s: 'face', t: 'Toi, face caméra', d: '' }];
-    if (m.side === 'demo') m.clips.push({ s: 'you', t: m.ex || 'Ta démo', d: 'Ta playlist YouTube' });
-    if (m.side === 'past') m.clips.push({ s: 'her', t: m.ex, d: 'Semaine 5' });
+    if (m.side === 'demo') m.clips.push({ s: 'you', t: m.ex || 'Démo', d: 'Démo de Livio' });
+    if (m.side === 'past') m.clips.push({ s: 'her', t: m.ex, d: 'Mar. 10 nov.' });
     if (m.side === 'yt') m.clips.push({ s: 'yt', t: m.ex || m.title, d: 'Lien collé' });
     m.show = m.clips.length > 1 ? [0, 1] : [0]; return m; };
-  const CLS = { her: '', you: 'Toi', yt: 'YouTube', file: 'Fichier' };
+  const CLS = { her: '', you: 'Bibliothèque', yt: 'YouTube', file: 'Fichier' };
   const clipLbl = (c, p) => (c.s === 'her' ? p.name : CLS[c.s] || '');
   function clipPane(c, p) {
     if (c.s === 'meal') return `<div class="rvmeal">${['tray', 'bowl'].map((k) => plate(k)).join('')}<small>Déjeuner · Dîner</small></div>`;
@@ -1380,7 +1388,8 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   }
   function modMedia(m, p, big, ed) {
     initClips(m);
-    const on = m.show.map((i) => m.clips[i]).filter(Boolean), her = clipPane(on[0], p), side = on[1] ? clipPane(on[1], p) : '';
+    const pane = (c, k) => { const h = clipPane(c, p); return ed && /class="player/.test(h) ? h.replace('class="player rvp', `class="player rvp${c.pz ? ' pz' : ''}`).replace('<div class="fig">', `<button class="pp" data-pp="${k}" aria-label="Pause">${c.pz ? ico.play : ico.pause}</button><div class="fig">`) : h; };
+    const on = m.show.map((i) => m.clips[i]).filter(Boolean), her = pane(on[0], 0), side = on[1] ? pane(on[1], 1) : '';
     // Livio : la couche où il pointe et dessine. Coaché : le pointeur et le trait enregistrés, rejoués avec sa voix.
     const lay = ed ? '<div class="rvdraw"><svg></svg><i class="rvhalo"></i></div>'
       : big && m.kind === 'ex' ? '<div class="rvdemo"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M24 34 Q30 52 26 74"/></svg><i class="rvhalo"></i></div>' : '';
@@ -1393,39 +1402,49 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   // Livio : construire la review
   function openReview(pid) {
     const r = REV[pid], p = byId[pid];
-    let cur = 0, recK = null, recS = 0, adding = false, sending = false, attQ = null, frz = false, slowm = false, clipQ = null;
+    let cur = 0, recK = null, recS = 0, adding = false, sending = false, attQ = null, frz = false, slowm = false, clipQ = null, loomQ = null;
     const { el, close } = modal('<div class="rvw"></div>', 'rvm');
     const box = $('.rvw', el);
     const total = () => r.mods.reduce((n, m) => n + modDur(m), 0);
     const ready = () => r.mods.filter((m) => m.rec).length;
     function draw() {
       const m = r.mods[cur];
-      const list = r.mods.map((x, i) => `<div class="rvi ${i === cur ? 'on' : ''} ${x.rec ? 'ok' : ''}"><button class="rvib" data-rvi="${i}"><i>${x.rec ? ico.check : i + 1}</i><span class="tt"><b>${esc(x.title || 'Sans titre')}</b><small>${x.rec ? fmtD(x.rec) : 'à enregistrer'}</small></span></button>
+      const list = r.mods.map((x, i) => `<div class="rvi ${i === cur ? 'on' : ''} ${x.rec ? 'ok' : ''}"><button class="rvib" data-rvi="${i}"><i>${x.rec ? ico.check : i + 1}</i><span class="tt"><b>${esc(x.title || 'Sans titre')}</b><small>${x.rec ? fmtD(x.rec) + (x.loom ? ' · Loom' : '') : 'à enregistrer'}</small></span></button>
         ${r.mods.length > 1 ? `<button class="rvx" data-rvdel="${i}" aria-label="Retirer">×</button>` : ''}</div>`).join('');
       const addMenu = adding ? `<div class="rvadd">${[['ex', 'Un exercice'], ['meal', 'Alimentation'], ['bilan', 'Bilan'], ['free', 'Libre']].map(([k, t]) => `<button data-rvnew="${k}"><b>${t}</b></button>`).join('')}</div>` : '';
       initClips(m);
       const over = recS > 120 || m.rec > 120;
       const attSearch = attQ !== null ? `<div class="rvas"><input id="rvAQ" type="search" value="${esc(attQ)}" placeholder="Un exercice ou une leçon…" autocomplete="off"><div id="rvAL">${attList(attQ)}</div></div>` : '';
+      const media = modMedia(m, p, false, true).replace('class="rvmd ', `class="rvmd ${frz ? 'frozen ' : ''}${slowm ? 'slow ' : ''}${recK ? 'rec ' : ''}`);
+      const strip = (edit) => m.clips.map((c, i) => `<span class="clp ${m.show.includes(i) ? 'on' : ''}"><button data-clip="${i}"><i class="k ${c.s}">${c.s === 'yt' ? 'YT' : c.s === 'you' ? 'B' : c.s === 'file' ? ico.copy : c.s === 'her' ? esc(p.name[0]) : '·'}</i><span class="tt"><b>${esc(c.t)}</b><small>${esc([clipLbl(c, p), c.d].filter(Boolean).join(' · '))}</small></span></button>${edit && m.clips.length > 1 ? `<button class="clx" data-unclip="${i}" aria-label="Retirer">×</button>` : ''}</span>`).join('');
       const editor = sending ? `<div class="rvsend"><span class="lbl">Message WhatsApp prêt</span>
           <textarea class="nmsg" id="rvMsg">Hey ${p.name} ! Ta review de la ${r.seance} est prête : ${r.mods.length} modules, ${fmtT(total())}. Regarde-les un par un, quand tu as 2 minutes. Chaque module = 1 idée.</textarea>
           <p class="lnkp">${ico.copy}Le lien vers sa review part avec le message.</p>
           <div class="acts"><button class="btn dark wa2" id="rvGo">${ico.wa}Envoyer à ${p.name}</button><button class="btn" id="rvBack">Revenir aux modules</button></div></div>`
+        : recK ? `<div class="rvrec on ${over ? 'over' : ''}"><button class="mic big" id="rvRec" aria-label="Terminer">${ico.stop}</button><span class="rdot">Enregistrement</span>
+            <div class="rvbar"><i style="width:${Math.min(100, (recS / 120) * 100)}%"></i></div><span class="t">${fmtD(recS)}<small>/ 2:00</small></span>
+            <button class="rvtb ${frz ? 'on' : ''}" id="rvFrz">Tout figer</button><button class="rvtb ${slowm ? 'on' : ''}" id="rvSlow">0,5x</button></div>
+          ${media}
+          <div class="rvcl live">${strip(false)}</div>
+          <p class="muted sm rvhint">Ta souris est filmée. Clique pour marquer un point, maintiens pour tracer. Mets une vidéo en pause pour montrer une image précise.</p>`
         : `<input class="rvtitle" id="rvT" value="${esc(m.title)}" placeholder="Titre : 1 idée">
-        ${modMedia(m, p, false, true).replace('class="rvmd ', `class="rvmd ${frz ? 'frozen ' : ''}${slowm ? 'slow ' : ''}${recK ? 'rec ' : ''}`)}
-        <div class="rvtools"><span class="lbl">Vidéos · clique pour montrer</span><span class="rvsp"></span><button class="rvtb ${frz ? 'on' : ''}" id="rvFrz">Figer</button><button class="rvtb ${slowm ? 'on' : ''}" id="rvSlow">0,5x</button></div>
-        <div class="rvcl">${m.clips.map((c, i) => `<span class="clp ${m.show.includes(i) ? 'on' : ''}"><button data-clip="${i}"><i class="k ${c.s}">${c.s === 'yt' ? 'YT' : c.s === 'you' ? 'L' : c.s === 'file' ? ico.copy : c.s === 'her' ? esc(p.name[0]) : '·'}</i><span class="tt"><b>${esc(c.t)}</b><small>${esc([clipLbl(c, p), c.d].filter(Boolean).join(' · '))}</small></span></button>${m.clips.length > 1 ? `<button class="clx" data-unclip="${i}" aria-label="Retirer">×</button>` : ''}</span>`).join('')}
-          <button class="clp add ${clipQ ? 'on' : ''}" id="rvClip"><b>+ Vidéo</b></button></div>
+        ${media}
+        <div class="rvtools"><span class="lbl">Vidéos du module · clique pour montrer</span></div>
+        <div class="rvcl">${strip(true)}<button class="clp add ${clipQ ? 'on' : ''}" id="rvClip"><b>+ Ajouter une vidéo</b></button></div>
         ${clipQ ? clipPick() : ''}
-        <div class="rvrec ${recK ? 'on' : ''} ${over ? 'over' : ''}" data-auto="m"><button class="mic big" id="rvRec" aria-label="Enregistrer">${recK ? ico.stop : ico.mic}</button>
-          <div class="rvbar"><i style="width:${Math.min(100, ((recK ? recS : m.rec) / 120) * 100)}%"></i></div>
-          <span class="t">${recK ? fmtD(recS) : m.rec ? fmtD(m.rec) : '0:00'}<small>/ 2:00</small></span></div>
-        ${recK ? '<p class="muted sm rvhint">Montre avec ta souris. Clic maintenu : un trait, effacé après 3 s. Change de vidéo en direct, la review suit.</p>' : over ? '<p class="muted sm rvhint">Plus de 2 min : coupe en 2 modules.</p>' : ''}
-        <div class="rvrow" data-auto="c"><span class="lbl">À retenir</span><textarea class="nmsg sm" id="rvK" placeholder="1 phrase, sous la vidéo">${esc(m.keep)}</textarea></div>
+        <div class="rvrec ${over ? 'over' : ''}" data-auto="m"><button class="mic big" id="rvRec" aria-label="Enregistrer">${ico.mic}</button>
+          <span class="rvgo"><b>${m.rec ? 'Réenregistrer' : 'Enregistrer'}</b><small>Comme Loom : ta voix, ta tête et ta souris sur les vidéos</small></span>
+          <span class="t">${m.rec ? fmtD(m.rec) : '0:00'}<small>/ 2:00</small></span></div>
+        ${loomQ !== null ? `<div class="rvloom"><input id="rvLq" type="url" value="${esc(loomQ)}" placeholder="Colle ton lien Loom" autocomplete="off"><button class="btn sm dark" id="rvLok">Valider</button></div>`
+          : `<button class="lnk rvlk" id="rvLoom">${m.loom ? 'Module enregistré sur Loom · changer le lien' : 'Déjà enregistré sur Loom ? Colle le lien'}</button>`}
+        ${over ? '<p class="muted sm rvhint">Plus de 2 min : coupe en 2 modules.</p>' : ''}
+        ${recK ? '' : `<div class="rvrow" data-auto="c"><span class="lbl">À retenir</span><textarea class="nmsg sm" id="rvK" placeholder="1 phrase, sous la vidéo">${esc(m.keep)}</textarea></div>
         <div class="rvrow"><span class="lbl">À joindre</span>
           <div class="rvatt">${m.att.map((a, i) => `<span class="atc"><b>${esc(attName(a))}</b><small>${attLbl(a)}</small><button data-rvunatt="${i}" aria-label="Retirer">×</button></span>`).join('')}
             ${m.sug.filter((s) => !m.att.some((a) => a[0] === s[0] && a[1] === s[1])).map((s) => `<button class="atc sug" data-rvsug="${s[0]}|${s[1]}" data-auto="c"><b>+ ${esc(attName(s))}</b><small>${attLbl(s)}</small></button>`).join('')}
             <button class="atc add" id="rvAtt"><b>+ Joindre</b></button></div>${attSearch}</div>
-        ${cur < r.mods.length - 1 ? '<div class="acts rvnav"><button class="btn" id="rvNext">Module suivant</button></div>' : ''}`;
+        ${cur < r.mods.length - 1 ? '<div class="acts rvnav"><button class="btn" id="rvNext">Module suivant</button></div>' : ''}`}`;
+      box.classList.toggle('live', !!recK && !sending);
       box.innerHTML = `<header class="cmp-h"><div><b>Review de ${p.name} · ${r.seance}</b></div><button class="x" aria-label="Fermer">×</button></header>
         <div class="rvg"><aside class="rvl"><div class="rvlist" data-auto="a">${list}</div><button class="rvplus" id="rvPlus">+ Module</button>${addMenu}
           <div class="rvtot"><b>${r.mods.length} modules · ${fmtT(total())}</b><button class="btn dark wide" id="rvSend">Envoyer à ${p.name}</button></div></aside>
@@ -1433,24 +1452,41 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       $('.x', box).onclick = () => { clearInterval(recK); close(); };
       bind();
     }
-    const HIST = [['Traction stricte', 'Semaine 5'], ['Pompes', 'Semaine 3'], ['Traction australienne', 'Semaine 2'], ['Squat', 'Semaine 1']];
-    const OWN = [['Échauffement épaules', 'Filmée en salle'], ['Le gainage creux, expliqué', 'Face caméra'], ['Ma séance tractions', 'Filmée chez moi']];
+    const camVids = () => [...r.inbox.filter((x) => x[0] === 'vid').map((x) => ({ t: x[1], dt: '2026-12-08', dl: 'Mar. 8 déc.', sx: `${r.seance} · semaine 7`, via: x[4] === 'wa' ? 'WhatsApp' : 'Appli', dur: x[2] })), ...(CAMV[pid] || (CAMV[pid] = []))];
+    const cpRow = (c, sub) => `<button class="cpr" data-cpadd="${esc(JSON.stringify(c))}"><i class="k ${c.s}">${c.s === 'yt' ? 'YT' : c.s === 'you' ? 'B' : esc(p.name[0])}</i><span class="tt"><b>${esc(c.t)}</b><small>${esc(sub || c.d)}</small></span><em>Ajouter</em></button>`;
+    const none = '<p class="muted sm">Aucune vidéo à ce nom.</p>';
     function clipRes() {
-      const k = clipQ.q.trim().toLowerCase(), hit = (t) => !k || t.toLowerCase().includes(k), row = (c) => `<button class="cpr" data-cpadd="${esc(JSON.stringify(c))}"><i class="k ${c.s}">${c.s === 'yt' ? 'YT' : c.s === 'you' ? 'L' : esc(p.name[0])}</i><span class="tt"><b>${esc(c.t)}</b><small>${esc(c.d)}</small></span><em>Ajouter</em></button>`;
-      if (clipQ.src === 'her') { const L = [...r.inbox.filter((x) => x[0] === 'vid').map((x) => ({ s: 'her', t: x[1], d: x[2] + ' · cette séance' })), ...HIST.map(([t, d]) => ({ s: 'her', t, d }))].filter((c) => hit(c.t));
-        return L.map(row).join('') || '<p class="muted sm">Aucune vidéo à ce nom.</p>'; }
-      if (clipQ.src === 'you') { const L = [...OWN.map(([t, d]) => ({ s: 'you', t, d })), ...LIB.map((x) => ({ s: 'you', t: x.n, d: 'Ta démo · playlist' }))].filter((c) => hit(c.t));
-        return L.slice(0, k ? 12 : 6).map(row).join('') || '<p class="muted sm">Aucune vidéo à ce nom.</p>'; }
-      if (clipQ.src === 'yt') { const q = clipQ.q.trim() || m0().ex || m0().title;
-        if (/^https?:/.test(q)) return row({ s: 'yt', t: 'Vidéo YouTube collée', d: q.replace(/^https?:\/\//, '').slice(0, 34) });
-        return [[`${q} : les 3 erreurs`, 'Street Workout Lab · 8:12'], [`${q}, tuto débutant`, 'Calisthenics Coach · 5:40'], [`${q} : la progression`, 'Bodyweight Basics · 11:03']].map(([t, d]) => row({ s: 'yt', t, d })).join(''); }
+      const k = clipQ.q.trim().toLowerCase(), hit = (t) => !k || t.toLowerCase().includes(k);
+      if (clipQ.src === 'her') {
+        const L = camVids().filter((v) => hit(v.t)).sort((a, b) => (clipQ.ord === 'old' ? a.dt.localeCompare(b.dt) : b.dt.localeCompare(a.dt)));
+        let out = '', last = null;
+        L.forEach((v) => { if (v.dt !== last) { out += `<p class="cpg"><b>${v.dl}</b>${esc(v.sx)}</p>`; last = v.dt; } out += cpRow({ s: 'her', t: v.t, d: `${v.dl} · ${v.via}` }, `${v.via}${v.dur ? ' · ' + v.dur : ''}`); });
+        return out || none; }
+      if (clipQ.src === 'lib') {
+        const L = LIB.filter((x) => (clipQ.fam === 'Tout' || x.f === clipQ.fam) && hit(x.n)).sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0));
+        return L.length ? L.slice(0, k ? 20 : 8).map((x) => cpRow({ s: 'you', t: x.n, d: x.mine ? 'Ajoutée par toi' : 'Démo de Livio' }, `${x.f} · ${styleOf(x.n)}${x.mine ? ' · ajoutée par toi' : ''}`)).join('')
+          + (L.length > 8 && !k ? `<p class="muted sm">${L.length} vidéos. Tape un nom pour chercher.</p>` : '') : none; }
+      if (clipQ.src === 'yt') { const q = clipQ.q.trim() || r.mods[cur].ex || r.mods[cur].title;
+        if (/^https?:/.test(q)) return cpRow({ s: 'yt', t: 'Vidéo YouTube collée', d: q.replace(/^https?:\/\//, '').slice(0, 34) });
+        return [[`${q} : les 3 erreurs`, 'Street Workout Lab · 8:12'], [`${q}, tuto débutant`, 'Calisthenics Coach · 5:40'], [`${q} : la progression`, 'Bodyweight Basics · 11:03']].map(([t, d]) => cpRow({ s: 'yt', t, d })).join(''); }
       return ''; }
-    const m0 = () => r.mods[cur];
+    const DEST = { lib: 'La bibliothèque d’exercices', her: `Les vidéos de ${p.name}`, rev: 'Cette review seulement' };
     function clipPick() {
-      const tabs = [['her', p.name], ['you', 'Toi'], ['yt', 'YouTube'], ['file', 'Fichier']];
-      return `<div class="rvpk" data-auto="m"><div class="pick sm">${tabs.map(([k, t]) => `<button class="${clipQ.src === k ? 'on' : ''}" data-cps="${k}">${t}</button>`).join('')}</div>
-        ${clipQ.src === 'file' ? `<label class="drop" id="cpDrop"><input type="file" accept="video/*" id="cpF"><b>Glisse une vidéo ici</b><small>Depuis ton ordi ou ton téléphone : vidéo d’un coaché, rush, capture d’écran.</small></label>`
-        : `<input id="cpQ" type="search" value="${esc(clipQ.q)}" placeholder="${clipQ.src === 'yt' ? 'Tape ta recherche YouTube ou colle un lien' : clipQ.src === 'her' ? 'Toutes ses vidéos, toutes semaines' : 'Tes démos et tes vidéos'}" autocomplete="off"><div id="cpL">${clipRes()}</div>`}</div>`; }
+      const tabs = [['her', `Vidéos de ${p.name}`], ['lib', 'Bibliothèque d’exercices'], ['yt', 'YouTube'], ['file', 'Un fichier']], f = clipQ.file;
+      const body = clipQ.src === 'file'
+        ? (!f ? `<label class="drop" id="cpDrop"><input type="file" accept="video/*" id="cpF"><b>Choisis ou glisse une vidéo</b><small>Depuis ton ordi ou ton téléphone : n’importe quelle vidéo.</small></label>`
+          : `<div class="cpfile"><div class="cpfn">${ico.copy}<span>${esc(f.orig)}</span><button class="lnk" id="cpFx">Changer</button></div>
+            <span class="lbl">Nom de la vidéo</span><input id="cpN" value="${esc(f.name)}" autocomplete="off">
+            <span class="lbl">Ranger dans</span><div class="pick sm">${Object.entries(DEST).map(([k, t]) => `<button class="${f.dest === k ? 'on' : ''}" data-cpd="${k}">${t}</button>`).join('')}</div>
+            ${f.dest === 'lib' ? `<span class="lbl">Famille</span><div class="pick sm">${FAM.map((x) => `<button class="${f.fam === x ? 'on' : ''}" data-cpfam="${x}">${x}</button>`).join('')}</div>` : ''}
+            <p class="muted sm">${f.dest === 'lib' ? 'Elle rejoint ta bibliothèque : tu la retrouves pour tous tes coachés.' : f.dest === 'her' ? `Rangée avec les vidéos de ${p.name}, au mer. 9 déc.` : 'Visible seulement dans cette review.'}</p>
+            <button class="btn dark" id="cpSave">Ajouter au module</button></div>`)
+        : `${clipQ.src === 'her' ? `<div class="cpbar"><input id="cpQ" type="search" value="${esc(clipQ.q)}" placeholder="Chercher un exercice" autocomplete="off"><div class="pick sm">${[['new', 'Récentes'], ['old', 'Anciennes']].map(([k, t]) => `<button class="${clipQ.ord === k ? 'on' : ''}" data-cpo="${k}">${t}</button>`).join('')}</div></div>
+            <p class="muted sm">Tout ce que ${p.name} t’a envoyé, sur WhatsApp ou dans l’appli, rangé par date.</p>`
+          : clipQ.src === 'lib' ? `<div class="pick sm">${['Tout', ...FAM].map((x) => `<button class="${clipQ.fam === x ? 'on' : ''}" data-cpf="${x}">${x}</button>`).join('')}</div>
+            <input id="cpQ" type="search" value="${esc(clipQ.q)}" placeholder="Un exercice de ta bibliothèque" autocomplete="off">`
+          : `<input id="cpQ" type="search" value="${esc(clipQ.q)}" placeholder="Recherche YouTube, ou colle un lien" autocomplete="off">`}<div id="cpL">${clipRes()}</div>`;
+      return `<div class="rvpk" data-auto="m"><p class="cph">Ajouter une vidéo depuis</p><div class="pick sm cpt">${tabs.map(([k, t]) => `<button class="${clipQ.src === k ? 'on' : ''}" data-cps="${k}">${t}</button>`).join('')}</div>${body}</div>`; }
     function attList(q) {
       const k = q.trim().toLowerCase();
       const ex = LIB.filter((x) => !k || x.n.toLowerCase().includes(k)).slice(0, 5).map((x) => ['ex', x.n]);
@@ -1461,7 +1497,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     function bind() {
       const on = (id, f) => { const b = $('#' + id, box); if (b) b.onclick = f; };
       const m = r.mods[cur];
-      $$('[data-rvi]', box).forEach((b) => (b.onclick = () => { save(); stopRec(); cur = +b.dataset.rvi; sending = false; attQ = null; clipQ = null; draw(); }));
+      $$('[data-rvi]', box).forEach((b) => (b.onclick = () => { save(); stopRec(); cur = +b.dataset.rvi; sending = false; attQ = null; clipQ = null; loomQ = null; draw(); }));
       $$('[data-rvdel]', box).forEach((b) => (b.onclick = () => { save(); const i = +b.dataset.rvdel; r.mods.splice(i, 1); cur = Math.min(cur, r.mods.length - 1); draw(); }));
       on('rvPlus', () => { adding = !adding; draw(); });
       $$('[data-rvnew]', box).forEach((b) => (b.onclick = () => { save(); const k = b.dataset.rvnew;
@@ -1478,12 +1514,22 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       $$('[data-clip]', box).forEach((b) => (b.onclick = () => { save(); const i = +b.dataset.clip, at = m.show.indexOf(i);
         if (at >= 0) { if (m.show.length > 1) m.show.splice(at, 1); } else { m.show = m.show.length < 2 ? [...m.show, i] : [m.show[0], i]; } draw(); }));
       $$('[data-unclip]', box).forEach((b) => (b.onclick = () => { save(); const i = +b.dataset.unclip; m.clips.splice(i, 1); m.show = m.show.filter((x) => x !== i).map((x) => (x > i ? x - 1 : x)); if (!m.show.length) m.show = [0]; draw(); }));
-      on('rvClip', () => { save(); clipQ = clipQ ? null : { src: m.kind === 'ex' ? 'you' : 'her', q: '' }; draw(); });
-      const addClip = (c) => { m.clips.push(c); { const j = m.clips.length - 1; m.show = m.show.length < 2 ? [...m.show, j] : [m.show[0], j]; } clipQ = null; draw(); toast(`${c.t} : ajoutée et à l’écran.`); };
+      on('rvClip', () => { save(); clipQ = clipQ ? null : { src: 'her', q: '', ord: 'new', fam: 'Tout', file: null }; draw(); });
+      const addClip = (c, msg) => { m.clips.push(c); { const j = m.clips.length - 1; m.show = m.show.length < 2 ? [...m.show, j] : [m.show[0], j]; } clipQ = null; draw(); toast(msg || `${c.t} : ajoutée et à l’écran.`); };
+      const keepN = () => { const n = $('#cpN', box); if (n && clipQ && clipQ.file) clipQ.file.name = n.value; };
+      $$('[data-cpo]', box).forEach((b) => (b.onclick = () => { clipQ.ord = b.dataset.cpo; draw(); }));
+      $$('[data-cpf]', box).forEach((b) => (b.onclick = () => { clipQ.fam = b.dataset.cpf; draw(); }));
+      $$('[data-cpd]', box).forEach((b) => (b.onclick = () => { keepN(); clipQ.file.dest = b.dataset.cpd; draw(); }));
+      $$('[data-cpfam]', box).forEach((b) => (b.onclick = () => { keepN(); clipQ.file.fam = b.dataset.cpfam; draw(); }));
+      on('cpFx', () => { clipQ.file = null; draw(); });
+      on('cpSave', () => { keepN(); const f = clipQ.file, n = f.name.trim() || f.orig;
+        if (f.dest === 'lib') { LIB.push({ id: 'e' + Date.now(), n, f: f.fam, v: true, mine: true }); addClip({ s: 'you', t: n, d: 'Ajoutée par toi' }, `${n} : rangée dans ta bibliothèque, famille ${f.fam}.`); }
+        else if (f.dest === 'her') { CAMV[pid].unshift({ t: n, dt: '2026-12-09', dl: 'Mer. 9 déc.', sx: 'Ajoutée par toi', via: 'Fichier', dur: '' }); addClip({ s: 'her', t: n, d: 'Mer. 9 déc. · Fichier' }, `${n} : rangée avec les vidéos de ${p.name}.`); }
+        else addClip({ s: 'file', t: n, d: 'Cette review' }); });
       $$('[data-cps]', box).forEach((b) => (b.onclick = () => { save(); clipQ.src = b.dataset.cps; draw(); const q = $('#cpQ', box); if (q) q.focus(); }));
       const wireCp = () => $$('[data-cpadd]', box).forEach((b) => (b.onclick = () => { save(); addClip(JSON.parse(b.dataset.cpadd)); }));
       const cq = $('#cpQ', box); if (cq) cq.oninput = () => { clipQ.q = cq.value; $('#cpL', box).innerHTML = clipRes(); wireCp(); }; wireCp();
-      const cf = $('#cpF', box), dz = $('#cpDrop', box), fileClip = (f) => f && addClip({ s: 'file', t: f.name.replace(/\.[^.]+$/, ''), d: 'Ton fichier' });
+      const cf = $('#cpF', box), dz = $('#cpDrop', box), fileClip = (f) => { if (!f) return; const nm = f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim(); clipQ.file = { orig: f.name, name: nm.charAt(0).toUpperCase() + nm.slice(1), dest: m.kind === 'ex' ? 'lib' : 'rev', fam: (LIB.find((x) => x.n === m.ex) || {}).f || FAM[0] }; draw(); const n = $('#cpN', box); if (n) n.select(); };
       if (cf) cf.onchange = () => fileClip(cf.files[0]);
       if (dz) { dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('ov'); }; dz.ondragleave = () => dz.classList.remove('ov'); dz.ondrop = (e) => { e.preventDefault(); fileClip(e.dataTransfer.files[0]); }; }
       on('rvRec', () => { save(); if (recK) { stopRec(true); return; } recS = 0; recK = setInterval(() => { recS++; const t = $('.rvrec .t', box), bar = $('.rvbar i', box); if (t) t.innerHTML = `${fmtD(recS)}<small>/ 2:00</small>`; if (bar) bar.style.width = Math.min(100, (recS / 120) * 100) + '%'; if (recS > 120) $('.rvrec', box).classList.add('over'); }, 1000); draw(); });
@@ -1494,12 +1540,17 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         aq.oninput = () => { attQ = aq.value; $('#rvAL', box).innerHTML = attList(aq.value); wire(); }; wire(); }
       on('rvNext', () => { save(); stopRec(); cur++; attQ = null; clipQ = null; draw(); });
       on('rvFrz', () => { save(); frz = !frz; draw(); });
+      $$('[data-pp]', box).forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const c = m.clips[m.show[+b.dataset.pp]]; c.pz = !c.pz; const pl = b.closest('.player'); pl.classList.toggle('pz', c.pz); b.innerHTML = c.pz ? ico.play : ico.pause; }));
+      on('rvLoom', () => { save(); loomQ = m.loom || ''; draw(); const q = $('#rvLq', box); if (q) q.focus(); });
+      on('rvLok', () => { const v = $('#rvLq', box).value.trim(); if (!/loom\.com\//.test(v)) { toast('Colle un lien loom.com.'); return; } m.loom = v; m.rec = m.rec || m.est; if (!m.keep) m.keep = m.ai; loomQ = null; draw(); toast('Module prêt : ta vidéo Loom part avec la review.'); });
       on('rvSlow', () => { save(); slowm = !slowm; draw(); });
       // Pendant l'enregistrement : un halo suit la souris, un clic maintenu trace un trait qui s'efface
       const dr = $('.rvdraw', box);
       if (dr) { const svg = $('svg', dr), halo = $('.rvhalo', dr); let path = null, pts = [];
         const pos = (e) => { const R = dr.getBoundingClientRect(); return [Math.round(e.clientX - R.left), Math.round(e.clientY - R.top), R]; };
-        const end = () => { if (!path) return; const pp = path; path = null; pp.classList.add('fade'); setTimeout(() => pp.remove(), 3000); };
+        const end = () => { if (!path) return; const pp = path; path = null;
+          if (pts.length < 4) { pp.remove(); const [x, y] = pts[0].split(','), rp = document.createElement('i'); rp.className = 'rvrip'; rp.style.left = x + 'px'; rp.style.top = y + 'px'; dr.appendChild(rp); setTimeout(() => rp.remove(), 800); return; }
+          pp.classList.add('fade'); setTimeout(() => pp.remove(), 3000); };
         dr.onmousemove = (e) => { if (!recK) return; const [x, y] = pos(e); halo.style.transform = `translate(${x}px,${y}px)`; halo.classList.add('on'); if (path) { pts.push(x + ',' + y); path.setAttribute('d', 'M' + pts.join(' L')); } };
         dr.onmouseleave = () => { halo.classList.remove('on'); end(); };
         dr.onmousedown = (e) => { if (!recK) return; e.preventDefault(); const [x, y, R] = pos(e); svg.setAttribute('viewBox', `0 0 ${Math.round(R.width)} ${Math.round(R.height)}`); path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); pts = [x + ',' + y]; svg.appendChild(path); };
@@ -2269,12 +2320,13 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         <div class="card good"><span class="lbl">Avec l’appli</span><b>Des modules courts, à regarder un par un.</b><p>1 module par exercice filmé, plus les repas et un bilan. Chacun a un titre, une durée, 2 min maximum, 1 phrase à retenir. Livio joint une fiche exercice ou une leçon.</p></div>
       </div>
       <div class="card flowt"><ul>${[
-        ['Ses vidéos', 'Toutes celles du coaché, de toutes les semaines. Pour comparer avant et maintenant.'],
-        ['Tes vidéos', 'Tes démos, ta playlist découpée, tes vidéos filmées.'],
+        ['Les vidéos du coaché', 'Tout ce qu’il a envoyé, sur WhatsApp ou dans l’appli, rangé par date. Pour comparer avant et maintenant.'],
+        ['La bibliothèque d’exercices', 'Toutes les démos, par famille : ta playlist découpée et tes ajouts.'],
         ['YouTube', 'Tu tapes ta recherche ou tu colles un lien, sans quitter la review.'],
-        ['Un fichier', 'Tu glisses une vidéo de ton ordi ou de ton téléphone, comme dans Final Cut.'],
+        ['Un fichier', 'N’importe quelle vidéo de ton ordi ou de ton téléphone. Tu la nommes et tu la ranges : bibliothèque, vidéos du coaché ou cette review.'],
       ].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></div>
       <p class="swn">Autant de vidéos que tu veux par module. 2 à l’écran, tu changes en direct pendant que tu parles.</p>
+      <p class="swn">L’enregistrement marche comme Loom, dans l’appli : ta voix, ta tête et ta souris. Tu mets une vidéo en pause, tu pointes, tu traces. Tu préfères Loom ? Tu colles le lien dans le module.</p>
       <p class="swn">Le coaché coche chaque module vu. Livio voit où il en est. Une question sur un module ? Un vocal, rangé avec ce module.</p>
       <h2 class="dh">La 1re fois d’un coaché</h2>
       <div class="vs first">

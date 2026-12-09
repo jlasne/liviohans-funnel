@@ -1341,3 +1341,30 @@ body.show-auto .autolg{display:flex}
 .pkm input,.rvpk input[type=search]{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;font-size:15px;outline:none}
 .pkm input:focus,.rvpk input[type=search]:focus{border-color:var(--sage)}
 @media (max-width:700px){.clp{max-width:100%}}
+
+.cph{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cpg{margin:8px 2px 2px;font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:baseline}.cpg b{color:var(--ink,#2B2A27);font-weight:600;font-size:12.5px}
+.cpbar{display:flex;gap:8px;align-items:center}.cpbar input{flex:1}
+.cpfile{display:flex;flex-direction:column;gap:8px}.cpfile input{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;font-size:15px;outline:none}
+.cpfn{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}.cpfn span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpfn svg{width:15px;height:15px}
+.cpfile .btn{align-self:flex-start}
+
+/* Enregistrement façon Loom : plein cadre, la souris visible */
+.rvw.live .rvl{display:none}.rvw.live .rvg{grid-template-columns:1fr}
+.rvw.live .rvmd{max-width:none}.rvw.live .rvmd .player.rvp{aspect-ratio:auto;height:min(60vh,580px)}
+.rvw.live .rvmd:not(.two) .player.rvp{max-width:520px}
+.rvmd.rec .rvdraw{cursor:default}
+.rvrec .rdot{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#B4553F;white-space:nowrap}.rvrec .rdot::before{content:"";width:8px;height:8px;border-radius:50%;background:#B4553F;animation:pulse 1.4s ease-in-out infinite}
+.rvgo{flex:1;display:flex;flex-direction:column}.rvgo b{font-size:15px;font-weight:600}.rvgo small{font-size:12.5px;color:var(--muted)}
+.rvcl.live .clp>button{padding:5px 8px}
+.player .pp{position:absolute;right:10px;bottom:14px;z-index:5;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);display:grid;place-items:center;cursor:pointer}
+.player .pp svg{width:15px;height:15px;fill:#2B2A27}
+.player.pz .fig .mv,.player.pz .tl i{animation-play-state:paused!important}
+.player.pz::after{content:"Pause";position:absolute;top:34px;left:12px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;border-radius:999px;padding:2px 9px;z-index:4}
+.rvrip{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid #F2C14E;pointer-events:none;animation:rvrip .8s ease-out forwards}
+@keyframes rvrip{from{transform:scale(.6);opacity:1}to{transform:scale(3.2);opacity:0}}
+.rvloom{display:flex;gap:8px}.rvloom input{flex:1;border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px 12px;font-size:14px;outline:none}
+.rvlk{align-self:flex-start;font-size:13px}
+@media (max-width:820px){.rvw.live .rvmd .player.rvp{height:46vh}.rvw.live .rvrec{flex-wrap:wrap}.rvw.live .rvrec .rvbar{flex-basis:100%;order:5}}
+.player.pz::after{top:auto;bottom:20px;left:50%;transform:translateX(-50%)}
+@media (max-width:700px){.rvmd.two .ov span:last-child{display:none}.rvmd.two .ov{font-size:11px}}
