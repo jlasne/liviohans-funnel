@@ -1367,4 +1367,25 @@ body.show-auto .autolg{display:flex}
 .rvlk{align-self:flex-start;font-size:13px}
 @media (max-width:820px){.rvw.live .rvmd .player.rvp{height:46vh}.rvw.live .rvrec{flex-wrap:wrap}.rvw.live .rvrec .rvbar{flex-basis:100%;order:5}}
 .player.pz::after{top:auto;bottom:20px;left:50%;transform:translateX(-50%)}
-@media (max-width:700px){.rvmd.two .ov span:last-child{display:none}.rvmd.two .ov{font-size:11px}}
+@media (max-width:700px){.rvmd.two:not(.big) .ov span:last-child{display:none}.rvmd.two .ov{font-size:11px}}
+
+/* La bulle caméra de Livio */
+.rvface{width:64px;height:64px;bottom:16px;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:4}
+.rvw.live .rvface{width:132px;height:132px;left:18px;bottom:22px;box-shadow:0 0 0 3px #B4553F,0 6px 20px rgba(0,0,0,.4)}
+.rvplay .rvface{width:66px;height:66px;left:12px;bottom:12px}
+/* Côté coaché : 1 vidéo, des chapitres */
+.rvfr{position:relative;background:#1E1D1A;border-radius:18px;padding:6px}.rvfr .rvmd{gap:6px}.rvfr .player.rvp{border-radius:12px}
+.rvfr .rvmeal,.rvfr .rvbil{border:0}
+.rvpl{position:relative}.rvpl b{position:absolute;top:0;width:2px;height:100%;background:var(--bg)}
+.rvch{display:flex;flex-direction:column;gap:2px;margin-top:8px}.rvch span{font-size:12.5px;color:var(--muted);display:flex;gap:8px}.rvch em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600;min-width:32px}
+/* Aperçu « Voir comme » */
+.rvw{position:relative}.rvtrow{display:flex;gap:10px;align-items:center}.rvtrow .rvtitle{flex:1;min-width:0}.rvtrow .btn{flex:none}
+.rvpv{position:absolute;inset:0;z-index:20;background:rgba(244,241,234,.97);display:flex;justify-content:center;overflow:auto;padding:18px}
+.pvin{display:flex;flex-direction:column;align-items:center;gap:14px}
+.pvh{display:flex;align-items:center;gap:16px;width:390px;max-width:100%}.pvh>div{flex:1;display:flex;flex-direction:column}.pvh b{font-size:16px}.pvh small{color:var(--muted);font-size:12.5px}
+.phone.pvp{height:690px;flex:none}
+@media (max-width:820px){.rvtrow{flex-wrap:wrap}.rvpv{position:fixed;padding:12px}.phone.pvp{width:100%;height:auto;border-radius:24px}.phone.pvp .scr{position:static;padding:40px 16px 24px}}
+.rvpv .phone.pvp{background:var(--bg);color:var(--ink);box-shadow:0 0 0 10px #1D1C19,0 24px 50px rgba(29,28,25,.22)}
+.rvpv .phone.pvp .scr{color:var(--ink)}
+.rvpv .phone.pvp{height:min(640px,calc(100vh - 150px))}
+@media (max-width:820px){.rvpv{background:var(--bg)}}

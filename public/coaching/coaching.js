@@ -1380,20 +1380,20 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     m.show = m.clips.length > 1 ? [0, 1] : [0]; return m; };
   const CLS = { her: '', you: 'Bibliothèque', yt: 'YouTube', file: 'Fichier' };
   const clipLbl = (c, p) => (c.s === 'her' ? p.name : CLS[c.s] || '');
-  function clipPane(c, p) {
+  function clipPane(c, p, big) {
     if (c.s === 'meal') return `<div class="rvmeal">${['tray', 'bowl'].map((k) => plate(k)).join('')}<small>Déjeuner · Dîner</small></div>`;
     if (c.s === 'bilan') return `<div class="rvbil"><div><b>3 sur 3</b><small>exercices faits</small></div><div><b>Kiffé</b><small>son ressenti</small></div><div><b>+1</b><small>1re traction stricte</small></div></div>`;
     if (c.s === 'face') return `<div class="rvfree"><img src="/livio/img/livio.jpg" alt=""><small>Livio face caméra</small></div>`;
-    return `<div class="player rvp ${c.s === 'her' ? '' : 'side'} src-${c.s}"><div class="ov"><span>${esc(clipLbl(c, p))} · ${esc(c.t)}</span><span>${esc(c.d)}</span></div><div class="fig">${fig}</div>${c.s === 'her' ? '<div class="tl"><i></i></div>' : ''}</div>`;
+    return `<div class="player rvp ${c.s === 'her' ? '' : 'side'} src-${c.s}"><div class="ov">${big ? `<span>${c.s === 'her' ? 'Toi' : c.s === 'you' ? 'Livio' : esc(clipLbl(c, p))}</span>` : `<span>${esc(clipLbl(c, p))} · ${esc(c.t)}</span><span>${esc(c.d)}</span>`}</div><div class="fig">${fig}</div>${c.s === 'her' ? '<div class="tl"><i></i></div>' : ''}</div>`;
   }
   function modMedia(m, p, big, ed) {
     initClips(m);
-    const pane = (c, k) => { const h = clipPane(c, p); return ed && /class="player/.test(h) ? h.replace('class="player rvp', `class="player rvp${c.pz ? ' pz' : ''}`).replace('<div class="fig">', `<button class="pp" data-pp="${k}" aria-label="Pause">${c.pz ? ico.play : ico.pause}</button><div class="fig">`) : h; };
+    const pane = (c, k) => { const h = clipPane(c, p, big); return ed && /class="player/.test(h) ? h.replace('class="player rvp', `class="player rvp${c.pz ? ' pz' : ''}`).replace('<div class="fig">', `<button class="pp" data-pp="${k}" aria-label="Pause">${c.pz ? ico.play : ico.pause}</button><div class="fig">`) : h; };
     const on = m.show.map((i) => m.clips[i]).filter(Boolean), her = pane(on[0], 0), side = on[1] ? pane(on[1], 1) : '';
     // Livio : la couche où il pointe et dessine. Coaché : le pointeur et le trait enregistrés, rejoués avec sa voix.
     const lay = ed ? '<div class="rvdraw"><svg></svg><i class="rvhalo"></i></div>'
       : big && m.kind === 'ex' ? '<div class="rvdemo"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M24 34 Q30 52 26 74"/></svg><i class="rvhalo"></i></div>' : '';
-    return `<div class="rvmd ${side ? 'two' : ''} ${big ? 'big' : ''}">${her}${side}<img class="rvface" src="/livio/img/livio.jpg" alt="">${lay}</div>`;
+    return `<div class="rvmd ${side ? 'two' : ''} ${big ? 'big' : ''}">${her}${side}${m.cam === false ? '' : '<img class="rvface" src="/livio/img/livio.jpg" alt="">'}${lay}</div>`;
   }
 
   const revBlock = () => { const L = Object.keys(REV).filter((id) => REV[id].sent); if (!L.length) return '';
@@ -1402,7 +1402,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   // Livio : construire la review
   function openReview(pid) {
     const r = REV[pid], p = byId[pid];
-    let cur = 0, recK = null, recS = 0, adding = false, sending = false, attQ = null, frz = false, slowm = false, clipQ = null, loomQ = null;
+    let cur = 0, recK = null, recS = 0, adding = false, sending = false, attQ = null, frz = false, slowm = false, clipQ = null, loomQ = null, prev = false;
     const { el, close } = modal('<div class="rvw"></div>', 'rvm');
     const box = $('.rvw', el);
     const total = () => r.mods.reduce((n, m) => n + modDur(m), 0);
@@ -1423,11 +1423,11 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
           <div class="acts"><button class="btn dark wa2" id="rvGo">${ico.wa}Envoyer à ${p.name}</button><button class="btn" id="rvBack">Revenir aux modules</button></div></div>`
         : recK ? `<div class="rvrec on ${over ? 'over' : ''}"><button class="mic big" id="rvRec" aria-label="Terminer">${ico.stop}</button><span class="rdot">Enregistrement</span>
             <div class="rvbar"><i style="width:${Math.min(100, (recS / 120) * 100)}%"></i></div><span class="t">${fmtD(recS)}<small>/ 2:00</small></span>
-            <button class="rvtb ${frz ? 'on' : ''}" id="rvFrz">Tout figer</button><button class="rvtb ${slowm ? 'on' : ''}" id="rvSlow">0,5x</button></div>
+            <button class="rvtb ${m.cam === false ? '' : 'on'}" id="rvCam">Caméra</button><button class="rvtb ${frz ? 'on' : ''}" id="rvFrz">Tout figer</button><button class="rvtb ${slowm ? 'on' : ''}" id="rvSlow">0,5x</button></div>
           ${media}
           <div class="rvcl live">${strip(false)}</div>
           <p class="muted sm rvhint">Ta souris est filmée. Clique pour marquer un point, maintiens pour tracer. Mets une vidéo en pause pour montrer une image précise.</p>`
-        : `<input class="rvtitle" id="rvT" value="${esc(m.title)}" placeholder="Titre : 1 idée">
+        : `<div class="rvtrow"><input class="rvtitle" id="rvT" value="${esc(m.title)}" placeholder="Titre : 1 idée"><button class="btn sm" id="rvPrev">Voir comme ${p.name}</button></div>
         ${media}
         <div class="rvtools"><span class="lbl">Vidéos du module · clique pour montrer</span></div>
         <div class="rvcl">${strip(true)}<button class="clp add ${clipQ ? 'on' : ''}" id="rvClip"><b>+ Ajouter une vidéo</b></button></div>
@@ -1448,7 +1448,9 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       box.innerHTML = `<header class="cmp-h"><div><b>Review de ${p.name} · ${r.seance}</b></div><button class="x" aria-label="Fermer">×</button></header>
         <div class="rvg"><aside class="rvl"><div class="rvlist" data-auto="a">${list}</div><button class="rvplus" id="rvPlus">+ Module</button>${addMenu}
           <div class="rvtot"><b>${r.mods.length} modules · ${fmtT(total())}</b><button class="btn dark wide" id="rvSend">Envoyer à ${p.name}</button></div></aside>
-          <section class="rve">${editor}</section></div>`;
+          <section class="rve">${editor}</section></div>${prev && !recK ? `<div class="rvpv"><div class="pvin"><div class="pvh"><div><b>Ce que voit ${p.name}</b><small>Module ${cur + 1} sur ${r.mods.length}${m.rec ? '' : ' · aperçu avant enregistrement'}</small></div><button class="btn sm dark" id="rvPvX">Revenir au module</button></div>
+          <div class="phone pvp"><div class="notch"></div><div class="scr"><div class="top2"><span class="back">${ico.back}</span><div><b>Module ${cur + 1} sur ${r.mods.length}</b><small>${KIND[m.kind]} · ${fmtD(modDur(m))}</small></div></div>
+            ${rvInner(m, p, 'rvPvPlay', m.keep, m.att)}<button class="qmic">${ico.mic}Une question sur ce module ? En vocal</button><button class="btn dark wide">Vu · module suivant</button></div></div></div></div>` : ''}`;
       $('.x', box).onclick = () => { clearInterval(recK); close(); };
       bind();
     }
@@ -1497,7 +1499,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     function bind() {
       const on = (id, f) => { const b = $('#' + id, box); if (b) b.onclick = f; };
       const m = r.mods[cur];
-      $$('[data-rvi]', box).forEach((b) => (b.onclick = () => { save(); stopRec(); cur = +b.dataset.rvi; sending = false; attQ = null; clipQ = null; loomQ = null; draw(); }));
+      $$('[data-rvi]', box).forEach((b) => (b.onclick = () => { save(); stopRec(); cur = +b.dataset.rvi; sending = false; attQ = null; clipQ = null; loomQ = null; prev = false; draw(); }));
       $$('[data-rvdel]', box).forEach((b) => (b.onclick = () => { save(); const i = +b.dataset.rvdel; r.mods.splice(i, 1); cur = Math.min(cur, r.mods.length - 1); draw(); }));
       on('rvPlus', () => { adding = !adding; draw(); });
       $$('[data-rvnew]', box).forEach((b) => (b.onclick = () => { save(); const k = b.dataset.rvnew;
@@ -1540,6 +1542,10 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         aq.oninput = () => { attQ = aq.value; $('#rvAL', box).innerHTML = attList(aq.value); wire(); }; wire(); }
       on('rvNext', () => { save(); stopRec(); cur++; attQ = null; clipQ = null; draw(); });
       on('rvFrz', () => { save(); frz = !frz; draw(); });
+      on('rvCam', () => { m.cam = m.cam === false; draw(); });
+      on('rvPrev', () => { save(); prev = true; draw(); });
+      on('rvPvX', () => { prev = false; draw(); });
+      const pv = $('#rvPvPlay', box); if (pv) $('.rvpb', pv).onclick = () => { const o = pv.classList.toggle('playing'); $('.rvpb', pv).innerHTML = o ? ico.pause : ico.play; };
       $$('[data-pp]', box).forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const c = m.clips[m.show[+b.dataset.pp]]; c.pz = !c.pz; const pl = b.closest('.player'); pl.classList.toggle('pz', c.pz); b.innerHTML = c.pz ? ico.play : ico.pause; }));
       on('rvLoom', () => { save(); loomQ = m.loom || ''; draw(); const q = $('#rvLq', box); if (q) q.focus(); });
       on('rvLok', () => { const v = $('#rvLq', box).value.trim(); if (!/loom\.com\//.test(v)) { toast('Colle un lien loom.com.'); return; } m.loom = v; m.rec = m.rec || m.est; if (!m.keep) m.keep = m.ai; loomQ = null; draw(); toast('Module prêt : ta vidéo Loom part avec la review.'); });
@@ -1572,14 +1578,21 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       ${n === M.length ? '<p class="okline">' + ico.check + 'Tout vu. Livio le sait.</p>' : `<button class="btn dark wide" data-rvo="${Math.max(0, M.findIndex((m) => !r.seen[m.id]))}">${n ? 'Continuer' : 'Commencer'} · module ${M.findIndex((m) => !r.seen[m.id]) + 1}</button>`}
       ${r.sent ? '' : '<p class="muted sm c-note">Exemple : la review que Camille reçoit quand Livio l’envoie.</p>'}`;
   }
+  const chLbl = (c) => (c.s === 'her' ? (c.d.includes('cette séance') ? 'Ta vidéo' : `Ta vidéo du ${c.d.split(' · ')[0].toLowerCase()}`) : c.s === 'you' ? `Démo de Livio · ${c.t}` : c.s === 'yt' ? `YouTube · ${c.t}` : c.s === 'file' ? c.t : null);
+  function rvPlayer(m, p, id) {
+    initClips(m); const d = modDur(m), C = m.clips.map(chLbl).filter(Boolean);
+    return `<div class="rvplay" id="${id}"><div class="rvfr">${modMedia(m, p, true)}<button class="rvpb" aria-label="Lecture">${ico.play}</button></div>
+      <div class="rvpl"><i></i>${C.length > 1 ? C.map((_, i) => (i ? `<b style="left:${(i / C.length) * 100}%"></b>` : '')).join('') : ''}</div>
+      ${C.length > 1 ? `<div class="rvch">${C.map((t, i) => `<span><em>${fmtD(Math.round((i / C.length) * d))}</em>${esc(t)}</span>`).join('')}</div>` : ''}</div>`;
+  }
+  const rvInner = (m, p, id, keep, att) => `${rvPlayer(m, p, id)}<h2 class="lesh">${esc(m.title || 'Sans titre')}</h2>
+      ${keep ? `<div class="card"><span class="lbl">À retenir</span><p class="rvkeep">${esc(keep)}</p></div>` : ''}
+      ${att.length ? `<div class="card"><span class="lbl">Pour aller plus loin</span>${att.map((a) => `<button class="bkr" ${a[0] === 'ex' ? `data-bex="${esc(a[1])}"` : `data-rvles="${a[1]}"`}><span class="bkt ${a[0]}">${a[0] === 'ex' ? fig : ico.play}</span><span class="tt"><b>${esc(attName(a))}</b><small>${attLbl(a)}</small></span>${ico.chev}</button>`).join('')}</div>` : ''}`;
   function rvMod() {
     const r = REV.camille, M = shownMods(r), m = M[rvI], last = rvI === M.length - 1;
     return `<div class="top2"><button class="back" data-rvh aria-label="Retour">${ico.back}</button><div><b>Module ${rvI + 1} sur ${M.length}</b><small>${KIND[m.kind]} · ${fmtD(modDur(m))}</small></div></div>
       <div class="rvdots">${M.map((x, i) => `<i class="${r.seen[x.id] ? 'on' : ''} ${i === rvI ? 'cur' : ''}"></i>`).join('')}</div>
-      <div class="rvplay" id="rvPlay">${modMedia(m, byId.camille, true)}<button class="rvpb" aria-label="Lecture">${ico.play}</button><div class="rvpl"><i></i></div></div>
-      <h2 class="lesh">${esc(m.title)}</h2>
-      ${m.keep ? `<div class="card"><span class="lbl">À retenir</span><p class="rvkeep">${esc(m.keep)}</p></div>` : ''}
-      ${m.att.length ? `<div class="card"><span class="lbl">Pour aller plus loin</span>${m.att.map((a) => `<button class="bkr" ${a[0] === 'ex' ? `data-bex="${esc(a[1])}"` : `data-rvles="${a[1]}"`}><span class="bkt ${a[0]}">${a[0] === 'ex' ? fig : ico.play}</span><span class="tt"><b>${esc(attName(a))}</b><small>${attLbl(a)}</small></span>${ico.chev}</button>`).join('')}</div>` : ''}
+      ${rvInner(m, byId.camille, 'rvPlay', m.keep, m.att)}
       <button class="qmic" id="rvAsk">${ico.mic}Une question sur ce module ? En vocal</button>
       <button class="btn dark wide" id="rvSeen">${last ? 'Vu · terminer' : 'Vu · module suivant'}</button>`;
   }
@@ -1595,7 +1608,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     $('#client').innerHTML = `<div class="stagec">${whoSw('mob')}
       <div class="aside-note">${whoSw()}<h2>Ce que voit Camille quand sa review arrive.</h2>
         <p>1 lien sur WhatsApp, puis des modules courts.</p>
-        <ul><li><b>1 module = 1 idée</b> : un titre, une durée, 2 min maximum.</li><li><b>La vidéo de Livio</b> : sa voix sur la vidéo de Camille, sa démo à côté.</li><li><b>À retenir</b> : 1 phrase sous la vidéo.</li><li><b>Pour aller plus loin</b> : la fiche de l’exercice, une leçon de l’école.</li><li><b>Les exercices de Livio</b> : rangés par séance, A, B, C. Elle cherche un nom, elle voit comment faire.</li></ul></div>
+        <ul><li><b>1 module = 1 idée</b> : un titre, une durée, 2 min maximum.</li><li><b>La vidéo de Livio</b> : 1 seule vidéo, comme un Loom. Sa tête, sa voix, sa souris sur les vidéos qu’il a choisies.</li><li><b>Les chapitres</b> : sous la vidéo, ce qu’il montre et à quel moment.</li><li><b>À retenir</b> : 1 phrase sous la vidéo.</li><li><b>Pour aller plus loin</b> : la fiche de l’exercice, une leçon de l’école.</li><li><b>Les exercices de Livio</b> : rangés par séance, A, B, C. Elle cherche un nom, elle voit comment faire.</li></ul></div>
       <div class="phone"><div class="notch"></div><div class="scr slide" id="scr">${body}</div></div></div>`;
     const C = '#client ', s = $('#scr');
     const re = () => { renderRev(); const x = $('#scr'); if (x) x.scrollTop = 0; if (innerWidth <= 640) scrollTo(0, 0); };
