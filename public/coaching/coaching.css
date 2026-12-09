@@ -1257,7 +1257,8 @@ i.low{background:#A88458}i.low svg{fill:#fff}
 @keyframes rvtr{0%,15%{stroke-dashoffset:60;opacity:1}45%{stroke-dashoffset:0;opacity:1}75%,100%{stroke-dashoffset:0;opacity:0}}
 @keyframes rvhl{0%{left:calc(24% - 14px);top:calc(34% - 14px)}45%{left:calc(26% - 14px);top:calc(74% - 14px)}70%{left:calc(70% - 14px);top:calc(40% - 14px)}100%{left:calc(24% - 14px);top:calc(34% - 14px)}}
 .rvinb li.cf{background:#FBF4E6;border:1px solid #EBD9B4;border-radius:12px;padding:8px 10px;flex-wrap:wrap}
-.rvinb li.cf .tt{flex:1}.rvinb li.cf select{border:1px solid var(--line);border-radius:999px;background:#fff;padding:5px 8px;font-size:13px;max-width:110px}
+.rvinb li.cf .tt{flex:1}
+.pkm .pkl{display:flex;flex-direction:column;gap:6px;margin:10px 0}.pkm .pkl:empty{display:none}.pkm input{width:100%;margin-top:4px}
 
 /* ---------- À faire pour une personne ---------- */
 .st.todo{background:#F4EBDD;color:#8A6A3E}
@@ -1315,3 +1316,28 @@ body.show-auto .autolg{display:flex}
 .autolg button{border:none;background:#EFEBE3;border-radius:50%;width:24px;height:24px;cursor:pointer}
 @media (max-width:640px){.tag:not(.autot){display:none}.tag.autot{font-size:11px;padding:4px 8px}.autolg{font-size:11px;gap:8px;bottom:10px}}
 @media (max-width:640px){.bar .tag.autot{display:inline-flex;align-items:center;justify-content:center;font-size:0;padding:0;width:30px;height:30px;flex:none}.bar .tag.autot::after{content:"A/M";font-size:9.5px;font-weight:600}}
+
+/* Vidéos libres d'un module de review */
+.rvcl{display:flex;flex-wrap:wrap;gap:6px}
+.clp{display:inline-flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;max-width:230px}
+.clp.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.clp>button{display:flex;align-items:center;gap:7px;background:none;border:0;padding:6px 8px;cursor:pointer;text-align:left;min-width:0;font:inherit;color:inherit}
+.clp .tt{display:flex;flex-direction:column;min-width:0}.clp .tt b{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clp .tt small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clp .clx{padding:6px 8px 6px 0;color:var(--muted);font-size:15px}
+.clp.add{padding:8px 12px;border-style:dashed;color:var(--accent);cursor:pointer;font:inherit}.clp.add.on{background:#F3EFE6}
+.k{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:700;background:#E9E4DA;color:#4A463F}
+.k.her{background:#E7DCCB}.k.you{background:#2F3A2C;color:#fff}.k.yt{background:#C9473B;color:#fff}.k.file{background:#E6E9EF}.k svg{width:13px;height:13px}
+.rvpk{background:#FBF9F4;border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.rvpk input[type=search]{width:100%}
+#cpL{display:flex;flex-direction:column;gap:4px;max-height:230px;overflow:auto}
+.cpr{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 9px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.cpr .tt{flex:1;display:flex;flex-direction:column;min-width:0}.cpr .tt b{font-size:13px;font-weight:600}.cpr .tt small{font-size:11.5px;color:var(--muted)}
+.cpr em{font-style:normal;font-size:12px;color:var(--accent);font-weight:600}
+.drop{display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px dashed #C9C2B4;border-radius:12px;padding:22px 12px;text-align:center;cursor:pointer;background:#fff}
+.drop.ov{background:#F1F5EC;border-color:var(--accent)}.drop input{display:none}.drop small{color:var(--muted);font-size:12px}
+.rvmd .player.src-yt{background:radial-gradient(120% 90% at 50% 20%,#5A3A36,#261A18)}
+.rvmd .player.src-file{background:radial-gradient(120% 90% at 50% 20%,#3E4652,#1C2027)}
+.cmp.m2.pkm{width:min(440px,100%);padding:22px}.pkm h3{margin:0 0 2px;font-size:19px}
+.pkm input,.rvpk input[type=search]{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;font-size:15px;outline:none}
+.pkm input:focus,.rvpk input[type=search]:focus{border-color:var(--sage)}
+@media (max-width:700px){.clp{max-width:100%}}
