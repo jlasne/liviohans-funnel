@@ -243,14 +243,18 @@
   function renderCoach() {
     if (ltab === 'people' && fTab === 'msg' && convos[progP]) { convos[progP].unread = false; convos[progP].m.forEach((m) => (m.seen = true)); }
     $('#coach').innerHTML = `<div class="wrap">
-      <div class="lrow"><nav class="lnav"><button data-lt="today" class="${ltab === 'today' ? 'on' : ''}">Aujourd’hui${todos().length ? ` <span class="nb">${todos().length}</span>` : ''}</button><button data-lt="people" class="${ltab === 'people' ? 'on' : ''}">Coachés</button><button data-lt="content" class="${ltab === 'content' ? 'on' : ''}">Contenus</button></nav><button class="recg" id="recg"><i></i>Enregistrer une vidéo</button></div>
+      <div class="lrow"><nav class="lnav"><button data-lt="today" class="${ltab === 'today' ? 'on' : ''}">Aujourd’hui${todos().length ? ` <span class="nb">${todos().length}</span>` : ''}</button><button data-lt="people" class="${ltab === 'people' ? 'on' : ''}">Coachés</button><button data-lt="content" class="${ltab === 'content' ? 'on' : ''}">Contenus</button></nav><button data-auto="m" class="recg" id="recg"><i></i>Enregistrer une vidéo</button></div>
       ${({ today: coachToday, people: coachPeople, content: coachContent })[ltab]()}</div>`;
     $$('#coach [data-lt]').forEach((b) => (b.onclick = () => { ltab = b.dataset.lt; renderCoach(); scrollTo(0, 0); }));
     $('#recg').onclick = () => pickStudio();
     $$('#coach [data-goprog]').forEach((b) => (b.onclick = () => { progP = b.dataset.goprog; progS = 0; progPh = null; progMenu = -1; ltab = 'people'; fTab = 'prog'; renderCoach(); scrollTo(0, 0); }));
     $$('#coach [data-gomsg]').forEach((b) => (b.onclick = () => { progP = b.dataset.gomsg; ltab = 'people'; fTab = 'msg'; renderCoach(); scrollTo(0, 0); }));
     $$('#coach [data-goarr]').forEach((b) => (b.onclick = () => { progP = b.dataset.goarr; ltab = 'people'; renderCoach(); scrollTo(0, 0); }));
-    $$('#coach [data-rev]').forEach((b) => (b.onclick = () => openReview(b.dataset.rev)));
+    $$('#coach [data-rev]').forEach((b) => (b.onclick = () => { if (!REV[b.dataset.rev].conf) { toast('Confirme d’abord l’exercice de la vidéo WhatsApp.'); return; } openReview(b.dataset.rev); }));
+    $$('#coach [data-rvconf]').forEach((b) => (b.onclick = () => { REV[b.dataset.rvconf].conf = true; toast('Exercice confirmé.'); renderCoach(); }));
+    $$('#coach [data-rvconfs]').forEach((sl) => (sl.onchange = () => { if (!sl.value) return; const r = REV[sl.dataset.rvconfs], x = r.inbox[+sl.dataset.i], m = r.mods.find((y) => y.ex === x[1]);
+      if (m) Object.assign(m, { ex: sl.value, title: sl.value, vid: [sl.value, x[2]], sug: [['ex', sl.value]] }); x[1] = sl.value; r.conf = true; toast(`Rangée dans ${sl.value}.`); renderCoach(); }));
+    $$('#coach [data-gotodo]').forEach((b) => (b.onclick = () => { const id = b.dataset.gotodo; ltab = 'today'; openId = id; renderCoach(); setTimeout(() => { const el = $(`.td[data-id="${id}"]`); if (el) el.scrollIntoView({ block: 'center' }); }, 60); }));
     $$('#coach [data-newarr]').forEach((b) => (b.onclick = () => openNew()));
     $$('#coach [data-gpt]').forEach((b) => (b.onclick = () => openGpt(b.dataset.gpt)));
     $$('#coach [data-contract]').forEach((b) => (b.onclick = () => openContract(b.dataset.contract)));
@@ -285,7 +289,7 @@
       <button class="th">${i}<span class="tt"><b>${esc(a)}</b><small>${lu ? `<em class="lu">${lu}</em>` : ''}${esc(b)}</small></span><span class="mn">${MIN[t.type]} min</span>${ico.chev}</button><div class="tb2">${todoBody(t)}</div></article>`; }).join('');
     const roster = [...people].sort((x, y) => !!y.sig - !!x.sig).map((p) => `<div class="pr" data-p="${p.id}">
       <button class="prh"><span class="av sm" style="background:${p.col}">${p.name[0]}</span><span class="tt"><b>${p.name}</b><small class="trkm">${trkMini(p)}<span>Semaine ${p.week}${p.isNew ? ' · nouvelle' : ''}</span></small></span>
-        <span class="st ${p.sig ? p.sig.tone : 'ok'}">${p.sig ? 'À regarder' : 'Tout va bien'}</span></button>
+        ${((n) => (n ? `<span class="st todo">${n} à faire</span>` : `<span class="st ${p.sig ? p.sig.tone : 'ok'}">${p.sig ? 'À regarder' : 'Tout va bien'}</span>`))(L.filter((t) => t.p && t.p.id === p.id).length)}</button>
       <div class="prb">${trkFull(p)}
         <p class="quote">« ${esc(p.quote)} »</p>
         <div class="feel">${p.feel.map(([t, c]) => `<span class="chip ${c}">${esc(t)}</span>`).join('')}${p.win ? `<span class="chip win">★ ${esc(p.win)}</span>` : ''}</div>
@@ -298,7 +302,7 @@
       <div class="grid">
         <section><div class="h2"><h2>À faire</h2><span>Une chose à la fois.</span></div>
           <div class="todo">${rows || '<div class="empty"><b>Tout est fait.</b>Les prochaines demandes arrivent ici.</div>'}</div>
-          ${fyiList().length ? `<details class="fyi"><summary><b>Lu pour toi · ${fyiList().length} message${fyiList().length > 1 ? 's' : ''} sans question</b><small>Rangés dans leur fiche et dans le résumé ChatGPT</small></summary>
+          ${fyiList().length ? `<details class="fyi" data-auto="c"><summary><b>Lu pour toi · ${fyiList().length} message${fyiList().length > 1 ? 's' : ''} sans question</b><small>Rangés dans leur fiche et dans le résumé ChatGPT</small></summary>
             <ul>${fyiList().map(({ p, m }) => `<li><span class="av xs" style="background:${p.col}">${p.name[0]}</span><span class="tt"><b>${p.name} <em class="lu">${m.fyi}</em></b><small>« ${esc(m.x)} » · ${esc(m.at)}</small></span><button class="btn sm" data-gomsg="${p.id}">Répondre</button></li>`).join('')}</ul></details>` : ''}
           ${answered.length ? `<details class="done-d"><summary>Fait aujourd’hui · ${answered.length}</summary><ul class="done-list">${answered.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}</section>
         <aside>${arrBlock()}${revBlock()}<div class="h2"><h2>Tes coachés</h2><span>${watch ? watch + ' à regarder' : 'Tout va bien'}</span></div><div class="roster2">${roster}</div>
@@ -308,7 +312,7 @@
   }
   function todoBody(t) {
     const p = t.p;
-    if (t.type === 'pay') return `${stepper(p)}<p class="muted sm">${p.payClaimed ? `${p.name} a appuyé sur « J’ai payé ». ` : ''}Compte Revolut perso : regarde ton appli Revolut. Avec un compte Business, cette case se cochera toute seule.</p>
+    if (t.type === 'pay') return `${stepper(p)}<p class="muted sm" data-auto="m">${p.payClaimed ? `${p.name} a appuyé sur « J’ai payé ». ` : ''}Compte Revolut perso : regarde ton appli Revolut. Avec un compte Business, cette case se cochera toute seule.</p>
       <div class="acts" style="margin-top:10px"><button class="btn dark" data-paid="${p.id}">${ico.check}Oui, ${p.price} reçus</button><button class="btn" data-goarr="${p.id}">Voir sa fiche</button></div>
       ${p.payNudged ? '<p class="muted sm" style="margin-top:10px">Message envoyé aujourd’hui.</p>' : `<details class="vocal"><summary>Pas encore reçu ? Lui écrire</summary><div class="reply"><textarea class="nmsg">Hey ${p.name} ! Petit point paiement : le lien Revolut est juste au-dessus dans notre discussion. Dis-moi si quelque chose bloque.</textarea><button class="btn dark wa2" data-nudge="${t.id}">${ico.wa}Envoyer sur WhatsApp</button></div></details>`}`;
     if (t.type === 'test') { const A = p.A, pn = painOf(A); return `<dl class="kv"><dt>Objectif</dt><dd>${esc(goalTxt(A))}</dd><dt>Matériel</dt><dd>${esc(eqTxt(A))}</dd>${pn ? `<dt>À surveiller</dt><dd class="warn">${esc(pn)}</dd>` : ''}</dl>
@@ -324,12 +328,14 @@
       <textarea class="nmsg">${esc(p.msg)}</textarea>
       <div class="acts"><button class="btn dark wa2" data-write="${p.id}">${ico.wa}Écrire depuis l’appli</button><button class="btn" data-news="${p.id}">C’est fait</button></div>
       <button class="lnk" data-goprog="${p.id}">Adapter son programme</button>`;
-    if (t.type === 'review') { const r = REV[p.id]; return `<p class="muted sm">Tout ce qu’elle a envoyé sur la ${r.seance}, rangé au même endroit.</p>
-      <ul class="rvinb">${r.inbox.map((x) => `<li><span class="rvk ${x[0]}">${x[0] === 'vid' ? ico.play : x[0] === 'voc' ? ico.mic : ico.plate}</span><span class="tt"><b>${esc(x[1])}</b><small>${esc(x[2])} · « ${esc(x[3])} »</small></span></li>`).join('')}</ul>
-      <p class="muted sm">L’appli propose ${r.mods.length} modules : 1 par exercice filmé, ses repas, un bilan. 1 module = 1 idée, 2 min maximum.</p>
-      <button class="btn dark wide" data-rev="${p.id}">Préparer la review</button>`; }
+    if (t.type === 'review') { const r = REV[p.id], ico2 = (k) => (k === 'vid' ? ico.play : k === 'voc' ? ico.mic : ico.plate);
+      return `<ul class="rvinb">${r.inbox.map((x, i) => x[0] === 'vid' && x[4] === 'wa' && !r.conf
+        ? `<li class="cf" data-auto="c"><span class="rvk vid">${ico.play}</span><span class="tt"><b>${esc(x[1])} ?</b><small>Reçue sur WhatsApp · « ${esc(x[3])} »</small></span>
+            <button class="btn sm dark" data-rvconf="${p.id}">C’est ça</button><select data-rvconfs="${p.id}" data-i="${i}" aria-label="Autre exercice"><option value="">Autre</option>${LIB.map((e) => `<option>${esc(e.n)}</option>`).join('')}</select></li>`
+        : `<li data-auto="a"><span class="rvk ${x[0]}">${ico2(x[0])}</span><span class="tt"><b>${esc(x[1])}</b><small>${x[4] === 'wa' ? 'WhatsApp' : 'Appli'} · ${esc(x[2])} · « ${esc(x[3])} »</small></span></li>`).join('')}</ul>
+      <button class="btn dark wide" data-rev="${p.id}">Préparer la review · ${r.mods.length} modules</button>`; }
     if (t.type === 'video') { const v = t.v, lm = lnkOf(v); return `
-      ${lm ? `<p class="lastm"><small>Son message WhatsApp · ${lm.v ? `vocal ${lm.v}, transcrit` : 'texte'} · ${esc(lm.at)}</small>« ${esc(lm.x)} »</p>` : ''}
+      ${lm ? `<p class="lastm" data-auto="a"><small>Son message WhatsApp · ${lm.v ? `vocal ${lm.v}, transcrit` : 'texte'} · ${esc(lm.at)}</small>« ${esc(lm.x)} »</p>` : ''}
       <div class="player"><div class="ov"><span>${p.name} · ${esc(v.ex)}</span><span>${v.dur}</span></div>
         <div class="fig">${fig}</div><span class="tempo">${esc(v.tempo)}</span><div class="tl"><i></i></div></div>
       <div class="ctx">${v.ctx.map(([a, b]) => `<span>${esc(a)} : <b>${esc(b)}</b></span>`).join('')}</div>
@@ -344,7 +350,7 @@
       <button class="btn dark wide" data-point="${x.id}">Ouvrir le point de ${p.name}</button>`; }
     if (t.type === 'msg') { const m = qOf(p.id);
       return `${p.sig ? `<div class="sig ${p.sig.tone}"><b>${esc(p.sig.t)}</b>${esc(p.sig.d)}</div>` : ''}
-      <p class="lastm"><small>${m.v ? `Vocal · ${m.v} · transcrit` : 'Message WhatsApp'} · ${esc(m.at)}</small>« ${esc(m.x)} »</p>
+      <p class="lastm" data-auto="a"><small>${m.v ? `Vocal · ${m.v} · transcrit` : 'Message WhatsApp'} · ${esc(m.at)}</small>« ${esc(m.x)} »</p>
       ${m.sum ? `<p class="aisum"><b>Compris :</b> ${esc(m.sum)}</p>` : ''}
       <textarea class="nmsg" placeholder="Ta réponse à ${p.name}…">${esc(msgDraft[p.id] ?? (p.msg || ''))}</textarea>
       <div class="acts"><button class="btn dark wa2" data-reply="${p.id}">${ico.wa}Envoyer sur WhatsApp</button><button class="btn" data-gomsg="${p.id}">Toute la conversation</button></div>
@@ -664,13 +670,61 @@
     };
   }
 
-  const ppsNav = () => `<nav class="pps">${people.map((x) => `<button data-pp="${x.id}" class="${x.id === progP ? 'on' : ''}"><i class="av sm" style="background:${x.col}">${x.name[0]}</i><span><b>${x.name}</b><small>Semaine ${x.week} sur 12</small></span>${x.sig || convos[x.id].unread ? '<em class="dot"></em>' : ''}</button>`).join('')}
+  const ppsNav = () => `<nav class="pps"><button data-trf class="ptrf ${trfOn ? 'on' : ''}">${ico.photo}Transformations</button>${people.map((x) => `<button data-pp="${x.id}" class="${x.id === progP ? 'on' : ''}"><i class="av sm" style="background:${x.col}">${x.name[0]}</i><span><b>${x.name}</b><small>Semaine ${x.week} sur 12</small></span>${x.sig || convos[x.id].unread ? '<em class="dot"></em>' : ''}</button>`).join('')}
     <span class="ppsep">Arrivées</span>${arrList().map((x) => `<button data-pp="${x.id}" class="arrb ${x.id === progP ? 'on' : ''}"><i class="av sm" style="background:${x.col}">${x.name[0]}</i><span><b>${x.name}</b><small>Arrivée · ${nDone(x)} sur 5</small></span>${todos().some((t) => t.p && t.p.id === x.id) ? '<em class="dot"></em>' : ''}</button>`).join('')}<button class="pnew" data-newarr>+ Nouveau coaché</button></nav>`;
+
+  /* ---------- Photos : la transformation en un coup d'œil ---------- */
+  // 1 série de photos toutes les 4 semaines. null = pas encore reçue.
+  const PHK = { camille: [1.18, 0.9], thomas: [1.12], julien: [1.08, null], karim: [1.14, 1.04, 0.96], lea: [1.06] };
+  const PHW = { camille: [61.8, 60.4], thomas: [82.4], julien: [88.0, null], karim: [74.0, 75.1, 76.2], lea: [67.5] };
+  const PHT = { camille: [75, 70], thomas: [92], julien: [98, null], karim: [84, 82, 81], lea: [84] };
+  const PHD = ['Départ', 'Semaine 4', 'Semaine 8', 'Semaine 12'];
+  let trfOn = false, phA = 'Face', phX = 50;
+  const phLast = (id) => { const K = PHK[id]; let j = 0; K.forEach((k, i) => { if (k != null) j = i; }); return j; };
+  const sgn = (x, u) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(Math.round(x * 10) / 10).toString().replace('.', ',')} ${u}`;
+  function photosTab(p) {
+    const K = PHK[p.id], W = PHW[p.id], T = PHT[p.id], j = phLast(p.id), nxt = 4 * K.length;
+    const cmpr = j ? `<div class="card trf" data-auto="a"><div class="trfh"><span class="lbl">Avant / après</span><div class="pick sm">${['Face', 'Profil', 'Dos'].map((a) => `<button data-pha="${a}" class="${phA === a ? 'on' : ''}">${a}</button>`).join('')}</div></div>
+        <div class="cmpr" id="cmpr"><div class="cmpa">${body(phA, K[0])}<em>${PHD[0]}</em></div><div class="cmpb" style="clip-path:inset(0 0 0 ${phX}%)">${body(phA, K[j])}<em>${PHD[j]}</em></div><i class="cmpl" style="left:${phX}%"></i>
+          <input type="range" id="phX" min="0" max="100" value="${phX}" aria-label="Glisser pour comparer"></div>
+        <div class="trn"><div><b>${sgn(W[j] - W[0], 'kg')}</b><small>poids</small></div><div><b>${sgn(T[j] - T[0], 'cm')}</b><small>tour de taille</small></div><div><b>${j * 4}</b><small>semaines</small></div></div>
+        <button class="btn wide" id="phShare">Créer l’image avant/après</button></div>`
+      : `<div class="card"><span class="lbl">Avant / après</span><p>1re comparaison en semaine 4. Les photos de départ sont prêtes.</p></div>`;
+    return `<div class="phw">${cmpr}
+      <div class="card"><span class="lbl">Toutes ses photos</span>
+        <div class="frz" style="grid-template-columns:54px repeat(${K.length},minmax(0,1fr))"><span></span>${K.map((k, i) => `<b>${PHD[i]}<small>${W[i] != null ? String(W[i]).replace('.', ',') + ' kg' : 'En retard'}</small></b>`).join('')}
+          ${['Face', 'Profil', 'Dos'].map((a) => `<span class="frl">${a}</span>${K.map((k) => (k == null ? '<div class="frc miss">Pas reçue</div>' : `<div class="frc">${body(a, k)}</div>`)).join('')}`).join('')}</div>
+        <p class="muted sm">Prochaines photos : semaine ${nxt <= 12 ? nxt : 12}.</p></div></div>`;
+  }
+  function bindPhotos() {
+    $$('#coach [data-pha]').forEach((b) => (b.onclick = () => { phA = b.dataset.pha; renderCoach(); }));
+    const r = $('#phX'); if (r) r.oninput = () => { phX = +r.value; $('#cmpr .cmpb').style.clipPath = `inset(0 0 0 ${phX}%)`; $('#cmpr .cmpl').style.left = phX + '%'; };
+    const sh = $('#phShare'); if (sh) sh.onclick = () => { const p = byId[progP], K = PHK[p.id], j = phLast(p.id);
+      const { el } = modal(`<header class="cmp-h"><div><small>Avant / après</small><b>${p.name} · ${j * 4} semaines</b></div><button class="x" aria-label="Fermer">×</button></header>
+        <div class="shr"><div class="shi"><div>${body(phA, K[0])}<small>${PHD[0]}</small></div><div>${body(phA, K[j])}<small>${PHD[j]}</small></div><p>Coaching Livio · ${sgn(PHW[p.id][j] - PHW[p.id][0], 'kg')} · ${sgn(PHT[p.id][j] - PHT[p.id][0], 'cm')} de taille</p></div>
+          <p class="okline">${ico.check}${p.name} a accepté le partage de ses photos dans son contrat.</p>
+          <div class="acts"><button class="btn dark" id="shDl">Télécharger l’image</button></div></div>`, 'shm');
+      $('#shDl', el).onclick = () => toast('Image prête : 1080 × 1350, pour Instagram.'); };
+  }
+  function trfAll() {
+    return `<section class="trfa"><h2>Transformations</h2><p class="muted">Départ et dernières photos de face. Clique pour le détail.</p>
+      <div class="trg">${people.map((p) => { const K = PHK[p.id], j = phLast(p.id);
+        return `<button class="trc" data-trp="${p.id}"><div class="trba"><div>${body('Face', K[0])}<small>Départ</small></div><div>${j ? body('Face', K[j]) : '<span class="trm">Semaine 4</span>'}<small>${j ? PHD[j] : 'À venir'}</small></div></div>
+          <b>${p.name}</b><small>${j ? `${sgn(PHW[p.id][j] - PHW[p.id][0], 'kg')} · ${sgn(PHT[p.id][j] - PHT[p.id][0], 'cm')} de taille` : K[1] === null ? 'Photos du mois en retard' : '1re comparaison en semaine 4'}</small></button>`; }).join('')}</div></section>`;
+  }
+  // Ce qui attend Livio pour cette personne, en haut de sa fiche
+  const TL = { review: (t) => `Préparer sa review de la ${REV[t.p.id].seance}`, msg: () => 'Répondre à son message', news: (t) => `Prendre de ses nouvelles · ${t.p.sig.t}`,
+    video: (t) => `Retour vidéo · ${t.v.ex}`, point: () => 'Ouvrir son point du mois', end: () => 'Proposer la suite de l’accompagnement' };
+  function todoBand(p) {
+    const L = todos().filter((t) => t.p && t.p.id === p.id && TL[t.type]);
+    return L.length ? `<div class="tband"><b>À faire pour ${p.name} · ${L.length}</b>${L.map((t) => `<button data-gotodo="${t.id}"><span>${esc(TL[t.type](t))}</span><small>${MIN[t.type]} min</small>${ico.chev}</button>`).join('')}</div>` : '';
+  }
   function coachPeople() {
+    if (trfOn) return ppsNav() + trfAll();
     if (ARR[progP]) return ppsNav() + arrFiche(ARR[progP]);
     const p = byId[progP], pr = PG[progP], c = convos[progP];
     const ups = pr.S.flatMap((x) => x.rows.filter((r) => r.up).map((r) => [x.k, r]));
-    const body = fTab === 'msg' ? coachMsg() : fTab === 'prog' ? coachProg() : `<div class="sv1">
+    const body = fTab === 'msg' ? coachMsg() : fTab === 'prog' ? coachProg() : fTab === 'photos' ? photosTab(p) : `<div class="sv1">
         <section><h3>Ses 7 derniers jours</h3>${trkFull(p)}</section>
         <section><h3>Ce que ${p.name} dit</h3><p class="quote">« ${esc(p.quote)} »</p><div class="feel">${p.feel.map(([t, k]) => `<span class="chip ${k}">${esc(t)}</span>`).join('')}${p.win ? `<span class="chip win">★ ${esc(p.win)}</span>` : ''}</div></section>
         <section><h3>Ses assiettes de la semaine</h3>${MW[p.id] ? `<div class="mwp">${MW[p.id].map((k) => plate(k)).join('')}</div><p class="muted sm">${esc(MWS[p.id])}${mealSent[p.id] ? ` · ton retour : « ${esc(mealSent[p.id])} »` : ''}</p>` : '<p class="muted sm">Aucune photo cette semaine.</p>'}</section>
@@ -682,16 +736,20 @@
       </div>`;
     return `${ppsNav()}
       <div class="fh"><span class="av" style="background:${p.col}">${p.name[0]}</span><div class="tt"><h1>${p.name}</h1><small>${p.age} ans · ${esc(p.job)} · Semaine ${p.week} sur 12 · ${pr.S.length} séances par semaine</small></div>
-        <button class="btn sm gptb" data-gpt="${p.id}">${ico.copy}Copier pour ChatGPT</button>
+        <button data-auto="m" class="btn sm gptb" data-gpt="${p.id}">${ico.copy}Copier pour ChatGPT</button>
         ${p.sig ? `<div class="sig ${p.sig.tone}"><b>${esc(p.sig.t)}</b>${esc(p.sig.d)}</div>` : ''}</div>
-      <nav class="lnav sm ftab"><button data-ft="msg" class="${fTab === 'msg' ? 'on' : ''}">Échanges${c.unread ? ' <span class="nb">1</span>' : ''}</button><button data-ft="prog" class="${fTab === 'prog' ? 'on' : ''}">Programme</button><button data-ft="suivi" class="${fTab === 'suivi' ? 'on' : ''}">Suivi</button></nav>
+      ${todoBand(p)}
+      <nav class="lnav sm ftab"><button data-ft="msg" class="${fTab === 'msg' ? 'on' : ''}">Échanges${c.unread ? ' <span class="nb">1</span>' : ''}</button><button data-ft="prog" class="${fTab === 'prog' ? 'on' : ''}">Programme</button><button data-ft="suivi" class="${fTab === 'suivi' ? 'on' : ''}">Suivi</button><button data-ft="photos" class="${fTab === 'photos' ? 'on' : ''}">Photos</button></nav>
       ${body}`;
   }
   function bindPeople() {
-    $$('[data-pp]').forEach((b) => (b.onclick = () => { if (fTab === 'msg' && $('#mtx')) msgDraft[progP] = $('#mtx').value; progP = b.dataset.pp; progS = 0; progPh = null; progMenu = -1; renderCoach(); }));
+    $$('#coach [data-trf]').forEach((b) => (b.onclick = () => { trfOn = true; renderCoach(); }));
+    $$('#coach [data-trp]').forEach((b) => (b.onclick = () => { trfOn = false; progP = b.dataset.trp; fTab = 'photos'; renderCoach(); scrollTo(0, 0); }));
+    $$('[data-pp]').forEach((b) => (b.onclick = () => { trfOn = false; if (fTab === 'msg' && $('#mtx')) msgDraft[progP] = $('#mtx').value; progP = b.dataset.pp; progS = 0; progPh = null; progMenu = -1; renderCoach(); }));
     $$('#coach [data-ft]').forEach((b) => (b.onclick = () => { fTab = b.dataset.ft; renderCoach(); }));
+    if (trfOn) return;
     if (ARR[progP]) { bindArr(); return; }
-    ({ msg: bindMsg, prog: bindProg, suivi: () => {} })[fTab]();
+    ({ msg: bindMsg, prog: bindProg, suivi: () => {}, photos: bindPhotos })[fTab]();
   }
   function coachContent() {
     return `<nav class="lnav sm ctab"><button data-ct="lib" class="${cTab === 'lib' ? 'on' : ''}">Bibliothèque</button><button data-ct="school" class="${cTab === 'school' ? 'on' : ''}">École</button></nav>
@@ -918,7 +976,7 @@ Accord : accompagnement 12 semaines, 390 €, démarrage lundi 21 décembre.`,
   }
   const arrBlock = () => `<div class="h2"><h2>Arrivées</h2><span>${arrList().filter((a) => !a.steps.prog).length} en cours</span></div>
     <div class="roster2 arrl">${arrList().map((a) => `<button class="arow" data-goarr="${a.id}"><span class="av sm" style="background:${a.col}">${a.name[0]}</span><span class="tt"><b>${a.name}</b><small>${esc(arrNow(a))}</small></span>${odots(a)}</button>`).join('')}
-      <button class="arow newa" data-newarr><span class="av sm plus">+</span><span class="tt"><b>Nouveau coaché</b><small>Après un closing : colle les notes Fathom</small></span></button></div>`;
+      <button data-auto="m" class="arow newa" data-newarr><span class="av sm plus">+</span><span class="tt"><b>Nouveau coaché</b><small>Après un closing : colle les notes Fathom</small></span></button></div>`;
   const stepper = (a) => { const d = isDone(a), sub = stepSub(a), cur = OSTEPS.findIndex(([k]) => !d[k]);
     return `<ol class="onb">${OSTEPS.map(([k, t], i) => `<li class="${d[k] ? 'ok' : i === cur ? 'cur' : ''}"><i>${d[k] ? ico.check : i + 1}</i><b>${t}</b><small>${esc(sub[k])}</small></li>`).join('')}</ol>`; };
   const odots = (a) => { const d = isDone(a); return `<span class="odots">${OSTEPS.map(([k]) => `<i class="${d[k] ? 'on' : ''}"></i>`).join('')}</span>`; };
@@ -977,7 +1035,7 @@ Accord : accompagnement 12 semaines, 390 €, démarrage lundi 21 décembre.`,
     const sleep = A.bed || A.wake ? `Coucher ${A.bed || '?'}, lever ${A.wake || '?'}${A.rest ? `, au réveil : ${A.rest.toLowerCase()}` : ''}` : '';
     const lvRows = MOVES.map((m) => { const x = A.mv[m] || {}; return `<tr><td>${m}</td><td><span class="lvb ${x.lv === 'À l’aise' ? 'hi' : x.lv === 'Je débute' ? 'mid' : ''}">${x.lv || '·'}</span></td><td>${x.lv && x.lv !== 'Jamais' ? esc(mvTxt(x).split(' · ').slice(1).join(' · ')) : ''}</td></tr>`; }).join('');
     const eq = A.where.length ? A.where.map((l) => `<div class="eql"><small>${l}</small><div>${(A.eq[l] || []).map((x) => `<span class="chip">${esc(x)}</span>`).join('') || nr}</div></div>`).join('') : nr;
-    const vocals = Object.keys(A.voiceTx).map((k) => `<p class="lastm"><small>Son vocal · ${A.voice[k]} · transcrit</small>« ${esc(A.voiceTx[k])} »</p>`).join('');
+    const vocals = Object.keys(A.voiceTx).map((k) => `<p class="lastm" data-auto="a"><small>Son vocal · ${A.voice[k]} · transcrit</small>« ${esc(A.voiceTx[k])} »</p>`).join('');
     const nph = Object.keys(A.photos).length;
     return `<section class="card ob-brief"><div class="obh"><span class="lbl">Ce qu’il faut savoir sur ${a.name}</span><small class="muted">Questionnaire du ${s.quiz}</small></div>
       ${A.pain === 'Oui' ? `<div class="sig brume"><b>À surveiller : ${esc(A.painZ.join(', ') || 'une douleur')}</b>${esc(A.painTxt || 'Sans précision.')}</div>` : ''}
@@ -993,7 +1051,7 @@ Accord : accompagnement 12 semaines, 390 €, démarrage lundi 21 décembre.`,
       </dl>
       <span class="lbl sub2">Son niveau</span><table class="lvt">${lvRows}</table>
       <span class="lbl sub2">Son matériel</span>${eq}${A.eqOther ? `<p class="muted sm">Autre : ${esc(A.eqOther)}</p>` : ''}
-      ${vocals ? `<span class="lbl sub2">Ses vocaux</span>${vocals}` : ''}${A.more ? `<p class="lastm"><small>Son mot</small>« ${esc(A.more)} »</p>` : ''}${notesD}</section>`;
+      ${vocals ? `<span class="lbl sub2">Ses vocaux</span>${vocals}` : ''}${A.more ? `<p class="lastm" data-auto="a"><small>Son mot</small>« ${esc(A.more)} »</p>` : ''}${notesD}</section>`;
   }
 
   function testHtml(a) {
@@ -1034,7 +1092,7 @@ Accord : accompagnement 12 semaines, 390 €, démarrage lundi 21 décembre.`,
       <div class="acts"><button class="btn dark" id="mkProg">Créer son programme à partir de la séance test</button></div>`;
     else next = `<b>Tout est prêt.</b><p>Programme créé : 3 séances par semaine, sur 12 semaines. ${a.name} démarre le ${a.start} et rejoint « Tes coachés » ce jour-là.</p>`;
     return `<div class="fh"><span class="av" style="background:${a.col}">${a.name[0]}</span><div class="tt"><h1>${a.name}</h1><small>${a.age} ans · ${esc(a.job)} · Arrivée · ${nDone(a)} étapes sur 5</small></div>
-        <button class="btn sm gptb" data-gpt="${a.id}">${ico.copy}Copier pour ChatGPT</button></div>
+        <button data-auto="m" class="btn sm gptb" data-gpt="${a.id}">${ico.copy}Copier pour ChatGPT</button></div>
       ${stepper(a)}
       <div class="card nexta"><span class="lbl">Ta prochaine action</span>${next}</div>
       <div class="arrg"><div>${briefHtml(a)}</div><div>${testHtml(a)}${contractCard(a)}</div></div>`;
@@ -1271,9 +1329,9 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   const REV = {
     camille: {
       seance: 'Séance B', when: 'mardi 8 décembre',
-      inbox: [['vid', 'Traction australienne', '0:41', 'Je sens surtout les bras.'], ['vid', 'Traction stricte', '0:38', 'Ma première sans élastique !!'], ['vid', 'Pike push-up', '0:33', 'Ma tête va assez loin ?'],
-        ['voc', 'Vocal', '0:42', 'Première traction sans élastique ! Je crie encore.'], ['meal', 'Repas', '2 photos', 'Déjeuner et dîner de mardi']],
-      sent: null, seen: {}, mods: [],
+      inbox: [['vid', 'Traction australienne', '0:41', 'Je sens surtout les bras.', 'app'], ['vid', 'Traction stricte', '0:38', 'Ma première sans élastique !!', 'app'], ['vid', 'Pike push-up', '0:33', 'Ma tête va assez loin ?', 'wa'],
+        ['voc', 'Vocal', '0:42', 'Première traction sans élastique ! Je crie encore.', 'wa'], ['meal', 'Repas', '2 photos', 'Déjeuner et dîner de mardi', 'app']],
+      conf: false, sent: null, seen: {}, mods: [],
     },
   };
   REV.camille.mods = [
@@ -1296,13 +1354,16 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   // Ce que voit le coaché : la review envoyée, sinon un exemple rempli
   const shownMods = (r) => (r.sent ? r.mods : r.mods.map((m) => Object.assign({}, m, { keep: m.keep || m.ai, att: m.att.length ? m.att : m.sug })));
 
-  function modMedia(m, p, big) {
+  function modMedia(m, p, big, ed) {
     const her = m.kind === 'ex' ? `<div class="player rvp"><div class="ov"><span>${p.name} · ${esc(m.vid ? m.vid[0] : m.ex)}</span><span>${m.vid ? m.vid[1] : ''}</span></div><div class="fig">${fig}</div><div class="tl"><i></i></div></div>`
       : m.kind === 'meal' ? `<div class="rvmeal">${['tray', 'bowl'].map((k) => plate(k)).join('')}<small>Déjeuner · Dîner</small></div>`
       : m.kind === 'bilan' ? `<div class="rvbil"><div><b>3 sur 3</b><small>exercices faits</small></div><div><b>Kiffé</b><small>son ressenti</small></div><div><b>+1</b><small>1re traction stricte</small></div></div>`
       : `<div class="rvfree"><img src="/livio/img/livio.jpg" alt=""><small>Livio face caméra</small></div>`;
     const side = m.side && SIDES[m.side] ? `<div class="player rvp side"><div class="ov"><span>${SIDES[m.side][0]}</span><span>${m.side === 'past' ? SIDES.past[1] : ''}</span></div><div class="fig">${fig}</div></div>` : '';
-    return `<div class="rvmd ${side ? 'two' : ''} ${big ? 'big' : ''}">${her}${side}<img class="rvface" src="/livio/img/livio.jpg" alt=""></div>`;
+    // Livio : la couche où il pointe et dessine. Coaché : le pointeur et le trait enregistrés, rejoués avec sa voix.
+    const lay = ed ? '<div class="rvdraw"><svg></svg><i class="rvhalo"></i></div>'
+      : big && m.kind === 'ex' ? '<div class="rvdemo"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M24 34 Q30 52 26 74"/></svg><i class="rvhalo"></i></div>' : '';
+    return `<div class="rvmd ${side ? 'two' : ''} ${big ? 'big' : ''}">${her}${side}<img class="rvface" src="/livio/img/livio.jpg" alt="">${lay}</div>`;
   }
 
   const revBlock = () => { const L = Object.keys(REV).filter((id) => REV[id].sent); if (!L.length) return '';
@@ -1311,16 +1372,16 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   // Livio : construire la review
   function openReview(pid) {
     const r = REV[pid], p = byId[pid];
-    let cur = 0, recK = null, recS = 0, adding = false, sending = false, attQ = null;
+    let cur = 0, recK = null, recS = 0, adding = false, sending = false, attQ = null, frz = false, slowm = false;
     const { el, close } = modal('<div class="rvw"></div>', 'rvm');
     const box = $('.rvw', el);
     const total = () => r.mods.reduce((n, m) => n + modDur(m), 0);
     const ready = () => r.mods.filter((m) => m.rec).length;
     function draw() {
       const m = r.mods[cur];
-      const list = r.mods.map((x, i) => `<div class="rvi ${i === cur ? 'on' : ''} ${x.rec ? 'ok' : ''}"><button class="rvib" data-rvi="${i}"><i>${x.rec ? ico.check : i + 1}</i><span class="tt"><b>${esc(x.title || 'Sans titre')}</b><small>${KIND[x.kind]} · ${x.rec ? fmtD(x.rec) + ' · prêt' : 'à enregistrer'}</small></span></button>
+      const list = r.mods.map((x, i) => `<div class="rvi ${i === cur ? 'on' : ''} ${x.rec ? 'ok' : ''}"><button class="rvib" data-rvi="${i}"><i>${x.rec ? ico.check : i + 1}</i><span class="tt"><b>${esc(x.title || 'Sans titre')}</b><small>${x.rec ? fmtD(x.rec) : 'à enregistrer'}</small></span></button>
         ${r.mods.length > 1 ? `<button class="rvx" data-rvdel="${i}" aria-label="Retirer">×</button>` : ''}</div>`).join('');
-      const addMenu = adding ? `<div class="rvadd">${[['ex', 'Un exercice', 'Une vidéo du coaché, ou de la bibliothèque'], ['meal', 'Alimentation', 'Les repas du jour ou de la semaine'], ['bilan', 'Bilan', 'Ce qui va bien, la suite'], ['free', 'Module libre', 'Une idée, face caméra']].map(([k, t, d]) => `<button data-rvnew="${k}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>` : '';
+      const addMenu = adding ? `<div class="rvadd">${[['ex', 'Un exercice'], ['meal', 'Alimentation'], ['bilan', 'Bilan'], ['free', 'Libre']].map(([k, t]) => `<button data-rvnew="${k}"><b>${t}</b></button>`).join('')}</div>` : '';
       const sideOpts = m.kind === 'ex' ? ['demo', 'past', 'yt'] : ['demo', 'yt'];
       const over = recS > 120 || m.rec > 120;
       const attSearch = attQ !== null ? `<div class="rvas"><input id="rvAQ" type="search" value="${esc(attQ)}" placeholder="Un exercice ou une leçon…" autocomplete="off"><div id="rvAL">${attList(attQ)}</div></div>` : '';
@@ -1328,25 +1389,23 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
           <textarea class="nmsg" id="rvMsg">Hey ${p.name} ! Ta review de la ${r.seance} est prête : ${r.mods.length} modules, ${fmtT(total())}. Regarde-les un par un, quand tu as 2 minutes. Chaque module = 1 idée.</textarea>
           <p class="lnkp">${ico.copy}Le lien vers sa review part avec le message.</p>
           <div class="acts"><button class="btn dark wa2" id="rvGo">${ico.wa}Envoyer à ${p.name}</button><button class="btn" id="rvBack">Revenir aux modules</button></div></div>`
-        : `<input class="rvtitle" id="rvT" value="${esc(m.title)}" placeholder="Le titre : de quoi on parle ?">
-        <div class="rvrow"><span class="lbl">Ce que tu montres</span>${m.kind === 'ex' ? `<select id="rvEx">${[...new Set([...r.inbox.filter((x) => x[0] === 'vid').map((x) => x[1]), ...LIB.map((x) => x.n)])].map((n) => `<option ${n === m.ex ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}</div>
-        ${modMedia(m, p)}
-        <div class="rvrow"><span class="lbl">À côté</span><div class="pick sm">${sideOpts.map((k) => `<button class="${m.side === k ? 'on' : ''}" data-rvside="${k}">${SIDES[k][0]}</button>`).join('')}<button class="${!m.side ? 'on' : ''}" data-rvside="">Rien</button></div></div>
-        <div class="rvrec ${recK ? 'on' : ''} ${over ? 'over' : ''}"><button class="mic big" id="rvRec" aria-label="Enregistrer">${recK ? ico.stop : ico.mic}</button>
-          <div class="rvbar"><i style="width:${Math.min(100, ((recK ? recS : m.rec) / 120) * 100)}%"></i><em></em></div>
+        : `<input class="rvtitle" id="rvT" value="${esc(m.title)}" placeholder="Titre : 1 idée">
+        ${modMedia(m, p, false, true).replace('class="rvmd ', `class="rvmd ${frz ? 'frozen ' : ''}${slowm ? 'slow ' : ''}${recK ? 'rec ' : ''}`)}
+        <div class="rvtools"><span class="lbl">À côté</span><div class="pick sm">${sideOpts.map((k) => `<button class="${m.side === k ? 'on' : ''}" data-rvside="${k}">${SIDES[k][0]}</button>`).join('')}<button class="${!m.side ? 'on' : ''}" data-rvside="">Rien</button></div>
+          <span class="rvsp"></span><button class="rvtb ${frz ? 'on' : ''}" id="rvFrz">Figer</button><button class="rvtb ${slowm ? 'on' : ''}" id="rvSlow">0,5x</button></div>
+        <div class="rvrec ${recK ? 'on' : ''} ${over ? 'over' : ''}" data-auto="m"><button class="mic big" id="rvRec" aria-label="Enregistrer">${recK ? ico.stop : ico.mic}</button>
+          <div class="rvbar"><i style="width:${Math.min(100, ((recK ? recS : m.rec) / 120) * 100)}%"></i></div>
           <span class="t">${recK ? fmtD(recS) : m.rec ? fmtD(m.rec) : '0:00'}<small>/ 2:00</small></span></div>
-        <p class="muted sm rvhint">${recK ? 'Tu parles, tu montres. Appuie pour arrêter.' : over ? 'Plus de 2 min : coupe en 2 modules, 1 idée chacun.' : m.rec ? 'Enregistré. Tu peux refaire en appuyant de nouveau.' : 'Ton écran et ta voix, sur ces vidéos. Repère : 2 min maximum.'}</p>
-        <div class="rvrow"><span class="lbl">À retenir${m.rec && m.keep === m.ai ? ' <em class="ftg">Proposé depuis ta voix</em>' : ''}</span><textarea class="nmsg sm" id="rvK" placeholder="1 phrase. Elle s’affiche sous la vidéo.">${esc(m.keep)}</textarea></div>
-        <div class="rvrow"><span class="lbl">Pour aller plus loin</span>
+        ${recK ? '<p class="muted sm rvhint">Montre avec ta souris. Clic maintenu : un trait, effacé après 3 s.</p>' : over ? '<p class="muted sm rvhint">Plus de 2 min : coupe en 2 modules.</p>' : ''}
+        <div class="rvrow" data-auto="c"><span class="lbl">À retenir</span><textarea class="nmsg sm" id="rvK" placeholder="1 phrase, sous la vidéo">${esc(m.keep)}</textarea></div>
+        <div class="rvrow"><span class="lbl">À joindre</span>
           <div class="rvatt">${m.att.map((a, i) => `<span class="atc"><b>${esc(attName(a))}</b><small>${attLbl(a)}</small><button data-rvunatt="${i}" aria-label="Retirer">×</button></span>`).join('')}
-            ${m.sug.filter((s) => !m.att.some((a) => a[0] === s[0] && a[1] === s[1])).map((s) => `<button class="atc sug" data-rvsug="${s[0]}|${s[1]}"><b>+ ${esc(attName(s))}</b><small>Suggéré · ${attLbl(s)}</small></button>`).join('')}
-            <button class="atc add" id="rvAtt"><b>+ Joindre</b><small>Exercice ou leçon</small></button></div>${attSearch}</div>
-        <div class="acts rvnav">${cur < r.mods.length - 1 ? '<button class="btn" id="rvNext">Module suivant</button>' : ''}</div>`;
-      box.innerHTML = `<header class="cmp-h"><div><small>Review · ${p.name} · ${r.seance}, ${r.when}</small><b>${sending ? 'Envoyer la review' : `Module ${cur + 1} · ${esc(m.title || 'Sans titre')}`}</b></div><button class="x" aria-label="Fermer">×</button></header>
-        <div class="rvg"><aside class="rvl"><p class="rvin">${r.inbox.map((x) => `<span>${x[0] === 'vid' ? '▶' : x[0] === 'voc' ? '♪' : '◐'} ${esc(x[1])}</span>`).join('')}</p>
-          ${list}<button class="rvplus" id="rvPlus">+ Ajouter un module</button>${addMenu}
-          <div class="rvtot"><b>${r.mods.length} modules · ${fmtT(total())}</b><small>${ready()} sur ${r.mods.length} enregistré${ready() > 1 ? 's' : ''}</small>
-            <button class="btn dark wide" id="rvSend">Envoyer la review</button></div></aside>
+            ${m.sug.filter((s) => !m.att.some((a) => a[0] === s[0] && a[1] === s[1])).map((s) => `<button class="atc sug" data-rvsug="${s[0]}|${s[1]}" data-auto="c"><b>+ ${esc(attName(s))}</b><small>${attLbl(s)}</small></button>`).join('')}
+            <button class="atc add" id="rvAtt"><b>+ Joindre</b></button></div>${attSearch}</div>
+        ${cur < r.mods.length - 1 ? '<div class="acts rvnav"><button class="btn" id="rvNext">Module suivant</button></div>' : ''}`;
+      box.innerHTML = `<header class="cmp-h"><div><b>Review de ${p.name} · ${r.seance}</b></div><button class="x" aria-label="Fermer">×</button></header>
+        <div class="rvg"><aside class="rvl"><div class="rvlist" data-auto="a">${list}</div><button class="rvplus" id="rvPlus">+ Module</button>${addMenu}
+          <div class="rvtot"><b>${r.mods.length} modules · ${fmtT(total())}</b><button class="btn dark wide" id="rvSend">Envoyer à ${p.name}</button></div></aside>
           <section class="rve">${editor}</section></div>`;
       $('.x', box).onclick = () => { clearInterval(recK); close(); };
       bind();
@@ -1383,6 +1442,17 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       const aq = $('#rvAQ', box); if (aq) { const wire = () => $$('[data-rvadd]', box).forEach((b) => (b.onclick = () => { save(); m.att.push(b.dataset.rvadd.split('|')); attQ = null; draw(); }));
         aq.oninput = () => { attQ = aq.value; $('#rvAL', box).innerHTML = attList(aq.value); wire(); }; wire(); }
       on('rvNext', () => { save(); stopRec(); cur++; attQ = null; draw(); });
+      on('rvFrz', () => { save(); frz = !frz; draw(); });
+      on('rvSlow', () => { save(); slowm = !slowm; draw(); });
+      // Pendant l'enregistrement : un halo suit la souris, un clic maintenu trace un trait qui s'efface
+      const dr = $('.rvdraw', box);
+      if (dr) { const svg = $('svg', dr), halo = $('.rvhalo', dr); let path = null, pts = [];
+        const pos = (e) => { const R = dr.getBoundingClientRect(); return [Math.round(e.clientX - R.left), Math.round(e.clientY - R.top), R]; };
+        const end = () => { if (!path) return; const pp = path; path = null; pp.classList.add('fade'); setTimeout(() => pp.remove(), 3000); };
+        dr.onmousemove = (e) => { if (!recK) return; const [x, y] = pos(e); halo.style.transform = `translate(${x}px,${y}px)`; halo.classList.add('on'); if (path) { pts.push(x + ',' + y); path.setAttribute('d', 'M' + pts.join(' L')); } };
+        dr.onmouseleave = () => { halo.classList.remove('on'); end(); };
+        dr.onmousedown = (e) => { if (!recK) return; e.preventDefault(); const [x, y, R] = pos(e); svg.setAttribute('viewBox', `0 0 ${Math.round(R.width)} ${Math.round(R.height)}`); path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); pts = [x + ',' + y]; svg.appendChild(path); };
+        dr.onmouseup = end; }
     }
     // Maquette : un enregistrement court vaut la durée prévue du module
     function stopRec(keep) { if (!recK) return; clearInterval(recK); recK = null; if (keep) { const m = r.mods[cur]; m.rec = Math.max(recS, m.est); if (!m.keep) m.keep = m.ai; } draw(); }
@@ -1491,7 +1561,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   }
   function q1() {
     const A = SA();
-    return qFrame(1, `${qc('Ce que Livio a noté pendant l’appel', 'Déjà rempli pour toi. C’est bien ça ?', `<p class="callq">« ${esc(A.call)} »</p>${(A.pre || []).length ? `<dl class="prel">
+    return qFrame(1, `${qc('Ce que Livio a noté pendant l’appel', 'Déjà rempli pour toi. C’est bien ça ?', `<p class="callq">« ${esc(A.call)} »</p>${(A.pre || []).length ? `<dl class="prel" data-auto="a">
         ${A.pre.includes('goals') ? `<dt>Objectifs</dt><dd>${A.goals.map(esc).join(' · ')}</dd>` : ''}
         ${A.pre.includes('days') ? `<dt>Rythme</dt><dd>${A.days} jours par semaine${A.pre.includes('dur') && A.dur ? ` · ${A.dur}` : ''}</dd>` : ''}
         ${A.pre.includes('where') ? `<dt>Où</dt><dd>${A.where.join(', ')}</dd>` : ''}
@@ -2112,6 +2182,15 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     $('#doc').innerHTML = `<div class="wrap doc">
       <section class="hello"><h1>Comment ça marche.</h1>
         <p>Un seul outil. Le coaché s’entraîne, l’appli range, Livio répond. WhatsApp reste le fil de discussion.</p></section>
+      <h2 class="dh">Ce qui est automatique, et ce qui ne l’est pas</h2>
+      <p class="swn" style="margin:-4px 0 12px">Comme si l’outil tournait demain. En haut de l’écran, « Automatique ou à la main ? » montre chaque cas dans la maquette.</p>
+      <div class="auto4">${[
+        ['a', 'Automatique', ['Les messages, vocaux et vidéos WhatsApp arrivent dans l’appli', 'Les vocaux passent en texte', 'Une vidéo filmée dans l’appli connaît son exercice et sa séance', 'Les modules de la review sont proposés : 1 par vidéo, plus un bilan', 'Les photos prises dans l’appli se rangent par angle et par date', 'L’appli sait quels modules le coaché a vus']],
+        ['c', 'L’IA propose, Livio vérifie', ['Le tri des messages : question, info, vidéo. 1 clic pour corriger', 'L’exercice d’une vidéo reçue sur WhatsApp. 1 clic pour confirmer', 'La phrase « À retenir » de chaque module', 'Le pré-remplissage de la fiche depuis les notes Fathom', 'La playlist YouTube découpée en extraits. Validée 1 fois, en 1 à 2 h']],
+        ['m', 'À la main, et c’est voulu', ['Enregistrer chaque module de review : c’est son métier', 'Choisir qui relancer, et quand', 'Écrire ses réponses']],
+        ['l', 'À la main aujourd’hui, automatisable plus tard', ['Vérifier le paiement Revolut : automatique avec un compte Business', 'Coller les notes Fathom : Fathom peut les envoyer seul, à vérifier', 'Copier pour ChatGPT : ChatGPT lira les fiches directement']],
+      ].map(([k, t, L]) => `<div class="card a4 ${k}"><span class="lbl">${t}</span><ul>${L.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>
+      <p class="swn">La règle : une vidéo filmée dans l’appli ne demande rien à Livio. Une vidéo envoyée sur WhatsApp lui coûte 1 clic.</p>
       <h2 class="dh">L’arrivée d’un coaché</h2>
       <ol class="arrs">${arrSteps.map(([k, w, t, d], i) => `<li><i>${i + 1}</i><span class="by ${k}">${w}</span><b>${t}</b><p>${d}</p></li>`).join('')}</ol>
       <p class="swn">Dans la fiche du nouveau coaché, une barre montre les 5 étapes : contrat, paiement, questionnaire, séance test, programme. Livio voit seulement la prochaine action.</p>
@@ -2163,7 +2242,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       <h2 class="dh">Les vidéos envoyées sur WhatsApp</h2>
       <div class="vs">
         <div class="card"><span class="lbl">Dès aujourd’hui</span><b>1 fichier au lieu de 20 téléchargements.</b><p>Sur le téléphone, dans la discussion : « Exporter la discussion », avec les médias. Toutes les vidéos arrivent d’un coup. À tester sur son téléphone.</p></div>
-        <div class="card good"><span class="lbl">Avec l’appli</span><b>Les vidéos arrivent rangées.</b><p>En fin de séance, « Ajouter mes vidéos » : le coaché choisit l’exercice de chacune. Celles envoyées sur WhatsApp arrivent « à ranger ».</p></div>
+        <div class="card good"><span class="lbl">Avec l’appli</span><b>Les vidéos arrivent rangées.</b><p>En fin de séance, « Ajouter mes vidéos » : le coaché choisit l’exercice de chacune. Celles envoyées sur WhatsApp : l’appli devine l’exercice, Livio confirme en 1 clic.</p></div>
       </div>
       <h2 class="dh">Ce que ça coûte</h2>
       <div class="card cost"><span class="lbl">5 coachés · par mois</span>
@@ -2189,6 +2268,9 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     </div>`;
   }
 
+  /* ---------- Automatique ou à la main ? ---------- */
+  { const at = $('#autoT'); if (at) { const lg = document.createElement('div'); lg.className = 'autolg'; lg.innerHTML = '<span class="a">Automatique</span><span class="c">L’IA propose, Livio vérifie</span><span class="m">À la main</span><button aria-label="Fermer">×</button>'; document.body.appendChild(lg);
+    const t = () => { at.classList.toggle('on', document.body.classList.toggle('show-auto')); }; at.onclick = t; $('button', lg).onclick = t; } }
   /* ---------- Bascule entre les vues ---------- */
   const sw = $('#switch'), pill = $('i', sw);
   const HASH = { coach: '#', client: '#coache', doc: '#fonctionnement' };
