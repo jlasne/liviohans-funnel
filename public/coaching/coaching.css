@@ -1744,3 +1744,14 @@ body.cine *{scrollbar-width:none}body.cine ::-webkit-scrollbar{display:none}
 .vfb small{display:block;font-size:11.5px;color:var(--muted);margin-bottom:6px}.vfb .feel+small{margin:7px 0 0}
 .td.t-video .tb2 .player{max-width:340px;margin:0 auto}
 .upv .vok{flex-wrap:nowrap;align-items:flex-start;color:var(--accent)}.upv .vok svg{flex:none;margin-top:2px}
+.fl-ctl>button.fl-fs{width:auto;border-radius:999px;padding:0 14px 0 12px;display:flex;gap:7px;font-size:13px;font-weight:600}.fl-ctl>button.fl-fs svg{width:16px}
+/* Plein écran des films : les 2 applis en grand, les contrôles en bas */
+html.fl-lock,html.fl-lock body{overflow:hidden}
+.cfm.fs{position:fixed;inset:0;z-index:300;margin:0;background:var(--bg);display:flex;flex-direction:column;padding:14px 22px 14px}
+.cfm.fs .fl-ch{display:none}
+.cfm.fs .fl-st{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,3.1fr);align-items:stretch;padding:14px 20px;gap:22px}
+.cfm.fs .fl-fr{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cfm.fs .fl-fr .fl-lb{align-self:center}
+.cfm.fs .fl-fr.c{width:auto;margin:0}
+.cfm.fs .fl-cap{min-height:0;padding:10px 4px 6px}.cfm.fs .fl-cap b{font-size:19px}
+@media (max-width:820px){.cfm.fs{padding:10px}.cfm.fs .fl-st{grid-template-columns:1fr;padding:10px}.cfm.fs .fl-cap b{font-size:15px}.fl-ctl>button.fl-fs span{display:none}.fl-ctl>button.fl-fs{width:36px;padding:0;justify-content:center}}

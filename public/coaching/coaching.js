@@ -2923,7 +2923,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       </div>
       <div class="fl-cap"><span class="fl-who" id="flWho"></span><b id="flCap">Les 2 applis tournent pour de vrai. Le côté qui agit s’allume.</b></div>
       <div class="fl-ctl"><button id="flPlay" aria-label="Lecture">${ico.play}</button><button id="flPrev" aria-label="Étape précédente">«</button><button id="flNext" aria-label="Étape suivante">»</button>
-        <div class="fl-bar" id="flBar">${FILMS[0].steps.map((s, i) => `<button data-fs="${i}" title="${esc(s.cap)}"><i></i></button>`).join('')}</div><span class="fl-n" id="flN">0 / ${FILMS[0].steps.length}</span></div>
+        <div class="fl-bar" id="flBar">${FILMS[0].steps.map((s, i) => `<button data-fs="${i}" title="${esc(s.cap)}"><i></i></button>`).join('')}</div><span class="fl-n" id="flN">0 / ${FILMS[0].steps.length}</span><button id="flFs" class="fl-fs" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM4 15h2v3h3v2H4zm14 0h2v5h-5v-2h3z"/></svg><span>Plein écran</span></button></div>
     </section>`;
   let FL = null;
   function bindFilm() {
@@ -2933,12 +2933,24 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     FL = F;
     const box = { c: $('.fl-fr.c .fl-in', root), l: $('.fl-fr.l .fl-in', root) };
     const SZ = { c: [390, 844], l: [1200, 800] };
-    const fit = () => Object.keys(box).forEach((k) => { const fr = F.frames[k]; if (!fr) return; const w = box[k].clientWidth; fr.style.transform = `scale(${w / SZ[k][0]})`; box[k].style.height = (SZ[k][1] * w) / SZ[k][0] + 'px'; });
+    /* Plein écran : chaque appli prend toute la place de sa colonne (largeur et hauteur) */
+    const fit = () => Object.keys(box).forEach((k) => { const fr = F.frames[k]; if (!fr) return; let sc;
+      if (root.classList.contains('fs')) { const col = box[k].closest('.fl-fr'), lb = col.querySelector('.fl-lb');
+        sc = Math.min((col.clientWidth - 16) / SZ[k][0], (col.clientHeight - lb.offsetHeight - 30) / SZ[k][1]); box[k].style.width = SZ[k][0] * sc + 'px'; }
+      else { box[k].style.width = ''; sc = box[k].clientWidth / SZ[k][0]; }
+      fr.style.transform = `scale(${sc})`; box[k].style.height = SZ[k][1] * sc + 'px'; });
+    const fsIco = { on: '<svg viewBox="0 0 24 24"><path d="M7 4h2v5H4V7h3zm8 0h2v3h3v2h-5zM4 15h5v5H7v-3H4zm11 0h5v2h-3v3h-2z"/></svg>', off: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM4 15h2v3h3v2H4zm14 0h2v5h-5v-2h3z"/></svg>' };
+    const setFs = (on) => { root.classList.toggle('fs', on); document.documentElement.classList.toggle('fl-lock', on);
+      const b = $('#flFs', root); b.innerHTML = (on ? fsIco.on : fsIco.off) + `<span>${on ? 'Quitter' : 'Plein écran'}</span>`; b.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran');
+      setTimeout(fit, 60); setTimeout(fit, 400); };
+    const onFsChange = () => { if (!document.fullscreenElement && root.classList.contains('fs')) setFs(false); };
+    const onKey = (e) => { if (e.key === 'Escape' && root.classList.contains('fs') && !document.fullscreenElement) setFs(false); };
+    document.addEventListener('fullscreenchange', onFsChange); addEventListener('keydown', onKey);
     const onMsg = (e) => { const d = e.data; if (!d || d.cine !== 1) return; const k = Object.keys(F.frames).find((x) => F.frames[x].contentWindow === e.source); if (!k) return;
       if (d.ready) { F.ready[k] = true; (F.onReady || (() => {}))(); }
       if (d.ok && F.pend[d.ok]) { F.pend[d.ok](d.err); delete F.pend[d.ok]; } };
     addEventListener('message', onMsg); addEventListener('resize', fit);
-    F.stop = () => { F.gen++; removeEventListener('message', onMsg); removeEventListener('resize', fit); };
+    F.stop = () => { F.gen++; removeEventListener('message', onMsg); removeEventListener('resize', fit); document.removeEventListener('fullscreenchange', onFsChange); removeEventListener('keydown', onKey); document.documentElement.classList.remove('fl-lock'); };
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const ABORT = {};
     const guard = (g) => { if (g !== F.gen) throw ABORT; };
@@ -2979,6 +2991,10 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     $('#flPlay', root).onclick = () => { if (!root.classList.contains('started')) return $('#flGo', root).click(); if (F.over) { F.over = false; return from(0, true); } setPlay(!F.playing); };
     $('#flNext', root).onclick = () => { if (!root.classList.contains('started')) return; F.over = false; from(Math.min(F.i + 1, F.f.steps.length - 1), F.playing); };
     $('#flPrev', root).onclick = () => { if (!root.classList.contains('started')) return; F.over = false; from(Math.max(F.i - 1, 0), F.playing); };
+    $('#flFs', root).onclick = () => {
+      if (root.classList.contains('fs')) { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); setFs(false); return; }
+      setFs(true); if (root.requestFullscreen) root.requestFullscreen().catch(() => {});
+      if (!root.classList.contains('started')) $('#flGo', root).click(); };
     const bindBar = () => $$('#flBar [data-fs]', root).forEach((b) => (b.onclick = () => { root.classList.add('started'); F.over = false; from(+b.dataset.fs, true); }));
     bindBar();
     $$('[data-film]', root).forEach((b) => (b.onclick = () => { const f = FILMS[+b.dataset.film]; if (!f.steps || f === F.f) return;
