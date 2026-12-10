@@ -293,10 +293,10 @@
       if (t.type === 'end') return [`<span class="ti arr">${ico.check}</span>`, `${p.name} · fin de l’accompagnement dans 27 jours`, 'Le dimanche 3 janvier · propose-lui la suite'];
       if (t.type === 'review') { const r = REV[p.id], c = (k) => r.inbox.filter((x) => x[0] === k).length; return [`<span class="ti vid"></span>`, `${p.name} · review de la ${r.seance}`, `${c('vid')} vidéos, ${c('voc')} vocal, ${r.inbox.find((x) => x[0] === 'meal')[2]} de repas · ${r.mods.length} modules proposés`, 'Review']; }
       if (t.type === 'news') return [`<span class="ti news">${ico.wa}</span>`, `Prendre des nouvelles de ${p.name}`, p.sig.t, p.sig.tag];
-      if (t.type === 'video') return [`<span class="ti vid"></span>`, `${p.name} · ${t.v.ex}`, `${t.v.when} · « ${t.v.note} »`, 'Retour vidéo'];
+      if (t.type === 'video') return [`<span class="ti vid"></span>`, `${p.name} · ${t.v.ex}`, `${t.v.when} · ${t.v.note ? `« ${t.v.note} »` : t.v.set}`, 'Retour vidéo'];
       if (t.type === 'point') return [`<span class="ti pt">${body('Face', t.x.k[1])}</span>`, `${p.name} · Point du mois`, `${t.x.w} · 3 photos, poids, 5 mesures`];
       if (t.type === 'msg') { const m = qOf(p.id); return [`<span class="ti news">${ico.wa}</span>`, `Répondre à ${p.name}`, m.v ? `Vocal · ${m.v} · ${m.at}` : `« ${m.x} »`, 'Question']; }
-      return [`<span class="ti ml">${plate('bowl')}</span>`, 'Les assiettes de la semaine', `${Object.keys(MW).filter((id) => !mealSent[id]).length} coachés · 1 mot chacun`];
+      return [`<span class="ti ml">${plate('bowl')}</span>`, 'Les assiettes de la semaine', `${Object.keys(MW).filter((id) => !mealSent[id]).length} coaché${Object.keys(MW).filter((id) => !mealSent[id]).length > 1 ? 's' : ''} · 1 mot chacun`];
     };
     if (!L.some((t) => t.id === openId)) openId = L.length ? L[0].id : null;
     const mins = L.reduce((n, t) => n + MIN[t.type], 0), nd = answered.length;
@@ -314,7 +314,7 @@
         <div class="acts prq"><button class="btn sm" data-goprog="${p.id}">Son programme</button><button class="btn sm" data-gomsg="${p.id}">Lui écrire</button></div>
       </div></div>`).join('');
     return `<section class="hello"><h1>Bonjour Livio.</h1>
-        <p>${L.length ? `<b>${L.length} choses · ≈ ${mins} min.</b> Commence par le haut : la suivante s’ouvre toute seule.` : '<b>Tout est fait.</b> Profite.'}</p>
+        <p>${L.length ? `<b>${L.length} chose${L.length > 1 ? 's' : ''} · ≈ ${mins} min.</b> Commence par le haut : la suivante s’ouvre toute seule.` : '<b>Tout est fait.</b> Profite.'}</p>
         <div class="dayp"><i style="width:${Math.round((nd / (nd + L.length || 1)) * 100)}%"></i></div><small class="dayl">${nd} faite${nd > 1 ? 's' : ''} sur ${nd + L.length}</small></section>
       <div class="grid">
         <section><div class="h2"><h2>À faire</h2><span>Une chose à la fois.</span></div>
@@ -356,6 +356,7 @@
       <div class="player"><div class="ov"><span>${p.name} · ${esc(v.ex)}</span><span>${v.dur}</span></div>
         <div class="fig">${fig}</div><span class="tempo">${esc(v.tempo)}</span><div class="tl"><i></i></div></div>
       <div class="ctx">${v.ctx.map(([a, b]) => `<span>${esc(a)} : <b>${esc(b)}</b></span>`).join('')}</div>
+      ${FB[v.who] && FB[v.who].d === 'aujourd’hui' ? `<div class="vfb"><small>Son questionnaire · ${esc(FB[v.who].s)}</small><div class="feel">${p.feel.map(([a, c]) => `<span class="chip ${c}">${esc(a)}</span>`).join('')}</div>${FB[v.who].gal ? `<small>+ ${FB[v.who].gal} vidéos de sa galerie, rangées sous chaque exercice</small>` : ''}</div>` : ''}
       <button class="btn dark wide cmpbtn" data-cmp="${v.id}">Faire mon retour vidéo</button>
       <details class="vocal"><summary>Ou répondre en vocal</summary><div class="reply">
         <div class="rec"><button class="mic" aria-label="Enregistrer une note vocale">${ico.mic}</button><div class="wave">${waves()}</div><span class="t">0:00</span></div>
@@ -363,12 +364,13 @@
         <textarea placeholder="Ou écris ton retour à ${p.name}…"></textarea>
         <button class="btn dark send">Envoyer à ${p.name}</button></div></details>`; }
     if (t.type === 'point') { const x = t.x; return `<p class="quote">« ${esc(x.note)} »</p>
-      <div class="kd">${[0, 1, 4].map((i) => `<div><small>${MES[i][0]}</small><b>${delta(x.from.m[i], x.to.m[i])} ${MES[i][1]}</b><span>depuis la ${x.from.w.toLowerCase()}</span></div>`).join('')}</div>
+      <div class="kd">${[0, 1, 4].map((i) => `<div><small>${MES[i][0]}</small><b>${delta(x.from.m[i], x.to.m[i]) === '=' ? 'stable' : delta(x.from.m[i], x.to.m[i]) + ' ' + MES[i][1]}</b><span>depuis la ${x.from.w.toLowerCase()}</span></div>`).join('')}</div>
       <button class="btn dark wide" data-point="${x.id}">Ouvrir le point de ${p.name}</button>`; }
     if (t.type === 'msg') { const m = qOf(p.id);
       return `${p.sig ? `<div class="sig ${p.sig.tone}"><b>${esc(p.sig.t)}</b>${esc(p.sig.d)}</div>` : ''}
       <p class="lastm" data-auto="a"><small>${m.v ? `Vocal · ${m.v} · transcrit` : 'Message WhatsApp'} · ${esc(m.at)}</small>« ${esc(m.x)} »</p>
       ${m.sum ? `<p class="aisum"><b>Compris :</b> ${esc(m.sum)}</p>` : ''}
+      ${p.msg && msgDraft[p.id] == null ? '<p class="muted sm">Réponse préparée depuis son programme. Relis, modifie, envoie.</p>' : ''}
       <textarea class="nmsg" placeholder="Ta réponse à ${p.name}…">${esc(msgDraft[p.id] ?? (p.msg || ''))}</textarea>
       <div class="acts"><button class="btn dark wa2" data-reply="${p.id}">${ico.wa}Envoyer sur WhatsApp</button><button class="btn" data-gomsg="${p.id}">Toute la conversation</button></div>
       ${p.sig || (m && m.prog) ? `<button class="lnk" data-goprog="${p.id}">Adapter son programme</button>` : ''}
@@ -893,6 +895,7 @@
     $$('[data-pose]', el).forEach((b) => (b.onclick = () => { pose = b.dataset.pose; $$('[data-pose]', el).forEach((y) => y.classList.toggle('on', y === b)); draw(); }));
     $$('.tips button', el).forEach((b) => (b.onclick = () => { const t = $('#ptxt', el); t.value = (t.value ? t.value.trim() + ' ' : '') + b.textContent + '.'; }));
     $('#psend', el).onclick = () => {
+      const said = $('#ptxt', el).value.trim();
       const msg = `Hey ${p.name} ! J’ai regardé ton point du mois, mon retour est dans l’appli : https://liviohans.com/c/${p.id}-point`;
       $('#pside', el).innerHTML = `<div class="okc">${ico.check}</div><h3>C’est dans l’appli de ${p.name}.</h3>
         <div class="wa-prev"><small>Message WhatsApp prêt</small><p>${esc(msg)}</p></div>
@@ -900,7 +903,7 @@
         <button class="lnk x" style="margin-top:12px">Fermer</button>`;
       x.done = true; answered.unshift(`Point du mois · ${p.name}`);
       $$('.x', el).forEach((b) => (b.onclick = () => { close(); renderCoach(); }));
-      if (x.who === 'thomas') thomasPoint.reply = $('#ptxt', el) ? '' : 'Livio a regardé ton point.';
+      if (x.who === 'thomas') thomasPoint.reply = said || ($('#ptxt', el) ? '' : 'Livio a regardé ton point.');
     };
   }
 
@@ -1625,6 +1628,8 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     { k: 'a5', d: 'Mar. 24 nov.', sx: 'Séance A', w: 5, dur: '45 min', feel: 'Bien', rows: [['Traction australienne', '3 × 8'], ['Squat gobelet', '3 × 10 · 10 kg'], ['Pompes', '3 × 6']], dt: '2026-11-24' },
   ];
   let rvScr = 'home', rvI = 0, rvBex = null, rvLes = null, rvCtx = 'now', rvSess = null;
+  // Avant l'envoi : Camille sait que Livio prépare sa review (utilisé par le film « La review de séance »)
+  let rvWait = false;
   const rvR = () => (rvCtx === 'now' ? REV.camille : REVP[rvCtx]);
   const revOf = (h) => (h.k === 'now' ? REV.camille : REVP[h.k]);
   const histRow = (h) => { const r = revOf(h);
@@ -1643,6 +1648,9 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   }
   function rvHome() {
     const r = rvR(), M = shownMods(r), n = M.filter((m) => r.seen[m.id]).length, tot = M.reduce((s, m) => s + modDur(m), 0), past = rvCtx !== 'now';
+    if (rvWait && !r.sent && !past) return `<div class="c-hi"><small>${r.seance} · ${r.when}</small><h1>Séance envoyée.</h1></div>
+      <div class="card rvhd"><img src="/livio/img/livio.jpg" alt=""><div><b>Livio prépare ta review</b><small>Il a reçu tes 3 vidéos, ton vocal et tes 2 photos de repas. Tu reçois une notification dès qu’elle est prête.</small></div></div>
+      <div class="h2c"><b>Tes séances</b><button class="lnk" data-rvall>Tout voir</button></div><div class="card hsl">${HIST.slice(1, 4).map(histRow).join('')}</div>`;
     return `${past ? `<div class="top2"><button class="back" data-rvhist aria-label="Retour">${ico.back}</button><div><b>Review · ${r.seance}</b><small>${r.when}</small></div></div>` : `<div class="c-hi"><small>${r.seance} · ${r.when}</small><h1>Ta review.</h1></div>`}
       <div class="card rvhd"><img src="/livio/img/livio.jpg" alt=""><div><b>${M.length} modules · ${fmtT(tot)}</b><small>1 module = 1 idée. Regarde-les un par un, quand tu veux.</small></div></div>
       <div class="rvdots">${M.map((m) => `<i class="${r.seen[m.id] ? 'on' : ''}"></i>`).join('')}</div>
@@ -1894,11 +1902,36 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
 
   /* ---------- Vue coaché ---------- */
   let screen = 'today';
+  /* WhatsApp du coaché : sa discussion avec Livio, telle qu'il la voit sur son téléphone.
+     Écran caché : il sert aux films (waOn), le coaché garde son vrai WhatsApp. */
+  let waOn = false, waWho = 'lea', waAt = 'À l’instant', waVoc = { v: '0:12', x: '' };
+  const waBub = (m) => `<div class="wa-m ${m.f === 'c' ? 'me' : ''}">${m.v ? `<div class="wa-vn"><span class="play">${ico.play}</span><span class="wave">${waves(22)}</span><span>${m.v}</span></div>` : `<p>${esc(m.x)}</p>`}<time>${esc(String(m.at).split(' · ')[0])}</time></div>`;
+  function renderWa() {
+    const c = convos[waWho];
+    $('#client').innerHTML = `<div class="stagec"><div class="phone"><div class="notch"></div><div class="wa">
+      <header class="wa-h"><span class="wa-av"><img src="/livio/img/livio.jpg" alt=""></span><span class="tt"><b>Livio · WhatsApp</b><small>Coach · en ligne</small></span></header>
+      <div class="wa-b" id="waB">${c.m.map((m, i) => (i === c.m.findIndex((x) => !/^(Hier|Lundi|Mardi|Vendredi|Il y a)/.test(x.at)) ? '<span class="wa-d">Aujourd’hui</span>' : '') + waBub(m)).join('')}</div>
+      <div class="wa-c"><div class="wa-in"><input id="waT" placeholder="Message" autocomplete="off"><span class="wa-rec"><i></i><b id="waS">0:00</b></span></div>
+        <button class="wa-go" id="waSend" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5v6.6l12.5 1.9L3 13.9z"/></svg></button><button class="wa-go" id="waMic" aria-label="Note vocale">${ico.mic}</button></div></div></div></div>`;
+    const b = $('#waB'), t = $('#waT'), cp = $('.wa-c'), mic = $('#waMic');
+    b.scrollTop = b.scrollHeight;
+    const push = (m) => { c.m.push({ f: 'c', at: waAt, ...m }); renderWa(); };
+    t.oninput = () => cp.classList.toggle('txt', !!t.value.trim());
+    t.onkeydown = (e) => { if (e.key === 'Enter') $('#waSend').click(); };
+    $('#waSend').onclick = () => { const x = t.value.trim(); if (x) push({ x }); };
+    let k = null, s = 0; const end = +waVoc.v.split(':')[1] || 12;
+    mic.onclick = () => {
+      if (k) { clearInterval(k); k = null; push({ v: waVoc.v, x: waVoc.x }); return; }
+      s = 0; cp.classList.add('rec'); mic.innerHTML = ico.stop;
+      k = setInterval(() => { s = Math.min(s + 1, end); $('#waS').textContent = `0:${String(s).padStart(2, '0')}`; }, 120);
+    };
+  }
   const SCREENS = () => ({ today: cToday, session: cSession, feedback: cFeedback, fin: cFin, meals: cMeals, progress: cProgress, point: cPoint, learn: cLearn, lesson: cLesson, demo: cDemo, bex: () => exSheet(st.bex, ['go', 'learn']) });
   const TABS = [['today', 'Aujourd’hui', '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'], ['meals', 'Assiettes', '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5"/>'],
     ['progress', 'Progrès', '<path d="M4 18h3v-6H4zm6.5 0h3V8h-3zM17 18h3V4h-3z"/>'], ['learn', 'Apprendre', '<path d="M12 4 2 9l10 5 8-4v6h2V9zM6 13v4l6 3 6-3v-4l-6 3z"/>']];
   const tabbar = () => TABS.map(([k, l, svg]) => `<button class="${screen === k ? 'on' : ''}" data-go="${k}"><svg viewBox="0 0 24 24">${svg}</svg>${l}</button>`).join('');
   function renderClient() {
+    if (waOn) { renderWa(); return; }
     if (cWho === 'sofia') { renderOnb(); return; }
     if (cWho === 'camille') { renderRev(); return; }
     const body = SCREENS()[screen]();
@@ -1923,8 +1956,12 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     const night = st.sleep ? `<div class="card nuit ok"><span class="lbl">Ta nuit</span><p>${st.sleep}, c’est noté. Belle journée.</p></div>`
       : `<div class="card nuit"><span class="lbl">Ta nuit, en 1 appui</span><div class="nuitb">${SL.map(([t, h]) => `<button data-sl="${h}">${t}</button>`).join('')}</div>
         <p class="muted sm">Livio regarde ta moyenne sur la semaine, jamais une nuit seule.</p></div>`;
-    return `<div class="c-hi"><small>Semaine 3 sur 12</small><h1>Salut Thomas.</h1></div>
-      ${night}
+    // Le rappel du point du mois : toutes les 4 semaines, le matin
+    const ptr = st.ptAsk && !thomasPoint ? `<div class="card"><span class="lbl">Rappel · Ton point du mois</span>
+        <p><b>4 semaines depuis ton départ.</b> 3 photos, ton poids et 5 mesures. 5 minutes, le matin à jeun.</p>
+        <button class="btn dark wide" id="ptGo" data-go="point" style="margin-top:12px">Faire mon point</button></div>` : '';
+    return `<div class="c-hi"><small>Semaine ${byId.thomas.week} sur 12</small><h1>Salut Thomas.</h1></div>
+      ${ptr}${night}
       <div class="week">${week}</div>
       ${sess}
       ${lastWord.video ? `<div class="card"><span class="lbl">Nouveau · Le retour vidéo de Livio</span>
@@ -1950,9 +1987,9 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   function cProgress() {
     const last = thomasPoint || null, pose = st.pose || 'Face';
     const ph = [[thomasStart.w, 1], last ? ['Aujourd’hui', 0.95] : null].map((x, i) => x ? `<div class="photo ${i ? 'now' : ''}">${body(pose, x[1])}<span>${x[0]}</span></div>` : `<div class="photo empty2"><span>Semaine 5</span><p>Ton prochain point</p></div>`).join('');
-    return `<div class="c-hi"><small>Semaine 3 sur 12</small><h1>Tes progrès.</h1></div>
+    return `<div class="c-hi"><small>Semaine ${byId.thomas.week} sur 12</small><h1>Tes progrès.</h1></div>
       <div class="card"><span class="lbl">Le point du mois</span>
-        ${last ? '<p><b>Envoyé à Livio aujourd’hui.</b> Il te répond sous 48 h.</p>' : `<p><b>Prochain : lundi 14 décembre.</b> 3 photos, ton poids et 5 mesures. 5 minutes.</p><button class="btn dark wide" data-go="point" style="margin-top:12px">Le faire maintenant</button>`}</div>
+        ${last ? (last.reply ? `<p><b>Livio a regardé ton point.</b></p><p class="lvr"><img src="/livio/img/livio.jpg" alt="">${esc(last.reply)}</p>` : '<p><b>Envoyé à Livio aujourd’hui.</b> Il te répond sous 48 h.</p>') : `<p><b>Prochain : lundi 14 décembre.</b> 3 photos, ton poids et 5 mesures. 5 minutes.</p><button class="btn dark wide" data-go="point" style="margin-top:12px">Le faire maintenant</button>`}</div>
       <div class="card"><span class="lbl">Dans le miroir</span>
         <div class="poses sm">${['Face', 'Profil', 'Dos'].map((q) => `<button class="${q === pose ? 'on' : ''}" data-cpose="${q}">${q}</button>`).join('')}</div>
         <div class="pair ph2">${ph}</div></div>
@@ -1969,9 +2006,11 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     const shots = st.shots || {}, def = [81.6, 90, 100, 103.5, 34.5, 58];
     return `<div class="top2"><button class="back" data-go="progress" aria-label="Retour">${ico.back}</button><div><b>Point du mois</b><small>5 minutes · le matin, à jeun, c’est l’idéal</small></div></div>
       <div class="card"><span class="lbl">3 photos · même endroit, même lumière</span>
-        <div class="shots">${['Face', 'Profil', 'Dos'].map((q) => `<button class="shot ${shots[q] ? 'ok' : ''}" data-shot="${q}">${shots[q] ? body(q, 0.95) : ico.cam}<span>${q}</span></button>`).join('')}</div></div>
+        <div class="shots">${['Face', 'Profil', 'Dos'].map((q) => `<button class="shot ${shots[q] ? 'ok' : ''}" data-shot="${q}">${shots[q] ? body(q, 0.95) : ico.cam}<span>${q}</span></button>`).join('')}</div>
+        <p class="muted sm" style="margin-top:10px">Comme au départ : à 2 m du miroir, bras le long du corps, téléphone à hauteur de poitrine.</p></div>
       <div class="card"><span class="lbl">Ton poids et 5 mesures</span>
         <div class="minputs">${MES.map(([l, u], i) => `<label>${l}<span><input inputmode="decimal" value="${num(def[i])}" data-m="${i}"> ${u}</span><small>départ ${num(thomasStart.m[i])}</small></label>`).join('')}</div></div>
+      <div class="qc"><b>Un mot pour Livio</b><small>Si tu veux : ce que tu vois, ce que tu sens.</small><textarea id="ptNote"></textarea></div>
       <button class="btn dark wide" id="sendPt">Envoyer à Livio</button>`;
   }
 
@@ -2057,13 +2096,13 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   function cFin() {
     const filmed = Object.keys(st.filmed).length;
     return `<div class="fin"><div class="ok">${ico.check}</div><h2>Merci Thomas.</h2>
-      <p>Séance A faite. 3 séances sur 3 en 7 jours.${filmed ? ' Livio regarde ta vidéo dans les 24 h.' : ''}</p>
+      <p>Séance A faite. 3 séances sur 3 en 7 jours.${filmed ? ' Livio regarde ta vidéo dans les 24&nbsp;h.' : ''}</p>
       <button class="btn" data-go="today">Retour à aujourd’hui</button></div>
       <div class="card upv"><span class="lbl">Des vidéos dans ta galerie ?</span>
         ${st.galSent ? `<p class="vok">${ico.check}${st.galSent} vidéos envoyées à Livio, rangées par exercice.</p>`
           : st.gal ? st.gal.map((g, i) => `<div class="galr"><span class="gth">${ico.play}<small>${g.d}</small></span><div class="pick sm">${session.blocks.filter((b) => b.kind === 'ex').map((b) => `<button class="${g.ex === b.t ? 'on' : ''}" data-galex="${i}" data-v="${esc(b.t)}">${esc(b.t)}</button>`).join('')}</div></div>`).join('') + '<button class="btn dark wide" id="galSend">Envoyer à Livio</button>'
           : `<button class="btn wide" id="galAdd">${ico.cam}Ajouter mes vidéos</button>`}
-        <p class="muted sm">Choisis l’exercice de chaque vidéo : Livio la retrouve rangée, sans rien télécharger.</p></div>`;
+        ${st.galSent ? '' : `<p class="muted sm">${st.gal && st.gal.some((g) => g.ex) ? 'L’appli range chaque vidéo avec son heure et tes séries cochées. Corrige si besoin : Livio les retrouve sous chaque exercice.' : 'Choisis l’exercice de chaque vidéo : Livio la retrouve rangée, sans rien télécharger.'}</p>`}</div>`;
   }
 
   function go(s) { screen = s; renderClient(); }
@@ -2098,10 +2137,10 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       const i = +b.dataset.film; if (st.filmed[i] || b.classList.contains('busy')) return;
       b.classList.add('busy'); $('span', b).textContent = 'Envoi de la vidéo…'; requestAnimationFrame(() => ($('i', b).style.width = '100%'));
       setTimeout(() => {
-        st.filmed[i] = true; const ex = session.blocks[i];
-        queue.unshift({ id: 'vt' + i, who: 'thomas', ex: ex.t, set: 'Série 2 sur 3', tempo: ex.d.split('·')[1].trim().replace('tempo', 'Tempo'), when: 'À l’instant', dur: '0:46', isNew: true,
-          note: 'Je pense que je triche sur la fin de la descente.', ctx: [['La dernière fois', ex.last], ['Objectif du jour', ex.goal]],
-          hist: [['Semaine 1', 'Premiers essais', .5], ['Semaine 2', ex.last, .75]], now: ['Semaine 3', ex.d.split('·')[0].trim() + ' · aujourd’hui'], amp: .85 });
+        st.filmed[i] = true; const ex = session.blocks[i], ns = [0, 1, 2].filter((s) => st.sets[i + '-' + s]).length;
+        queue.unshift({ id: 'vt' + i, who: 'thomas', ex: ex.t, set: `Série ${Math.min(ns + 1, 3)} sur 3`, tempo: ex.d.split('·')[1].trim().replace('tempo', 'Tempo'), when: 'À l’instant', dur: '0:46', isNew: true,
+          note: '', ctx: ex.first ? [['Première fois', 'démo de Livio vue avant la 1re série'], ['Charge', ex.d.split(' · ')[2] || 'poids du corps']] : [['La dernière fois', ex.last], ['Objectif du jour', ex.goal]],
+          hist: ex.first ? [] : [['Semaine 1', 'Premiers essais', .5], ['Semaine 2', ex.last, .75]], now: ['Semaine 3', ex.d.split('·')[0].trim() + ' · aujourd’hui'], amp: .85 });
         keep(); toast('Vidéo envoyée. Elle arrive chez Livio.');
       }, 1700);
     }));
@@ -2115,15 +2154,16 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       if (Object.keys(st.shots || {}).length < 3) { toast('Il manque des photos.'); return; }
       const m = $$('#client [data-m]').map((x) => parseFloat(x.value.replace(',', '.')) || 0);
       thomasPoint = { m };
-      points.unshift({ id: 'pt', who: 'thomas', w: 'Semaine 3', when: 'À l’instant', from: { w: 'Semaine 1', m: thomasStart.m }, to: { m }, k: [1, 0.95], note: 'Je sens que ça bouge au niveau du ventre.' });
+      points.unshift({ id: 'pt', who: 'thomas', w: 'Semaine 3', when: 'À l’instant', from: { w: 'Semaine 1', m: thomasStart.m }, to: { m }, k: [1, 0.95], note: (($('#ptNote') || {}).value || '').trim() || 'Je sens que ça bouge au niveau du ventre.' });
       go('progress'); toast('Point envoyé à Livio.');
     };
-    const ga = $('#galAdd'); if (ga) ga.onclick = () => { st.gal = [{ d: '0:22' }, { d: '0:41' }, { d: '0:18' }]; keep(); };
+    const ga = $('#galAdd'); if (ga) ga.onclick = () => { const L = session.blocks.filter((b, i) => b.kind === 'ex' && st.done[i] && !st.filmed[i]).map((b) => b.t);
+      st.gal = [{ d: '0:22' }, { d: '0:41' }, { d: '0:18' }].map((g, i) => Object.assign(g, L[i] ? { ex: L[i] } : {})); keep(); };
     $$('#client [data-galex]').forEach((b) => (b.onclick = () => { st.gal[+b.dataset.galex].ex = b.dataset.v; keep(); }));
     const gs = $('#galSend'); if (gs) gs.onclick = () => {
       if (st.gal.some((g) => !g.ex)) { toast('Choisis l’exercice de chaque vidéo.'); return; }
       st.gal.forEach((g, i) => vdbOf('thomas').push({ id: 'thomas-g' + i, ex: g.ex, w: 'Semaine 3', d: `Aujourd’hui · galerie · ${g.d}`, a: 1 }));
-      st.galSent = st.gal.length; st.gal = null; keep(); toast('Vidéos envoyées. Livio les retrouve sous chaque exercice.');
+      st.galSent = st.gal.length; if (FB.thomas) FB.thomas.gal = st.galSent; st.gal = null; keep(); toast('Vidéos envoyées. Livio les retrouve sous chaque exercice.');
     };
     $$('[data-sl]').forEach((b) => (b.onclick = () => { byId.thomas.sl[6] = +b.dataset.sl; st.sleep = b.textContent; keep(); }));
     const snap = $('#snap'); if (snap) snap.onclick = () => {
@@ -2139,6 +2179,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       const t = byId.thomas; t.done = 3; t.last = 'À l’instant';
       t.quote = st.word || (st.feel === 'Kiffé' ? 'Séance A faite, j’ai kiffé.' : 'Séance A faite.');
       const off = Object.entries(st.mus).filter(([, v]) => v !== 'Oui');
+      queue.filter((v) => v.who === 'thomas' && !v.note).forEach((v) => (v.note = st.word));
       FB.thomas = { d: 'aujourd’hui', s: 'Séance A', feel: st.feel, diff: st.diff, pain: st.pain || 'Rien', zone: st.zone, mus: Object.fromEntries(session.blocks.filter((x) => x.kind === 'ex').map((x) => [x.t, st.mus[x.t] || 'Oui'])), word: st.word };
       t.feel = [[st.feel, st.feel === 'Kiffé' ? 'ok' : st.feel === 'Ça va' ? '' : 'sable'], st.diff && st.diff !== 'Juste bien' ? [st.diff, 'sable'] : null, st.pain && st.pain !== 'Rien' ? [`${st.zone || 'Gêne'} · ${st.pain.toLowerCase()}`, 'brume'] : ['Aucune douleur', ''],
         ...off.map(([k, v]) => [`${k} : senti ${v === 'Autre' ? 'ailleurs' : 'dans ' + v.toLowerCase()}`, 'sable'])].filter(Boolean);
@@ -2359,33 +2400,463 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   }
 
   /* ---------- Cinématiques : les 2 applis côte à côte ---------- */
-  const C_ = (sel) => ({ t: 'click', sel }), L_ = (sel) => ({ t: 'look', sel });
+  /* Les films : un fichier par film, assemblés ici */
   const FILMS = [
-    { id: 'arr', t: 'L’arrivée d’un coaché', d: 'Du closing à son programme', who: 'Sofia', dur: '≈ 2 min', steps: [
-      { w: 'l', cap: 'Fin de l’appel de closing. Livio crée la fiche de Sofia et colle les notes Fathom.', acts: [C_('[data-newarr]'), L_('#fNotes'), C_('#fPre')] },
-      { w: 'l', cap: 'L’appli pré-remplit la fiche. Livio vérifie et dépose le contrat rédigé par ChatGPT.', acts: [L_('.nwg'), C_('#fCt'), C_('#fCreate')] },
-      { w: 'l', cap: '1 seul message WhatsApp : son contrat, le paiement et son questionnaire.', acts: [L_('#fMsg'), C_('#fSend')] },
-      { w: 'c', cap: 'Sofia ouvre le lien. Le vocal de Livio l’accueille.', acts: [C_('.play'), { t: 'wait', ms: 900 }, L_('.ost')] },
-      { w: 'c', cap: 'Elle lit et accepte son contrat. 2 minutes.', acts: [C_('[data-o="contract"]'), L_('.kv'), C_('#oAccept')], sync: [{ s: 'l', a: { t: 'set', v: { 'steps.contract': '7 déc.' } } }] },
-      { w: 'c', cap: 'Elle paie avec Revolut, puis appuie sur « J’ai payé ».', acts: [C_('#oRev'), C_('#oPaid')], sync: [{ s: 'l', a: { t: 'set', v: { payClaimed: true } } }] },
-      { w: 'c', cap: 'Son questionnaire : ce qui a été dit à l’appel est déjà rempli. Elle confirme.', acts: [C_('#scr [data-o^="q"]'), L_('.callq'), C_('[data-one="callOk"][data-v="C’est ça"]'), C_('[data-tri="zones"][data-v="Dos"]'), C_('[data-tri="zones"][data-v="Épaules"]'), C_('.qnext')] },
-      { w: 'c', cap: 'Son niveau sur 6 mouvements, en quelques appuis.', acts: [C_('[data-mvl="Pompes"][data-v="Je débute"]'), C_('[data-mvl="Tractions"][data-v="Jamais"]'), C_('[data-mvl="Squat"][data-v="Je débute"]'), C_('[data-mvl="Dips"][data-v="Jamais"]'), C_('[data-mvl="Soulevé de terre"][data-v="Jamais"]'), C_('[data-mvl="Fentes"][data-v="Je débute"]'), C_('.qnext')] },
-      { w: 'c', cap: 'Son matériel, ce qu’elle aime, son sommeil, ses repas.', acts: [C_('[data-one="dur"][data-v="1 h"]'), C_('#oFull'), C_('[data-tri="likes"][data-v="Pompes"]'), C_('.qnext'),
-        ...[['meals', '3'], ['bk', 'Oui'], ['fast', 'Non'], ['hunger', 'Régulière'], ['bed', '23 h'], ['wake', '7 h'], ['rest', 'Bof'], ['first', 'L’entraînement']].map(([k, v]) => C_(`[data-one="${k}"][data-v="${v}"]`)), C_('.qnext')] },
-      { w: 'c', cap: 'Ses photos de départ, guidées. Puis elle envoie tout à Livio.', acts: [C_('[data-oshot="Face"]'), C_('[data-oshot="Profil"]'), C_('[data-oshot="Dos"]'), C_('#oSend')], sync: [{ s: 'l', a: { t: 'set', v: { 'steps.quiz': '7 déc.', quizAt: 5 } } }] },
-      { w: 'l', cap: 'Livio reçoit l’alerte. Il vérifie son Revolut et coche « Payé ».', acts: [C_('[data-lt="today"]'), { t: 'click', sel: '.td[data-id="pay-sofia"] .th', unless: '.td.open[data-id="pay-sofia"]' }, C_('.td[data-id="pay-sofia"] [data-paid]'), { t: 'wait', ms: 500 }], sync: [{ s: 'c', a: { t: 'set', v: { 'steps.paid': '7 déc.' } } }] },
-      { w: 'l', cap: 'L’appli propose sa séance test : son matériel, son niveau, sa douleur. Livio ajuste et enregistre un vocal.', acts: [{ t: 'click', sel: '.td[data-id="test-sofia"] .th', unless: '.td.open[data-id="test-sofia"]' }, C_('.td[data-id="test-sofia"] [data-goarr]'), L_('.ob-test'), C_('#tVoc'), { t: 'wait', ms: 1400 }, C_('#tVoc')] },
-      { w: 'l', cap: 'Il envoie la séance test à Sofia.', acts: [C_('#sendTest')], sync: [{ s: 'c', a: { t: 'set', o: 'home', v: { 'steps.testSent': '7 déc.' } } }] },
-      { w: 'c', cap: 'Sofia reçoit sa séance test : un full body de 45 minutes.', acts: [C_('[data-o="test"]'), L_('.tl2'), C_('[data-o="testfb"]')] },
-      { w: 'c', cap: 'Après la séance, son retour en 3 appuis.', acts: [C_('[data-tfb="feel"][data-v="Kiffé"]'), C_('[data-tfb="liked"]'), C_('[data-tfb="diff"][data-v="Juste bien"]'), C_('#oTestSend')], sync: [{ s: 'l', a: { t: 'set', v: { 'steps.testBack': '8 déc.' } } }] },
-      { w: 'l', cap: 'Son retour arrive. Livio crée son programme à partir de la séance test.', acts: [L_('.back2'), C_('#mkProg')], sync: [{ s: 'c', a: { t: 'set', v: { 'steps.prog': '8 déc.' } } }] },
-      { w: 'c', cap: 'Son programme est prêt. Sofia démarre lundi 21 décembre.', acts: [L_('.prgok'), { t: 'wait', ms: 1200 }] },
-    ] },
-    { id: 'seance', t: 'Une séance d’entraînement', d: 'Il s’entraîne, filme, dit son ressenti' },
-    { id: 'review', t: 'La review de séance', d: 'Timeline, Loom, envoi, le coaché regarde' },
-    { id: 'msg', t: 'Un message WhatsApp', d: 'Question, vocal, tri, réponse' },
-    { id: 'photos', t: 'Les photos du mois', d: 'Rappel, photos, transformation' },
-    { id: 'relance', t: 'Les relances', d: 'Paiement, silence, fin d’accompagnement' },
+    (() => {
+      const C_ = (sel) => ({ t: 'click', sel }), L_ = (sel) => ({ t: 'look', sel });
+      return { id: 'arr', t: 'L’arrivée d’un coaché', d: 'Du closing à son programme', who: 'Sofia', dur: '≈ 2 min', steps: [
+            { w: 'l', cap: 'Fin de l’appel de closing. Livio crée la fiche de Sofia et colle les notes Fathom.', acts: [C_('[data-newarr]'), L_('#fNotes'), C_('#fPre')] },
+            { w: 'l', cap: 'L’appli pré-remplit la fiche. Livio vérifie et dépose le contrat rédigé par ChatGPT.', acts: [L_('.nwg'), C_('#fCt'), C_('#fCreate')] },
+            { w: 'l', cap: '1 seul message WhatsApp : son contrat, le paiement et son questionnaire.', acts: [L_('#fMsg'), C_('#fSend')] },
+            { w: 'c', cap: 'Sofia ouvre le lien. Le vocal de Livio l’accueille.', acts: [C_('.play'), { t: 'wait', ms: 900 }, L_('.ost')] },
+            { w: 'c', cap: 'Elle lit et accepte son contrat. 2 minutes.', acts: [C_('[data-o="contract"]'), L_('.kv'), C_('#oAccept')], sync: [{ s: 'l', a: { t: 'set', v: { 'steps.contract': '7 déc.' } } }] },
+            { w: 'c', cap: 'Elle paie avec Revolut, puis appuie sur « J’ai payé ».', acts: [C_('#oRev'), C_('#oPaid')], sync: [{ s: 'l', a: { t: 'set', v: { payClaimed: true } } }] },
+            { w: 'c', cap: 'Son questionnaire : ce qui a été dit à l’appel est déjà rempli. Elle confirme.', acts: [C_('#scr [data-o^="q"]'), L_('.callq'), C_('[data-one="callOk"][data-v="C’est ça"]'), C_('[data-tri="zones"][data-v="Dos"]'), C_('[data-tri="zones"][data-v="Épaules"]'), C_('.qnext')] },
+            { w: 'c', cap: 'Son niveau sur 6 mouvements, en quelques appuis.', acts: [C_('[data-mvl="Pompes"][data-v="Je débute"]'), C_('[data-mvl="Tractions"][data-v="Jamais"]'), C_('[data-mvl="Squat"][data-v="Je débute"]'), C_('[data-mvl="Dips"][data-v="Jamais"]'), C_('[data-mvl="Soulevé de terre"][data-v="Jamais"]'), C_('[data-mvl="Fentes"][data-v="Je débute"]'), C_('.qnext')] },
+            { w: 'c', cap: 'Son matériel, ce qu’elle aime, son sommeil, ses repas.', acts: [C_('[data-one="dur"][data-v="1 h"]'), C_('#oFull'), C_('[data-tri="likes"][data-v="Pompes"]'), C_('.qnext'),
+              ...[['meals', '3'], ['bk', 'Oui'], ['fast', 'Non'], ['hunger', 'Régulière'], ['bed', '23 h'], ['wake', '7 h'], ['rest', 'Bof'], ['first', 'L’entraînement']].map(([k, v]) => C_(`[data-one="${k}"][data-v="${v}"]`)), C_('.qnext')] },
+            { w: 'c', cap: 'Ses photos de départ, guidées. Puis elle envoie tout à Livio.', acts: [C_('[data-oshot="Face"]'), C_('[data-oshot="Profil"]'), C_('[data-oshot="Dos"]'), C_('#oSend')], sync: [{ s: 'l', a: { t: 'set', v: { 'steps.quiz': '7 déc.', quizAt: 5 } } }] },
+            { w: 'l', cap: 'Livio reçoit l’alerte. Il vérifie son Revolut et coche « Payé ».', acts: [C_('[data-lt="today"]'), { t: 'click', sel: '.td[data-id="pay-sofia"] .th', unless: '.td.open[data-id="pay-sofia"]' }, C_('.td[data-id="pay-sofia"] [data-paid]'), { t: 'wait', ms: 500 }], sync: [{ s: 'c', a: { t: 'set', v: { 'steps.paid': '7 déc.' } } }] },
+            { w: 'l', cap: 'L’appli propose sa séance test : son matériel, son niveau, sa douleur. Livio ajuste et enregistre un vocal.', acts: [{ t: 'click', sel: '.td[data-id="test-sofia"] .th', unless: '.td.open[data-id="test-sofia"]' }, C_('.td[data-id="test-sofia"] [data-goarr]'), L_('.ob-test'), C_('#tVoc'), { t: 'wait', ms: 1400 }, C_('#tVoc')] },
+            { w: 'l', cap: 'Il envoie la séance test à Sofia.', acts: [C_('#sendTest')], sync: [{ s: 'c', a: { t: 'set', o: 'home', v: { 'steps.testSent': '7 déc.' } } }] },
+            { w: 'c', cap: 'Sofia reçoit sa séance test : un full body de 45 minutes.', acts: [C_('[data-o="test"]'), L_('.tl2'), C_('[data-o="testfb"]')] },
+            { w: 'c', cap: 'Après la séance, son retour en 3 appuis.', acts: [C_('[data-tfb="feel"][data-v="Kiffé"]'), C_('[data-tfb="liked"]'), C_('[data-tfb="diff"][data-v="Juste bien"]'), C_('#oTestSend')], sync: [{ s: 'l', a: { t: 'set', v: { 'steps.testBack': '8 déc.' } } }] },
+            { w: 'l', cap: 'Son retour arrive. Livio crée son programme à partir de la séance test.', acts: [L_('.back2'), C_('#mkProg')], sync: [{ s: 'c', a: { t: 'set', v: { 'steps.prog': '8 déc.' } } }] },
+            { w: 'c', cap: 'Son programme est prêt. Sofia démarre lundi 21 décembre.', acts: [L_('.prgok'), { t: 'wait', ms: 1200 }] },
+          ] };
+    })(),
+    (() => {
+      // Film « Une journée type de Livio » : sa liste « Aujourd'hui », du matin à « Tout est fait ».
+      const C_ = (sel) => ({ t: 'click', sel }), L_ = (sel) => ({ t: 'look', sel }), W_ = (ms) => ({ t: 'wait', ms });
+      // Ouvre une carte de la liste si elle est encore fermée
+      const O_ = (id) => ({ t: 'click', sel: `.td[data-id="${id}"] .th`, unless: `.td.open[data-id="${id}"]` });
+      const MEAL_T = '9 repas sur 11 faits maison, bravo';
+      // Remonte en haut : la carte suivante s'ouvre toute seule
+      const TOP = { t: 'js', js: "scrollTo({ top: 0, behavior: 'smooth' })" };
+      const TODAY = C_('[data-lt="today"]');
+      // Durée affichée du vocal de Livio (le minuteur réel compte quelques secondes pendant le film)
+      const VOC = (id, d) => ({ t: 'js', js: `document.querySelector('.td[data-id="${id}"] .rec .t').textContent = '${d}';` });
+      // Notification sur le téléphone de Camille : un appui l'ouvre sur sa review
+      const NOTIF = { t: 'js', js: `(() => { const o = document.createElement('div'); o.id = 'fnotifO';
+        o.style.cssText = 'position:fixed;inset:0;z-index:98;background:rgba(28,30,26,.55);transition:opacity .25s';
+        o.innerHTML = '<button id="fnotif" style="all:unset;box-sizing:border-box;position:absolute;left:12px;right:12px;top:-120px;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:rgba(250,248,243,.97);box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer;transition:top .5s cubic-bezier(.2,.8,.2,1);font:inherit;color:#2b2b26"><img src="/livio/img/livio.jpg" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover"><span style="display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.3"><b>Livio · maintenant</b><span>Ta review de la Séance B est prête : 5 modules, 5 min 55.</span></span></button>';
+        document.body.appendChild(o); requestAnimationFrame(() => requestAnimationFrame(() => { o.querySelector('#fnotif').style.top = '14px'; }));
+        o.querySelector('#fnotif').onclick = () => { o.style.opacity = '0'; setTimeout(() => o.remove(), 260); }; })();` };
+      // La review de Camille, une fois les 5 Looms déposés (même état dans les 2 applis)
+      const REV_DONE = "REV.camille.mods.forEach((m, i) => { m.rec = m.est; m.loom = 'loom.com/share/camille-b-' + (i + 1); m.done4 = true; if (!m.keep) m.keep = m.ai; if (!m.att.length) m.att = m.sug.map((a) => a.slice()); });";
+      return { id: 'jour', t: 'Une journée type de Livio', d: 'De 8 h 30 à « Tout est fait »', who: 'Thomas', dur: '≈ 2 min 30',
+        init: {
+          l: [{ t: 'js', js: [
+            // 1 vidéo de la séance B de Camille est arrivée par WhatsApp : l'appli devine l'exercice
+            "REV.camille.inbox[0][4] = 'wa'; REV.camille.conf = false;",
+            // La question de Léa arrive en vocal
+            "Object.assign(convos.lea.m[1], { v: '0:19', x: 'Hello Livio ! Mardi j’ai une réunion, j’aurai 40 minutes au lieu d’1 h. Je coupe quoi ?' });",
+            "ltab = 'today'; openId = null; renderCoach(); scrollTo(0, 0);"].join(' ') }],
+          c: [{ t: 'js', js: "cWho = 'thomas'; renderClient();" }],
+        },
+        steps: [
+          { w: 'l', cap: '8 h 30 · « Aujourd’hui » : 12 choses, rangées par coaché. Temps estimé : 45 min.',
+            acts: [L_('.hello b'), W_(500), L_('.todo .tdg small'), L_('.td.open .mn')] },
+          { w: 'l', cap: '8 h 30 · Nora a payé et rempli son questionnaire. Sa séance test est prête : Livio vérifie et envoie. 8 min.',
+            acts: [O_('test-nora'), C_('.td[data-id="test-nora"] [data-goarr]'), L_('.ob-test'), C_('#sendTest'), W_(400), TODAY] },
+          { w: 'l', cap: '8 h 38 · Nora : ses photos de départ ont 3 jours de retard. Le rappel est écrit, 1 clic.',
+            acts: [O_('late-nora'), L_('.td[data-id="late-nora"] .nmsg'), C_('[data-nudge="late-nora"]'), W_(400), TOP] },
+          { w: 'l', cap: '8 h 39 · Sofia dit avoir payé. Livio vérifie Revolut et coche « 390 € reçus ». 1 min.',
+            acts: [O_('pay-sofia'), L_('.td[data-id="pay-sofia"] .stp, .td[data-id="pay-sofia"] p'), C_('[data-paid="sofia"]'), W_(400), TOP] },
+          { w: 'l', cap: '8 h 40 · Le vocal de Léa est transcrit et résumé en 1 ligne. Livio répond. 2 min.',
+            acts: [O_('c-lea'), L_('.td[data-id="c-lea"] .lastm'), L_('.td[data-id="c-lea"] .aisum'),
+              { t: 'type', sel: '.td[data-id="c-lea"] .nmsg', v: 'Garde les 3 premiers exercices et saute la mobilité de fin. 40 min, c’est top.' },
+              C_('[data-reply="lea"]'), W_(400), TOP] },
+          { w: 'l', cap: '8 h 42 · Sa vidéo de squat : « Je descends assez bas ? ». Livio répond en vocal et en 1 ligne. 3 min.',
+            acts: [O_('v3'), L_('.td[data-id="v3"] .player'), C_('.td[data-id="v3"] details.vocal summary'), C_('.td[data-id="v3"] .mic'), W_(1600), C_('.td[data-id="v3"] .mic'), VOC('v3', '0:48'),
+              { t: 'type', sel: '.td[data-id="v3"] .reply textarea', v: 'Oui, assez bas : hanches sous les genoux. Garde ce tempo.' }, C_('.td[data-id="v3"] .send'), W_(400), TOP] },
+          { w: 'l', cap: '8 h 45 · Camille dort 5 h 53 par nuit. Son message est prêt : Livio l’envoie. 2 min.',
+            acts: [O_('n-camille'), L_('.td[data-id="n-camille"] .nmsg'), C_('[data-write="camille"]'), C_('#msend'), W_(600), TODAY, C_('[data-news="camille"]'), W_(400), TOP] },
+          { w: 'l', cap: '8 h 47 · Une vidéo de Camille est arrivée par WhatsApp. L’appli devine l’exercice : Livio confirme en 1 clic.',
+            acts: [O_('rev-camille'), L_('.td[data-id="rev-camille"] li.cf'), C_('[data-rvconf="camille"]'), W_(400), TOP] },
+          { w: 'l', cap: '8 h 47 · Sa review guidée démarre : 5 modules, 1 idée chacun. Livio filme le 1er Loom et colle le lien.',
+            acts: [O_('rev-camille'), C_('[data-rev="camille"]'), W_(500), L_('#rvWz .wzd'), L_('#rvWz .wzt'), { t: 'type', sel: '#wzL', v: 'loom.com/share/camille-b-1', change: true }, W_(500), L_('#wzT')] },
+          { w: 'l', cap: '8 h 59 · Les 5 Looms sont prêts en 12 min. Livio relit les 5 modules et envoie.',
+            acts: [{ t: 'js', js: REV_DONE }, C_('#rvWz [data-wzend]'), W_(400), L_('#rvWz .wzlist'), C_('#rvGo'), W_(500), TOP],
+            sync: [{ s: 'c', a: { t: 'js', js: REV_DONE + " REV.camille.sent = '9 déc.'; REV.camille.seen = {};" } }] },
+          { w: 'c', n: 'Camille', cap: '8 h 59 · Une notification arrive sur son téléphone. Camille ouvre sa review et lance le 1er module.',
+            acts: [{ t: 'js', js: "cWho = 'camille'; rvScr = 'home'; rvCtx = 'now'; renderClient();" }, NOTIF, W_(700), L_('#fnotif'), W_(900), C_('#fnotif'), W_(500), L_('.rvhd'), C_('[data-rvo="0"]'), W_(400), C_('#rvPlay .rvpb'), W_(900)],
+            sync: [{ s: 'l', a: { t: 'js', js: "REV.camille.seen[REV.camille.mods[0].id] = true; renderCoach();" } }] },
+          { w: 'l', cap: '8 h 59 · Julien : 8 jours de silence. Son message est prêt, Livio l’envoie. 2 min.',
+            acts: [O_('n-julien'), L_('.td[data-id="n-julien"] .nmsg'), C_('[data-write="julien"]'), C_('#msend'), W_(600), L_('.win'), TODAY, C_('[data-news="julien"]'), W_(400), TOP] },
+          { w: 'l', cap: '9 h 01 · Karim : l’épaule tire sur ses pompes. Livio lui répond en vocal. 3 min.',
+            acts: [O_('v2'), L_('.td[data-id="v2"] .lastm'), C_('.td[data-id="v2"] details.vocal summary'), C_('.td[data-id="v2"] .mic'), W_(1600), C_('.td[data-id="v2"] .mic'), VOC('v2', '0:41'),
+              { t: 'type', sel: '.td[data-id="v2"] .reply textarea', v: 'Cette semaine, pompes mains sur un banc. Stop si la douleur dépasse 3 sur 10.' }, C_('.td[data-id="v2"] .send'), W_(400), TOP] },
+          { w: 'l', cap: '9 h 04 · Son point du mois : +2,2 kg, même tour de taille. Livio relit son retour et l’envoie. 5 min.',
+            acts: [O_('p1'), C_('[data-point="p1"]'), W_(500), L_('.mes'), C_('[data-pose="Profil"]'), L_('#ptxt'), C_('#psend'), W_(700), L_('#pside .okc')] },
+          { w: 'l', cap: '9 h 09 · Karim finit ses 12 semaines le 3 janvier. Livio lui propose un appel. 2 min.',
+            acts: [C_('#pside .lnk.x'), W_(400), TOP, O_('end-karim'), L_('.td[data-id="end-karim"] .nmsg'), C_('[data-nudge="end-karim"]'), W_(400), TOP] },
+          { w: 'l', cap: '9 h 11 · Les assiettes de la semaine : 4 coachés, 1 conseil chacun. 4 min.',
+            acts: [O_('meals'),
+              ...[['camille', 3], ['thomas', 1], ['karim', 2], ['lea', 1]].flatMap(([id, k]) => [C_(`.mw[data-mw="${id}"] .tips button:nth-child(${k})`),
+                ...(id === 'thomas' ? [{ t: 'type', sel: '.mw[data-mw="thomas"] .mwt', v: MEAL_T }] : []), C_(`[data-mws="${id}"]`), W_(250)]), W_(400)],
+            sync: [{ s: 'c', a: { t: 'js', js: `thomasWeek = 'Belle semaine. ${MEAL_T}.'; mealSent.thomas = thomasWeek;` } }] },
+          { w: 'c', n: 'Thomas', cap: '9 h 15 · Thomas ouvre ses assiettes. Le mot de Livio sur ses 11 repas est arrivé.',
+            acts: [{ t: 'js', js: "cWho = 'thomas'; screen = 'today'; renderClient();" }, W_(300), C_('nav.tabs [data-go="meals"]'), W_(400), L_('.card.wk')] },
+          { w: 'l', cap: '9 h 15 · Tout est fait : 12 choses en 45 min. Livio ferme son ordi, le reste de la journée est à lui.',
+            acts: [{ t: 'js', js: 'scrollTo(0, 0);' }, L_('.hello b'), C_('.done-d summary'), W_(1200),
+              { t: 'js', js: "document.body.style.transition = 'filter 1.6s'; document.body.style.filter = 'brightness(.1)';" }, W_(1600)] },
+        ] };
+    })(),
+    (() => {
+      const C_ = (sel) => ({ t: 'click', sel }), L_ = (sel) => ({ t: 'look', sel }), J_ = (js) => ({ t: 'js', js }), W_ = (ms) => ({ t: 'wait', ms });
+      const RDL = 'Soulevé de terre roumain';
+      const WORD = 'Le soulevé de terre, je le sens dans le bas du dos. C’est normal ?';
+      // Côté Livio : la vidéo filmée dans l'appli arrive, rangée (exercice, série, contexte)
+      const VID = `queue.unshift({ id: 'vt4', who: 'thomas', ex: '${RDL}', set: 'Série 1 sur 3', tempo: 'Tempo 3-3', when: 'À l’instant', dur: '0:46', isNew: true, note: '',
+        ctx: [['Première fois', 'démo de Livio vue avant la 1re série'], ['Charge', '2 × 8 kg']], hist: [], now: ['Semaine 3', '3 × 10 · aujourd’hui'], amp: .85 }); renderCoach();`;
+      // Côté Livio : le questionnaire d'après séance arrive (mêmes calculs que l'appli du coaché)
+      const FBK = `{ const t = byId.thomas; t.done = 3; t.last = 'À l’instant'; t.quote = '${WORD}';
+        FB.thomas = { d: 'aujourd’hui', s: 'Séance A', feel: 'Kiffé', diff: 'Juste bien', pain: 'Rien', zone: null, word: '${WORD}',
+          mus: { 'Traction australienne': 'Oui', 'Pompes': 'Oui', 'Squat gobelet': 'Oui', '${RDL}': 'Le bas du dos' } };
+        t.feel = [['Kiffé', 'ok'], ['Juste bien', ''], ['Aucune douleur', ''], ['${RDL} : senti dans le bas du dos', 'sable']];
+        queue.filter((v) => v.who === 'thomas' && !v.note).forEach((v) => (v.note = '${WORD}')); renderCoach(); }`;
+      const GAL = `FB.thomas.gal = 3; ['Traction australienne', 'Pompes', 'Squat gobelet'].forEach((ex, i) => vdbOf('thomas').push({ id: 'thomas-g' + i, ex, w: 'Semaine 3', d: 'Aujourd’hui · galerie', a: 1 })); renderCoach();`;
+      const V = '.td[data-id="vt4"]';
+      const REP = 'Normal la 1re fois. Pousse les fesses en arrière, dos plat : ça passe dans l’arrière des cuisses.';
+      // Côté Livio : la carte vidéo en haut de l'écran, son titre visible
+      const TOP = J_(`{ const e = document.querySelector('${V}'); if (e) scrollTo({ top: e.getBoundingClientRect().top + scrollY - 70, behavior: fast ? 'auto' : 'smooth' }); }`);
+      return { id: 'seance', t: 'Une séance d’entraînement', d: 'Il s’entraîne, filme, dit son ressenti', who: 'Thomas', dur: '≈ 2 min',
+        init: { c: [J_("cWho = 'thomas'; screen = 'today'; renderClient();")], l: [J_("ltab = 'today'; renderCoach();")] },
+        steps: [
+          { w: 'c', cap: 'Semaine 3 sur 12. Il ouvre la Séance A : 6 blocs, 50 minutes, dont 1 exercice nouveau.',
+            acts: [L_('.c-hi small'), L_('.card.sess h2'), C_('[data-go="session"]'), L_('.top2 small'), L_('.newp')] },
+          { w: 'c', cap: 'Échauffement : 4 mouvements, 8 minutes. 1 appui sur « C’est fait », et le bloc suivant s’ouvre.', acts: [L_('.blk.open .mlist'), C_('[data-ok="0"]')] },
+          { w: 'c', cap: 'Traction australienne : 3 × 8, 1 répétition de plus que la dernière fois. Il accepte +1 pour la prochaine : Livio est prévenu.',
+            acts: [L_('.blk.open .goal'), C_('[data-set="1-0"]'), C_('[data-set="1-1"]'), C_('[data-set="1-2"]'), L_('.upq'), C_('[data-upq="1-y"]')] },
+          { w: 'c', cap: 'Pompes et squat : 6 séries cochées. Le soulevé de terre roumain est nouveau : la démo de Livio, 35 secondes, s’ouvre seule.',
+            acts: [J_("[2, 3].forEach((i) => { [0, 1, 2].forEach((s) => (st.sets[i + '-' + s] = true)); st.done[i] = true; st.up[i] = 'n'; }); st.open = -1; keep();"),
+              L_('.blk[data-b="3"] .bh'), C_('.blk[data-b="4"] .bh'), L_('.dplay'), L_('.errs')] },
+          { w: 'c', cap: '2 haltères de 8 kg, pour apprendre le geste. Il filme sa 1re série depuis l’exercice : la vidéo part déjà rangée.',
+            acts: [C_('#demoOk'), L_('.first1'), C_('[data-film="4"]'), W_(1200), L_('.film.sent'), C_('[data-set="4-0"]'), L_('.film.sent')], sync: [{ s: 'l', a: J_(VID) }] },
+          { w: 'l', cap: 'La vidéo arrive dans « Aujourd’hui », rangée : soulevé de terre roumain, série 1 sur 3, 1re fois, 2 × 8 kg.',
+            acts: [{ t: 'click', sel: V + ' .th', unless: V + '.open' }, W_(300), TOP, W_(500), L_(V + ' .th small'), L_(V + ' .player .ov'), L_(V + ' .ctx')] },
+          { w: 'c', cap: 'Séries 2 et 3, puis 6 minutes de mobilité. 6 blocs sur 6 : il termine la séance.', acts: [C_('[data-set="4-1"]'), C_('[data-set="4-2"]'), C_('[data-ok="5"]'), L_('.top2 small'), C_('#scr .btn[data-go="feedback"]')] },
+          { w: 'c', cap: '4 questions, 30 secondes. Plaisir : kiffé. Bons muscles : oui, sauf au soulevé de terre, senti dans le bas du dos.',
+            acts: [C_('.pick > [data-pick="feel"]:nth-child(1)'), L_('.qh'), C_(`[data-mus="${RDL}"][data-v="Ailleurs"]`), C_(`[data-mus="${RDL}"][data-v="Le bas du dos"]`)] },
+          { w: 'c', cap: 'Difficulté : juste bien. Douleur : rien. Il pose sa question à Livio, puis envoie.',
+            acts: [C_('.pick > [data-pick="diff"]:nth-child(2)'), C_('.pick > [data-pick="pain"]:nth-child(1)'), { t: 'type', sel: '#word', v: WORD }, C_('#sendFb'), L_('.fin h2')],
+            sync: [{ s: 'l', a: J_(FBK) }] },
+          { w: 'c', cap: '3 vidéos dans sa galerie : l’appli devine l’exercice avec l’heure de ses séries. Il vérifie et envoie.',
+            acts: [C_('#galAdd'), L_('.galr'), L_('.upv .muted.sm'), W_(600), C_('#galSend'), L_('.vok')], sync: [{ s: 'l', a: J_(GAL) }] },
+          { w: 'l', cap: 'Le soir, ses réponses sont sous la vidéo. Bas du dos sur un exercice nouveau : Livio sait quoi regarder.',
+            acts: [J_("{ const v = queue.find((x) => x.id === 'vt4'); if (v) v.when = 'Il y a 2 h'; byId.thomas.last = 'Il y a 2 h'; renderCoach(); }"),
+              TOP, W_(500), L_(V + ' .th small'), L_(V + ' .vfb .chip.sable'), L_(V + ' .vfb small:last-child')] },
+          { w: 'l', cap: '2 façons de répondre : un retour vidéo dans Loom, ou un vocal. Pour une question simple, 20 secondes de vocal suffisent.',
+            acts: [L_(V + ' .cmpbtn'), C_(V + ' details.vocal summary'), C_(V + ' .mic'), W_(1600), C_(V + ' .mic'), J_(`document.querySelector('${V} .rec .t').textContent = '0:20';`)] },
+          { w: 'l', cap: 'Il ajoute la consigne écrite, puis envoie. La carte passe dans « Fait aujourd’hui ».',
+            acts: [{ t: 'type', sel: V + ' .reply textarea', v: REP }, C_(V + ' .send'), C_('.done-d summary')],
+            sync: [{ s: 'c', a: J_(`lastWord = { txt: '${REP}', dur: '0:20', fresh: true }; go('today');`) }] },
+          { w: 'c', cap: 'Il rouvre l’appli : la réponse de Livio l’attend. 20 secondes de vocal et la consigne écrite.', acts: [L_('.card.sess'), C_('.play'), W_(1500), L_('.lv-txt')] },
+        ] };
+    })(),
+    (() => {
+      // Film « La review de séance » : Livio construit la review guidée de Camille, elle la regarde sur son téléphone.
+      const C_ = (sel) => ({ t: 'click', sel }), L_ = (sel) => ({ t: 'look', sel }), W_ = (ms) => ({ t: 'wait', ms }), J_ = (js) => ({ t: 'js', js });
+      // Ouvre une carte de la liste « Aujourd'hui » si elle est encore fermée
+      const O_ = (id) => ({ t: 'click', sel: `.td[data-id="${id}"] .th`, unless: `.td.open[data-id="${id}"]` });
+      // Ce que Livio écrit dans le film : la coachée voit exactement les mêmes mots
+      const LOOM1 = 'loom.com/share/camille-rowing-b', LOOM2 = 'loom.com/share/camille-traction-b';
+      const T1 = 'Ton rowing : les coudes vers les hanches';
+      const K1 = 'Tes bras tirent encore trop. Coudes vers les hanches, poitrine vers la barre : ton dos prend le relais.';
+      const K2 = 'Ta 1re traction sans élastique, bravo ! On garde 3 × 2 et tu descends en 3 secondes.';
+      const ASK = 'Sur le rowing, je garde les pieds au sol ou je les monte sur un banc ?';
+      const REPLY = 'Pieds au sol tant que tu fais moins de 10 répétitions propres. À 10, pieds sur le banc. Et avec tes gardes, 2 séances cette semaine, c’est parfait.';
+      const q = (s) => JSON.stringify(s);
+      // Module 1 : la timeline démarre avec sa vidéo seule, Livio y ajoute sa démo pendant le film
+      const M1_SOLO = 'REV.camille.mods[0].side = null; delete REV.camille.mods[0].clips;';
+      // Les 3 derniers modules, faits comme les 2 premiers (Loom déposé, module complété)
+      const DONE_REST = "REV.camille.mods.slice(2).forEach((m, i) => { m.rec = m.est; m.loom = 'loom.com/share/camille-b-' + (i + 3); m.done4 = true; if (!m.keep) m.keep = m.ai; if (!m.att.length) m.att = m.sug.map((a) => a.slice()); });";
+      // Côté Camille : la review telle que Livio l'a envoyée
+      const SENT_C = `{ const r = REV.camille, a = r.mods[0], b = r.mods[1];
+        Object.assign(a, { title: ${q(T1)}, keep: ${q(K1)}, loom: ${q(LOOM1)}, rec: a.est, done4: true, att: [['ex', 'Traction australienne'], ['les', 'train-1'], ['les', 'train-2']] });
+        a.clips = [{ s: 'her', t: 'Traction australienne', d: 'Mar. 8 déc.', dur: 41 }, { s: 'you', t: 'Traction australienne', d: 'Démo de Livio', dur: 30 }]; a.ph = 0; a.pf = 0;
+        Object.assign(b, { keep: ${q(K2)}, loom: ${q(LOOM2)}, rec: b.est, done4: true, att: b.sug.map((x) => x.slice()) });
+        ${DONE_REST} r.sent = '9 déc.'; r.seen = {}; rvWait = false; rvScr = 'home'; rvCtx = 'now'; rvI = 0; renderClient();
+        toast('Livio : ta review de la Séance B est prête. 5 modules, 5 min 55.'); }`;
+      // Côté Livio : la question en vocal arrive par l'appli, transcrite
+      const ASK_L = `convos.camille.m.push({ f: 'c', v: '0:18', x: ${q(ASK)}, at: 'À l’instant', sum: 'Rowing : pieds au sol ou sur un banc ?' }); convos.camille.unread = true; msgDraft.camille = ${q(REPLY)}; openId = null; renderCoach();`;
+      // Survole la timeline : l'image avance avec la souris (le curseur suit)
+      const SCRUB = (sel) => J_(`(async () => { const b = document.querySelector(${q(sel)}); if (!b) return; const c = document.querySelector('.cicur');
+        for (const f of fast ? [0.7] : [0.1, 0.25, 0.4, 0.55, 0.7, 0.85]) { const R = b.getBoundingClientRect(), x = R.left + R.width * f, y = R.top + R.height / 2;
+          if (c) c.style.transform = 'translate(' + x + 'px,' + y + 'px)'; b.dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: y, bubbles: true })); if (!fast) await new Promise((r) => setTimeout(r, 320)); } })();`);
+      // Pendant le Loom : la bulle de Livio et le bandeau d'enregistrement, comme Loom les affiche sur l'écran partagé
+      const LOOM_ON = J_(`{ const w = document.getElementById('rvWz'); if (w && !document.getElementById('filmLoom')) { const d = document.createElement('div'); d.id = 'filmLoom';
+        d.style.cssText = 'position:fixed;left:58px;top:350px;display:flex;align-items:flex-end;gap:12px;z-index:50;pointer-events:none';
+        d.innerHTML = '<img src="/livio/img/livio.jpg" alt="" style="width:118px;height:118px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.35)">'
+          + '<span style="display:flex;align-items:center;gap:8px;background:#1d1d1f;color:#fff;font:600 14px/1 system-ui,sans-serif;padding:10px 14px;border-radius:999px;margin-bottom:10px"><i style="width:10px;height:10px;border-radius:50%;background:#e5484d;display:inline-block"></i>Loom enregistre · 1:25</span>';
+        w.appendChild(d); } }`);
+      // Le vocal de Camille : le bouton passe en enregistrement et compte jusqu'à 0:18
+      const REC_ASK = J_(`(async () => { const b = document.getElementById('rvAsk'); if (!b) return; b.classList.add('on');
+        for (let s = fast ? 18 : 1; s <= 18; s += 1) { b.innerHTML = ico.stop + 'Enregistrement · 0:' + String(s).padStart(2, '0'); if (!fast) await new Promise((r) => setTimeout(r, 110)); } })();`);
+      // Le toast de notification disparaît quand Camille touche son écran
+      const NO_TOAST = J_("document.getElementById('toast').classList.remove('on');");
+      return { id: 'review', t: 'La review de séance', d: 'Timeline, Loom, envoi, le coaché regarde', who: 'Camille', dur: '≈ 2 min 30',
+        init: {
+          l: [J_(`${M1_SOLO} ltab = 'today'; openId = null; renderCoach(); scrollTo(0, 0);`)],
+          c: [J_(`${M1_SOLO} cWho = 'camille'; rvWait = true; rvScr = 'home'; rvCtx = 'now'; renderClient();`)],
+        },
+        steps: [
+          { w: 'l', cap: 'Mercredi 9 déc. Camille a envoyé sa séance B : 3 vidéos, 1 vocal, 2 photos de repas. L’appli propose déjà 5 modules.',
+            acts: [O_('rev-camille'), L_('.td[data-id="rev-camille"] .rvinb'), L_('[data-rev="camille"]')] },
+          { w: 'l', cap: 'La review guidée s’ouvre sur le module 1 : sa traction australienne. Il survole la timeline pour revoir ses 41 secondes.',
+            acts: [C_('[data-rev="camille"]'), W_(600), L_('#rvWz .wzt'), L_('#rvWz [data-pl="0"]'), SCRUB('#rvWz [data-pl="0"]'), W_(2000)] },
+          { w: 'l', cap: 'Il ajoute sa démo depuis ses exercices : 30 secondes, juste après sa vidéo. La comparaison est prête.',
+            acts: [C_('#plAdd'), C_('[data-lbs="lib"]'), { t: 'type', sel: '#lbQ', v: 'australienne' }, W_(300), C_('#lbL [data-bra]'), W_(400), C_('#plAdd'), L_('#rvWz [data-pl="1"]')] },
+          { w: 'l', cap: 'Il lance Loom sur cet écran et parle par-dessus. Loom filme sa tête, sa voix et sa souris : 1 min 25.',
+            acts: [L_('#rvWz .wzt span:nth-child(2)'), LOOM_ON, W_(600), SCRUB('#rvWz [data-pl="0"]'), W_(2200), SCRUB('#rvWz [data-pl="1"]'), W_(2200)] },
+          { w: 'l', cap: 'Loom donne un lien. Il le colle ici : son Loom de 1 min 25 entre dans le module.',
+            acts: [{ t: 'type', sel: '#wzL', v: LOOM1 }, W_(300), { t: 'key', key: 'Enter' }, W_(500), L_('#rvWz .wzlm')] },
+          { w: 'l', cap: 'Titre, mot et 2 ressources sont déjà proposés. Il ajuste le texte et ajoute la leçon « Le tempo lent ».',
+            acts: [{ t: 'type', sel: '#wzT', v: T1 }, { t: 'type', sel: '#wzC', v: K1 }, C_('#wzAdd'), { t: 'type', sel: '#wzQ', v: 'tempo' }, W_(300),
+              C_('[data-wzra="les|train-2"]'), L_('#rvWz .wzrl .wzres:last-child')] },
+          { w: 'l', cap: 'Module 2 : sa 1re traction sans élastique. Même chemin : sa vidéo, un Loom de 1 min 10, le lien, 1 phrase.',
+            acts: [C_('#wzN'), W_(500), SCRUB('#rvWz [data-pl="0"]'), W_(1200), { t: 'type', sel: '#wzL', v: LOOM2 }, { t: 'key', key: 'Enter' }, W_(400),
+              { t: 'type', sel: '#wzC', v: K2 }] },
+          { w: 'l', cap: 'Il fait pareil pour les 3 autres modules : pike push-up, repas, bilan. Total : 12 minutes pour toute la review.',
+            acts: [J_(DONE_REST), C_('#rvWz [data-wzend]'), W_(500), L_('#rvWz .wzd'), L_('#rvWz .wzlist')] },
+          { w: 'l', cap: 'Il relit les 5 modules, 5 min 55 de vidéo, et son mot. 1 clic : Camille reçoit tout dans l’appli.',
+            acts: [L_('#rvWz .wzr:first-child'), L_('#rvMsg'), C_('#rvGo'), W_(600)], sync: [{ s: 'c', a: J_(SENT_C) }] },
+          { w: 'c', n: 'Camille', cap: 'Notification : sa review est là. 5 modules, 1 idée chacun, 2 minutes maximum par module.',
+            acts: [W_(800), L_('.rvhd'), L_('.rvls')] },
+          { w: 'c', n: 'Camille', cap: 'Module 1. Elle lance le Loom : Livio parle sur sa vidéo, puis sur sa démo.',
+            acts: [NO_TOAST, C_('.rvls [data-rvo="0"]'), W_(400), C_('#rvPlay .rvpb'), W_(2500)] },
+          { w: 'c', n: 'Camille', cap: 'Sous la vidéo : le mot de Livio et 3 ressources. Elle ouvre la leçon « Le tempo lent », 3 min.',
+            acts: [L_('.rvkeep'), L_('#scr [data-rvles="train-2"]'), C_('#scr [data-rvles="train-2"]'), W_(1200), L_('.cues'), W_(800)] },
+          { w: 'c', n: 'Camille', cap: 'Une question sur le rowing ? Elle l’enregistre en vocal : 18 secondes. Livio la reçoit transcrite.',
+            acts: [NO_TOAST, C_('[data-rvbk]'), W_(400), L_('#rvAsk'), REC_ASK, W_(2300), C_('#rvAsk'), J_("{ const b = document.getElementById('rvAsk'); if (b) { b.classList.remove('on'); b.innerHTML = ico.check + 'Vocal envoyé à Livio · 0:18'; } }"), W_(1600)], sync: [{ s: 'l', a: J_(ASK_L) }] },
+          { w: 'c', n: 'Camille', cap: 'Elle touche « Vu · module suivant » : le module 2 s’ouvre. Livio voit qu’elle a regardé le 1.',
+            acts: [NO_TOAST, C_('#rvSeen'), W_(500), L_('.rvdots')],
+            sync: [{ s: 'l', a: J_('REV.camille.seen[REV.camille.mods[0].id] = true; renderCoach();') }] },
+          { w: 'l', cap: 'Dans « Reviews envoyées », sa review passe à « vue 1 sur 5 ». Il sait où elle en est en 1 seconde.',
+            acts: [J_(`document.getElementById('toast').classList.remove('on'); const r = [...document.querySelectorAll('.arow')].find((e) => e.textContent.includes('Séance B'));
+              if (r) { r.setAttribute('data-film', 'rev'); scrollTo({ top: r.getBoundingClientRect().top + scrollY - 110, behavior: fast ? 'auto' : 'smooth' }); }`), W_(700),
+              L_('[data-film="rev"] small'), W_(600), L_('[data-film="rev"] .odots'), W_(1200)] },
+          { w: 'l', cap: 'Sa question arrive dans « Aujourd’hui », transcrite, avec une réponse proposée. Il la relit et l’envoie sur WhatsApp : 2 minutes.',
+            acts: [O_('c-camille'), W_(400), L_('.td[data-id="c-camille"] .lastm'), W_(600), L_('.td[data-id="c-camille"] .aisum'), W_(400),
+              L_('.td[data-id="c-camille"] .nmsg'), W_(1800), C_('.td[data-id="c-camille"] [data-reply="camille"]'), W_(900)] },
+        ] };
+    })(),
+    (() => {
+      // Film « Un message WhatsApp » : Léa écrit et envoie un vocal sur WhatsApp, l'appli trie, Livio répond.
+      const C_ = (sel) => ({ t: 'click', sel }), L_ = (sel) => ({ t: 'look', sel }), W_ = (ms) => ({ t: 'wait', ms });
+      const J_ = (js) => ({ t: 'js', js });
+      const O_ = (id) => ({ t: 'click', sel: `.td[data-id="${id}"] .th`, unless: `.td.open[data-id="${id}"]` });
+      const S = (o) => JSON.stringify(o);
+      // La discussion WhatsApp de Léa avant le film : identique dans les 2 applis
+      const LEA0 = [
+        { f: 'l', x: 'Hey Léa ! Semaine 2 : on garde le tempo 4-4 sur le squat gobelet. Filme ta 3e série, je regarde.', at: 'Lundi, 9 h' },
+        { f: 'c', v: '0:31', x: 'Je découvre le squat, j’adore. Par contre je me demande si je descends assez bas. Tu me diras ?', at: 'Hier, 20 h 05', lnk: 'v3' },
+      ];
+      const M1 = 'Séance A faite, j’ai kiffé 👍';
+      const VOC = { v: '0:19', x: 'Hello Livio ! Mardi j’ai une réunion, j’aurai 40 minutes au lieu d’1 h. Je coupe quoi ?' };
+      const PREP = 'Hey Léa ! Mardi en 40 min : échauffement 8 min, puis tes 4 exercices en 2 séries au lieu de 3. La mobilité de fin passe au soir.';
+      const ADD = ' Dis-moi mercredi comment ça s’est passé.';
+      const M2 = 'Top, merci Livio 🙏';
+      const Q2 = 'Jeudi je suis en déplacement. Je peux prendre un haltère de 8 kg à la place du kettlebell ?';
+      const PH = 'Oui, même tempo 4-4. Tiens-le à la verticale contre ta poitrine.';
+      // Côté Livio : un message de Léa arrive, l'appli le range
+      const IN = (m) => ({ s: 'l', a: J_(`convos.lea.m.push(${S(m)}); convos.lea.unread = true; renderCoach();`) });
+      // Côté Léa : un message de Livio arrive dans son WhatsApp
+      const OUT = (m) => J_(`convos.lea.m.push(${S({ f: 'l', ...m })}); renderClient();`);
+      const LAST = L_('#waB .wa-m:last-child');
+      
+      return { id: 'msg', t: 'Un message WhatsApp', d: 'Question, vocal, tri, réponse', who: 'Léa', dur: '≈ 2 min',
+        init: {
+          l: [J_(`convos.lea.m = ${S(LEA0)}; convos.lea.unread = true; byId.lea.msg = ${S(PREP)}; ltab = 'today'; openId = null; renderCoach(); scrollTo(0, 0);`)],
+          c: [J_(`convos.lea.m = ${S(LEA0)}; waOn = true; waWho = 'lea'; renderClient();`)],
+        },
+        steps: [
+          { w: 'c', cap: '18 h 05 · Séance A finie. Léa l’écrit à Livio sur WhatsApp, comme d’habitude.',
+            acts: [J_("waAt = '18 h 05';"), { t: 'type', sel: '#waT', v: M1 }, C_('#waSend'), W_(500)],
+            sync: [IN({ f: 'c', x: M1, at: '18 h 05', fyi: 'Séance faite' })] },
+          { w: 'l', cap: '18 h 06 · « Séance faite » va dans « Lu pour toi ». 0 carte, 0 minute pour Livio.',
+            acts: [L_('.hello b'), L_('.fyi summary'), C_('.fyi summary'), W_(300), L_('.fyi li:last-child'), W_(900)] },
+          { w: 'c', cap: '18 h 20 · Une question lui vient. Elle envoie un vocal de 19 secondes.',
+            acts: [J_(`waAt = '18 h 20'; waVoc = ${S(VOC)};`), C_('#waMic'), W_(2500), C_('#waMic'), W_(500)],
+            sync: [IN({ f: 'c', ...VOC, at: '18 h 20', sum: 'Séance de mardi en 40 min au lieu d’1 h', prog: true })] },
+          { w: 'l', cap: '18 h 21 · Son vocal devient une carte « Répondre à Léa ». Temps estimé : 2 min.',
+            acts: [J_('scrollTo(0, 0);'), L_('[data-lt="today"] .nb'), L_('.td[data-id="c-lea"] .th b'), W_(400), L_('.td[data-id="c-lea"] .mn'), W_(600)] },
+          { w: 'l', cap: 'Carte ouverte : le vocal est transcrit, la question tient en 1 ligne. Livio lit au lieu d’écouter.',
+            acts: [O_('c-lea'), W_(300), L_('.td[data-id="c-lea"] .lastm'), W_(900), L_('.td[data-id="c-lea"] .aisum'), W_(900)] },
+          { w: 'l', cap: 'Sa réponse est déjà prête, tirée du programme de Léa. Il la relit et ajoute 1 phrase.',
+            acts: [L_('.td[data-id="c-lea"] .nmsg'), W_(600), { t: 'type', sel: '.td[data-id="c-lea"] .nmsg', v: ADD, add: true }, W_(900)] },
+          { w: 'l', cap: '18 h 24 · 1 clic sur « Envoyer sur WhatsApp ». La réponse part, la carte passe dans « Fait aujourd’hui ».',
+            acts: [L_('[data-reply="lea"]'), W_(300), C_('[data-reply="lea"]'), W_(300), L_('.done-d summary'), W_(900)],
+            sync: [{ s: 'c', a: OUT({ x: PREP + ADD, at: '18 h 24' }) }] },
+          { w: 'c', cap: '18 h 24 · La réponse arrive sur son WhatsApp, 4 min après son vocal. Elle dit merci.',
+            acts: [LAST, W_(1200), J_("waAt = '18 h 26';"), { t: 'type', sel: '#waT', v: M2 }, C_('#waSend'), W_(500)],
+            sync: [{ s: 'l', a: J_("convos.lea.m.forEach((m) => { if (m.at === 'À l’instant') m.at = '18 h 24'; });") }, IN({ f: 'c', x: M2, at: '18 h 26', fyi: 'Merci' })] },
+          { w: 'c', cap: '21 h 10 · Nouvelle question, par écrit cette fois : jeudi, elle sera en déplacement.',
+            acts: [J_("waAt = '21 h 10';"), { t: 'type', sel: '#waT', v: Q2 }, C_('#waSend'), W_(600)],
+            sync: [IN({ f: 'c', x: Q2, at: '21 h 10', sum: 'Haltère de 8 kg à la place du kettlebell, jeudi' }), { s: 'l', a: J_("convos.lea.open = '23 h';") }] },
+          { w: 'l', cap: '21 h 10 · Sa question écrite crée une nouvelle carte « Répondre à Léa ». Temps estimé : 2 min.',
+            acts: [J_('scrollTo(0, 0);'), L_('.td[data-id="c-lea"] .th b'), W_(500), L_('.td[data-id="c-lea"] .th small'), W_(600), L_('.td[data-id="c-lea"] .th .mn'), W_(700)] },
+          { w: 'c', cap: '21 h 12 · Livio répond direct dans WhatsApp, depuis son téléphone. Réponse 2 min après sa question.',
+            acts: [W_(400), OUT({ x: PH, at: '21 h 12' }), W_(300), LAST, W_(1200)] },
+          { w: 'l', cap: '21 h 12 · L’appli voit sa réponse et ferme la carte toute seule. 0 clic pour Livio.',
+            acts: [L_('.td[data-id="c-lea"] .th b'), W_(500),
+              J_(`convos.lea.m.push(${S({ f: 'l', x: PH, at: '21 h 12 · depuis ton téléphone' })}); convos.lea.unread = false;
+                { const el = $('.td[data-id="c-lea"]'); if (el) el.classList.add('gone'); }
+                toast('Réponse vue sur WhatsApp. Carte de Léa fermée.');
+                setTimeout(() => { answered.unshift('Réponse à Léa · depuis ton téléphone'); openId = null; renderCoach(); }, fast ? 0 : 450);`),
+              W_(700), J_("{ const d = $('.done-d'); if (d) d.open = true; }"), L_('.done-list li:first-child'), W_(1100)] },
+          { w: 'l', cap: 'Fiche de Léa, onglet Échanges : les 8 messages du fil, vocaux transcrits. Prêts pour sa prochaine review.',
+            acts: [C_('[data-lt="people"]'), C_('[data-pp="lea"]'), { t: 'click', sel: '[data-ft="msg"]', unless: '[data-ft="msg"].on' }, W_(400),
+              L_('#bbs .bub:nth-child(4) .tr'), W_(1000), L_('#bbs .bub:last-child time'), W_(1200)] },
+        ] };
+    })(),
+    (() => {
+      // Film « Les photos du mois » : le rappel, les photos guidées de Thomas, le point chez Livio, sa réponse, les transformations.
+      const C_ = (sel) => ({ t: 'click', sel }), L_ = (sel) => ({ t: 'look', sel }), W_ = (ms) => ({ t: 'wait', ms });
+      // Ouvre une carte de la liste si elle est encore fermée
+      const O_ = (id) => ({ t: 'click', sel: `.td[data-id="${id}"] .th`, unless: `.td.open[data-id="${id}"]` });
+      // Remonte en haut de page (instantané en mode rapide, pour que le curseur vise juste)
+      const TOP = { t: 'js', js: "scrollTo({ top: 0, behavior: fast ? 'auto' : 'smooth' })" };
+      // Le curseur avant/après, glissé en plusieurs fois
+      const SLIDE = (v) => ({ t: 'js', js: `(() => { const r = document.querySelector('#phX'); if (r) { r.value = ${v}; r.dispatchEvent(new Event('input')); } })();` });
+      const NOTE = 'Je vois mon ventre changer dans le miroir.';
+      const REPLY = '−2 cm de taille et +0,5 cm de bras en 4 semaines. Le gras part, le muscle arrive : on garde le cap.';
+      const MV = ['81,6', '90', '100', '103,5', '34,5', '58'];
+      const M = '[81.6, 90, 100, 103.5, 34.5, 58]';
+      const K4 = 0.94; // silhouette semaine 4 : taille plus fine, visible à l'écran
+      // Le point de Thomas arrive dans l'appli de Livio (2 applis séparées : on recopie l'envoi)
+      const PT_L = `thomasPoint = { m: ${M} };
+        points.unshift({ id: 'pt', who: 'thomas', w: 'Semaine 4', when: 'Ce matin, 7 h', from: { w: 'Semaine 1', m: thomasStart.m }, to: { m: thomasPoint.m }, k: [1.12, ${K4}], note: ${JSON.stringify(NOTE)} });
+        PHK.thomas.push(${K4}); PHW.thomas.push(81.6); PHT.thomas.push(90);
+        byId.thomas.ph = { k: 'ok', v: 'Point du mois reçu', d: 'Ce matin, 7 h' };
+        renderCoach();`;
+      // Le bouton WhatsApp ouvre wa.me dans un nouvel onglet : dans le film, on montre l'effet sans quitter l'appli
+      const WA_FAKE = { t: 'js', js: "(() => { const a = document.querySelector('#pside a.wa2'); if (a) a.addEventListener('click', (e) => { e.preventDefault(); setTimeout(() => { a.innerHTML = ico.check + 'Envoyé à Thomas sur WhatsApp'; }, fast ? 0 : 500); }, { once: true }); })();" };
+      return { id: 'photos', t: 'Les photos du mois', d: 'Rappel, photos, transformation', who: 'Thomas', dur: '≈ 2 min',
+        init: {
+          c: [{ t: 'js', js: "cWho = 'thomas'; byId.thomas.week = 4; st.ptAsk = true; screen = 'today'; renderClient();" }],
+          l: [{ t: 'js', js: "byId.thomas.week = 4; ltab = 'today'; openId = null; trfOn = false; renderCoach(); scrollTo(0, 0);" }],
+        },
+        steps: [
+          { w: 'c', cap: '7 h, semaine 4. Le rappel du point du mois arrive : 3 photos et 6 chiffres, 5 minutes.',
+            acts: [W_(400), L_('#ptGo'), W_(700)] },
+          { w: 'c', cap: 'Il ouvre son point. Le guide rappelle la pose du départ : même endroit, même lumière, 2 m du miroir.',
+            acts: [C_('#ptGo'), { t: 'js', js: "document.querySelectorAll('#client [data-m]').forEach((x) => { x.value = ''; });" }, W_(400), L_('#scr .shots'), L_('#scr .shots + p'), W_(400)] },
+          { w: 'c', cap: 'Face, profil, dos : 3 photos en 1 minute. Livio pourra les comparer angle par angle.',
+            acts: [C_('[data-shot="Face"]'), W_(300), C_('[data-shot="Profil"]'), W_(300), C_('[data-shot="Dos"]'), W_(500)] },
+          { w: 'c', cap: 'Son poids et 5 mesures. Ses chiffres de départ sont écrits dessous : 92 cm de taille au départ.',
+            acts: [...MV.map((v, i) => ({ t: 'type', sel: `[data-m="${i}"]`, v })), L_('.minputs label:nth-child(2) small'), W_(500)] },
+          { w: 'c', cap: 'Un mot pour Livio, puis il envoie. Son avant/après et ses écarts s’affichent aussitôt : −2 cm de taille.',
+            acts: [{ t: 'type', sel: '#ptNote', v: NOTE }, C_('#sendPt'), W_(500), L_('#scr .pair'), L_('#scr table.mes tr:nth-child(3)'), W_(400)],
+            sync: [{ s: 'l', a: { t: 'js', js: PT_L } }] },
+          { w: 'l', cap: '9 h. La carte « Point du mois » de Thomas attend dans « Aujourd’hui ». Les écarts sont déjà calculés.',
+            acts: [TOP, O_('pt'), W_(300), L_('.td[data-id="pt"] .quote'), L_('.td[data-id="pt"] .kd'), W_(400)] },
+          { w: 'l', cap: 'Il ouvre le point : semaine 1 et semaine 4 côte à côte, en face, profil et dos.',
+            acts: [C_('[data-point="pt"]'), W_(600), L_('#phs'), C_('[data-pose="Profil"]'), W_(700), C_('[data-pose="Dos"]'), W_(600), C_('[data-pose="Face"]'), W_(500)] },
+          { w: 'l', cap: 'Les mesures, au même endroit : −0,8 kg et −2 cm de tour de taille.',
+            acts: [L_('.mes tr:nth-child(2) .dl'), W_(500), L_('.mes tr:nth-child(3) .dl'), W_(600)] },
+          { w: 'l', cap: 'Il répond en 2 phrases, avec les chiffres. Le retour arrive dans l’appli de Thomas.',
+            acts: [{ t: 'type', sel: '#ptxt', v: REPLY }, W_(400), C_('#psend'), W_(600), L_('#pside h3'), W_(400)],
+            sync: [{ s: 'c', a: { t: 'js', js: `thomasPoint.reply = ${JSON.stringify(REPLY)};` } }] },
+          { w: 'l', cap: 'Le message WhatsApp est déjà écrit. 1 clic pour l’envoyer : Thomas reçoit le lien vers son retour.',
+            acts: [L_('#pside .wa-prev'), W_(500), WA_FAKE, C_('#pside a.wa2'), W_(900)] },
+          { w: 'c', cap: 'Midi. Le lien WhatsApp ouvre « Progrès » : le retour de Livio est en haut, au-dessus de ses photos.',
+            acts: [{ t: 'js', js: "screen = 'today'; renderClient(); document.querySelector('#scr') && (document.querySelector('#scr').scrollTop = 0);" }, W_(400), C_('nav.tabs [data-go="progress"]'), W_(500), L_('#scr .lvr'), W_(1000)] },
+          { w: 'l', cap: '« Transformations » : 5 coachés sur 1 écran, départ et dernière photo. Julien est en retard sur ses photos.',
+            acts: [C_('#pside .lnk.x'), W_(300), C_('[data-lt="people"]'), W_(300), C_('[data-trf]'), W_(500), L_('.trc[data-trp="thomas"]'), W_(400), L_('.trc[data-trp="julien"]'), W_(500)] },
+          { w: 'l', cap: 'La fiche de Thomas : l’avant/après se glisse, angle par angle. Toutes ses photos sont rangées par semaine.',
+            acts: [C_('.trc[data-trp="thomas"]'), W_(500), L_('#cmpr'), SLIDE(70), W_(250), SLIDE(85), W_(250), SLIDE(30), W_(250), SLIDE(15), W_(300), SLIDE(50), W_(400), C_('[data-pha="Profil"]'), W_(600), C_('[data-pha="Face"]'), W_(400), TOP, W_(400), L_('.frz b:nth-of-type(2)'), W_(600)] },
+        ] };
+    })(),
+    (() => {
+      // Film « Les relances » : l'appli prévient, Livio décide. Paiement (Sofia), photos (Nora), silence (Julien), fin d'accompagnement (Karim).
+      // Utilise l'écran WhatsApp du coaché (waOn, waWho, waAt), ajouté pour le film « Un message WhatsApp ».
+      const C_ = (sel) => ({ t: 'click', sel }), L_ = (sel) => ({ t: 'look', sel }), W_ = (ms) => ({ t: 'wait', ms });
+      const J_ = (js) => ({ t: 'js', js });
+      const O_ = (id) => ({ t: 'click', sel: `.td[data-id="${id}"] .th`, unless: `.td.open[data-id="${id}"]` });
+      const S = (o) => JSON.stringify(o);
+      const TOP = J_('scrollTo(0, 0);');
+      const LAST = L_('#waB .wa-m:last-child');
+      const HIDE = "document.querySelector('.cicur').classList.remove('on');";
+      
+      // Le fil WhatsApp de Sofia avant le film (côté coachée)
+      const SOFIA0 = [
+        { f: 'l', x: 'Bienvenue Sofia ! Voici ton lien : ton contrat, ton paiement Revolut et ton questionnaire. livio.coach/sofia', at: 'Il y a 2 jours' },
+        { f: 'c', x: 'Merci Livio ! Je regarde ça ce week-end 🙌', at: 'Il y a 2 jours' },
+      ];
+      const PAY_NUDGE = 'Hey Sofia ! Petit point paiement : le lien Revolut est juste au-dessus dans notre discussion. Dis-moi si quelque chose bloque.';
+      const SOFIA_R = 'Oups, j’avais zappé ! Je paie tout de suite 🙏';
+      const JUL_ADD = ' Je t’ai préparé une semaine à 2 séances de 40 min.';
+      const JUL_MSG = 'Hey Julien ! Ça fait une semaine, comment tu vas ? Dis-moi juste où tu en es, on adapte la semaine ensemble. Même 2 séances, c’est top.' + JUL_ADD;
+      const TPL = 'Hey Julien, Livio t’a laissé un message. Réponds ici pour le lire.';
+      const JUL_R1 = 'Hello Livio ! Désolé, grosse période au boulot.';
+      const JUL_R2 = '2 séances de 40 min, ça me va. Je reprends jeudi 💪';
+      const KARIM_KEEP = 'Hey Karim ! On arrive au bout de tes 12 semaines le 3 janvier. Quel chemin depuis octobre.';
+      const KARIM_ADD = ' Je te propose 12 semaines de plus, objectif muscle-up. On en parle 15 min jeudi ?';
+      const KARIM_MSG = KARIM_KEEP + KARIM_ADD;
+      const KARIM_R = 'Grave ! Le muscle-up, j’en rêve. Jeudi 18 h ?';
+      
+      return { id: 'relance', t: 'Les relances', d: 'Paiement, silence, fin d’accompagnement', who: 'Sofia', dur: '≈ 2 min',
+        init: {
+          // Livio : la liste du matin réduite aux 4 relances, dans l'ordre du film
+          l: [J_(`queue.length = 0; points.forEach((x) => (x.done = true)); Object.keys(MW).forEach((k) => (mealSent[k] = 'ok'));
+            Object.keys(REV).forEach((k) => { REV[k].sent = '4 déc.'; REV[k].seen = REV[k].seen || {}; });
+            Object.values(convos).forEach((c) => (c.unread = false)); fyiList().forEach(({ m }) => (m.seen = true));
+            byId.camille.newsDone = true; byId.karim.newsDone = true; byId.karim.sig = null;
+            ARR.nora.steps.testSent = '6 déc.';
+            PRIO.splice(0, PRIO.length, 'sofia', 'nora', 'julien', 'karim');
+            ltab = 'today'; openId = null; renderCoach(); scrollTo(0, 0);`)],
+          // Sofia : son WhatsApp, avec le lien reçu il y a 2 jours
+          c: [J_(`convos.sofia = { open: '22 h', m: ${S(SOFIA0)} }; waOn = true; waWho = 'sofia'; renderClient();`)],
+        },
+        steps: [
+          { w: 'l', cap: '8 h 30 · 4 relances ce matin, ≈ 6 min. Chaque message est déjà écrit. Livio choisit ce qui part.',
+            acts: [L_('.hello b'), W_(500), L_('.td[data-id="pay-sofia"] .th b'), L_('.td[data-id="late-nora"] .th b'), L_('.td[data-id="n-julien"] .th b'), L_('.td[data-id="end-karim"] .th b'), W_(400)] },
+          { w: 'l', cap: 'Sofia : lien de paiement envoyé il y a 2 jours, 0 € reçu sur Revolut. Livio lui envoie le rappel prêt.',
+            acts: [TOP, O_('pay-sofia'), L_('.td[data-id="pay-sofia"] .th small'), W_(500), C_('.td[data-id="pay-sofia"] details.vocal summary'), L_('.td[data-id="pay-sofia"] .nmsg'), W_(700),
+              C_('[data-nudge="pay-sofia"]'), W_(500)],
+            sync: [{ s: 'c', a: J_(`convos.sofia.m.push(${S({ f: 'l', x: PAY_NUDGE, at: '8 h 31' })}); renderClient(); ${HIDE}`) }] },
+          { w: 'c', n: 'Sofia', cap: '8 h 31 · Le rappel arrive sur son WhatsApp. Sofia répond dans la minute.',
+            acts: [LAST, W_(1200), J_("waAt = '8 h 32';"), { t: 'type', sel: '#waT', v: SOFIA_R }, C_('#waSend'), W_(600)] },
+          { w: 'c', n: 'Sofia', cap: 'Elle rouvre son lien, paie 390 € avec Revolut, puis appuie sur « J’ai payé ».',
+            acts: [J_("waOn = false; cWho = 'sofia'; oScreen = 'home'; renderClient();"), W_(400), C_('[data-o="pay"]'), C_('#oRev'), W_(400), C_('#oPaid'), W_(600)],
+            sync: [{ s: 'l', a: { t: 'set', who: 'sofia', v: { payClaimed: true } } }] },
+          { w: 'l', cap: '8 h 34 · La carte change : Sofia dit avoir payé. Livio voit 390 € sur Revolut et coche.',
+            acts: [O_('pay-sofia'), L_('.td[data-id="pay-sofia"] .th small'), W_(600), L_('.td[data-id="pay-sofia"] p.muted'), W_(500), C_('[data-paid="sofia"]'), W_(600)],
+            sync: [{ s: 'c', a: { t: 'set', who: 'sofia', v: { 'steps.paid': '7 déc.' } } }] },
+          { w: 'l', cap: 'Nora : photos en retard de 3 jours. Sa séance test est arrivée hier, Livio laisse passer. Elle reçoit seulement ce qu’il envoie.',
+            acts: [TOP, O_('late-nora'), L_('.td[data-id="late-nora"] p.muted'), W_(1200), C_('[data-skip="late-nora"]'), W_(600)] },
+          { w: 'l', cap: 'Julien : 8 jours de silence, 1 séance en 14 jours. Livio ajoute 1 phrase au message prêt, puis ouvre sa fiche.',
+            acts: [TOP, O_('n-julien'), L_('.td[data-id="n-julien"] .th small'), L_('.td[data-id="n-julien"] p.muted'), W_(500),
+              { t: 'type', sel: '.td[data-id="n-julien"] .nmsg', v: JUL_ADD, add: true }, W_(500), C_('[data-write="julien"]'), W_(500), L_('#mtx'), W_(400)] },
+          { w: 'l', cap: '8 h 37 · Envoyé. Après 8 jours, WhatsApp passe d’abord un court message, ≈ 0,03 €. Son mot suit dès que Julien répond.',
+            acts: [C_('#msend'), W_(500), L_('#bbs .bub:last-child'), L_('.win'), W_(1200), C_('[data-gotodo="n-julien"]'), W_(500), C_('[data-news="julien"]'), W_(600)],
+            sync: [{ s: 'c', a: J_(`waOn = true; waWho = 'julien'; convos.julien.m.push(${S({ f: 'l', x: TPL, at: '8 h 37' })}); renderClient(); ${HIDE}`) }] },
+          { w: 'l', cap: 'Karim finit ses 12 semaines dans 27 jours. Avant de proposer la suite, Livio relit son contrat.',
+            acts: [TOP, O_('end-karim'), L_('.td[data-id="end-karim"] .th small'), W_(500), C_('[data-contract="karim"]'), W_(400), L_('.ctdoc .kv'), W_(1200)] },
+          { w: 'l', cap: '8 h 39 · Il remplace la fin du message par son offre : 12 semaines de plus, objectif muscle-up. Liste finie : 4 sur 4.',
+            acts: [C_('.ctm .x'), W_(400), L_('.td[data-id="end-karim"] .nmsg'), J_(`{ const t = document.querySelector('.td[data-id="end-karim"] .nmsg'); t.value = ${S(KARIM_KEEP)}; t.dispatchEvent(new Event('input', { bubbles: true })); }`), W_(300),
+              { t: 'type', sel: '.td[data-id="end-karim"] .nmsg', v: KARIM_ADD, add: true }, W_(500), C_('[data-nudge="end-karim"]'), W_(700), L_('.hello b'), W_(600)],
+            sync: [{ s: 'c', a: J_(`convos.karim.m.push(${S({ f: 'l', x: KARIM_MSG, at: '8 h 39' })});`) }] },
+          { w: 'c', n: 'Julien', cap: '9 h 25 · Julien répond au court message. Le mot de Livio s’affiche aussitôt, Julien reprend jeudi.',
+            acts: [LAST, W_(900), J_("waAt = '9 h 25';"), { t: 'type', sel: '#waT', v: JUL_R1 }, C_('#waSend'), W_(700),
+              J_(`convos.julien.m.push(${S({ f: 'l', x: JUL_MSG, at: '9 h 25' })}); renderClient();`), LAST, W_(1500),
+              J_("waAt = '9 h 27';"), { t: 'type', sel: '#waT', v: JUL_R2 }, C_('#waSend'), W_(600)],
+            // Côté Livio, même ordre que sur le téléphone : message court, réponse de Julien, mot de Livio parti à ce moment-là, 2e réponse rangée « pour info »
+            sync: [{ s: 'l', a: J_(`{ const c = convos.julien, i = c.m.findIndex((m) => m.wait), w = c.m.splice(i, 1)[0]; w.wait = false; w.at = '9 h 25';
+                c.m.forEach((m) => { if (m.at === 'À l’instant') m.at = '8 h 37'; });
+                c.m.push(${S({ f: 'c', x: JUL_R1, at: '9 h 25' })}, w, ${S({ f: 'c', x: JUL_R2, at: '9 h 27', fyi: 'Reprend jeudi' })}); c.open = '24 h'; c.unread = false; byId.julien.sig = null; renderCoach(); }`) }] },
+          { w: 'c', n: 'Karim', cap: '9 h 40 · Karim lit la proposition reçue à 8 h 39. Il dit oui et propose jeudi 18 h.',
+            acts: [J_("waOn = true; waWho = 'karim'; renderClient();"), LAST, W_(1500), J_("waAt = '9 h 40';"), { t: 'type', sel: '#waT', v: KARIM_R }, C_('#waSend'), W_(600)],
+            sync: [{ s: 'l', a: J_(`convos.karim.m.forEach((m) => { if (m.at === 'À l’instant') m.at = '8 h 39'; }); convos.karim.m.push(${S({ f: 'c', x: KARIM_R, at: '9 h 40' })}); convos.karim.unread = true;
+                byId.karim.msg = 'Top, jeudi 18 h c’est calé ! Je t’envoie le nouveau contrat avant.'; openId = null; renderCoach(); scrollTo(0, 0);`) }] },
+          { w: 'l', cap: '9 h 45 · Les 2 réponses arrivent dans l’appli, déjà triées. Karim pose une question : sa carte a une réponse prête.',
+            acts: [TOP, L_('.td[data-id="c-karim"] .th b'), W_(500), L_('.td[data-id="c-karim"] .lastm'), W_(600), L_('.td[data-id="c-karim"] .nmsg'), W_(900)] },
+          { w: 'l', cap: 'Julien reprend jeudi : l’appli le range dans « Lu pour toi ». Bilan : 4 cartes traitées, 3 messages partis, chacun choisi par Livio.',
+            acts: [C_('details.fyi summary'), W_(400), L_('details.fyi li'), W_(900), C_('.done-d summary'), W_(300), L_('.done-list'), W_(1200)] },
+        ] };
+    })(),
   ];
   const WHO = { c: (f) => f.who || 'Le coaché', l: () => 'Livio' };
   const filmHtml = () => `<section class="cfm" id="film">
@@ -2654,7 +3125,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       if (a.t === 'key') { (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: a.key, bubbles: true })); await wait(60); return; }
       if (a.unless && vis(a.unless)) return;
       const el = await find(a.sel); await point(el, fast);
-      if (a.t === 'type') { el.focus(); el.value = ''; for (const ch of fast ? [a.v] : Array.from(a.v)) { el.value += ch; el.dispatchEvent(new Event('input', { bubbles: true })); if (!fast) await wait(28); } if (a.change) el.dispatchEvent(new Event('change', { bubbles: true })); return; }
+      if (a.t === 'type') { el.focus(); if (!a.add) el.value = ''; for (const ch of fast ? [a.v] : Array.from(a.v)) { el.value += ch; el.dispatchEvent(new Event('input', { bubbles: true })); if (!fast) await wait(28); } if (a.change) el.dispatchEvent(new Event('change', { bubbles: true })); return; }
       if (a.t === 'click') { cur.classList.add('tap'); if (!fast) await wait(160); el.click(); await wait(fast ? 40 : 140); cur.classList.remove('tap'); }
     }
     addEventListener('message', async (e) => { const d = e.data; if (!d || d.cine !== 1 || !d.a || e.source !== parent || e.origin !== location.origin) return;
