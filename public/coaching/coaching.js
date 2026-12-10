@@ -1224,9 +1224,10 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       where, eq, weeks: m(/(\d+)\s*semaines/) || '12', price: m(/(\d[\d\s]*)\s*€/) ? m(/(\d[\d\s]*)\s*€/) + ' €' : '', start: m(/(?:d[ée]marrage|d[ée]but|commence)\s+(?:le\s+)?([^.,\n]+)/i),
     };
   }
+  let NOTES0 = null;
   const COLS = ['#8E7A9C', '#7A8E8A', '#A0785F', '#6F7F8C', '#8C7B6B'];
   function openNew() {
-    let step = 'paste', notes = FATHOM_EX, F = null, ctFile = null;
+    let step = 'paste', notes = NOTES0 || FATHOM_EX, F = null, ctFile = null;
     const { el, close } = modal(`<header class="cmp-h"><div><small>Après le closing</small><b>Nouveau coaché</b></div><button class="x" aria-label="Fermer">×</button></header><div class="nwb"></div>`, 'nwm');
     const B = $('.nwb', el);
     const steps = () => `<ol class="nwst">${['Les notes', 'Vérifier', 'Envoyer'].map((t, i) => `<li class="${['paste', 'check', 'send'].indexOf(step) >= i ? 'on' : ''}"><i>${i + 1}</i>${t}</li>`).join('')}</ol>`;
@@ -1730,7 +1731,26 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         ${row('contract', 1, 'Ton contrat', s.contract ? `Accepté le ${s.contract}` : 'Lire et accepter · 2 min', s.contract ? 'ok' : 'cur')}
         ${row('pay', 2, 'Ton paiement', s.paid ? `Reçu par Livio le ${s.paid}` : a.payClaimed ? 'Envoyé · Livio confirme la réception' : `${a.price} · Revolut · 1 min`, s.paid ? 'ok' : a.payClaimed ? 'wait' : 'cur')}
         ${row(s.quiz ? 'sent' : 'q' + Math.max(1, a.quizAt), 3, 'Ton questionnaire', s.quiz ? `Envoyé le ${s.quiz}` : a.quizAt ? `Étape ${a.quizAt} sur 5 · on reprend` : ((A0) => (A0.pre || []).length ? `5 étapes · ≈ 6 min · ${A0.pre.length} réponses déjà notées par Livio` : '5 étapes · ≈ 8 min, en touchant l’écran')(a.A), s.quiz ? 'ok' : a.payClaimed || s.paid ? 'cur' : '')}</div>
+      ${s.testSent ? `<div class="card ost"><span class="lbl">Ta 1re séance</span>${row('test', 4, 'Ta séance test', s.testBack ? 'Faite · ton retour est parti' : 'Full body · ≈ 45 min · prête', s.testBack ? 'ok' : 'cur')}</div>` : ''}
+      ${s.prog ? `<div class="card prgok"><span class="lbl">Ton programme</span><b>Il est prêt, Sofia.</b><p>3 séances par semaine, sur 12 semaines. Tu démarres le ${a.start}.</p></div>` : ''}
       <p class="muted sm c-note">Tu peux t’arrêter quand tu veux. Tout est gardé.</p>`;
+  }
+  function oTest() {
+    const a = ARR.sofia; if (!a.test) a.test = genTest(a);
+    return `<div class="top2"><button class="back" data-o="home" aria-label="Retour">${ico.back}</button><div><b>Ta séance test</b><small>Full body · ≈ 45 min</small></div></div>
+      <div class="card"><span class="lbl">Préparée par Livio</span><p class="tl0">Échauffement · 8 min</p>
+        <ol class="tl2">${a.test.map((r) => `<li><span class="tt"><b>${esc(r.n)}</b><small>${esc(r.why)}</small></span><em>${esc(r.sr)}</em></li>`).join('')}</ol>
+        <p class="tl0">Mobilité de fin · 6 min</p></div>
+      <p class="muted sm c-note">Chaque exercice arrive avec la démo de Livio et ses 3 consignes.</p>
+      <button class="btn dark wide" data-o="testfb">J’ai fini ma séance</button>`;
+  }
+  function oTestFb() {
+    const a = ARR.sofia, T = (a.tfb = a.tfb || {}), ch = (k, L) => `<div class="pick">${L.map((o) => `<button class="${T[k] === o ? 'on' : ''}" data-tfb="${k}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+    return `<div class="top2"><button class="back" data-o="test" aria-label="Retour">${ico.back}</button><div><b>Ton retour</b><small>3 appuis · 20 secondes</small></div></div>
+      ${qc('Comment c’était ?', '', ch('feel', ['Kiffé', 'Bien', 'Bof']))}
+      ${qc('Ce que tu as préféré', '', ch('liked', a.test.slice(0, 4).map((r) => r.n)))}
+      ${qc('La difficulté', '', ch('diff', ['Trop facile', 'Juste bien', 'Trop dur']))}
+      <button class="btn dark wide" id="oTestSend">Envoyer à Livio</button>`;
   }
   function oContract() {
     const a = ARR.sofia;
@@ -1812,7 +1832,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       ${a.steps.paid ? '' : '<p class="muted sm">Il confirme aussi la réception de ton paiement.</p>'}
       <button class="btn" data-o="home">Retour à l’accueil</button></div>`;
   }
-  const OSCR = { home: oHome, contract: oContract, pay: oPay, q1, q2, q3, q4, q5, sent: oSent };
+  const OSCR = { home: oHome, contract: oContract, pay: oPay, q1, q2, q3, q4, q5, sent: oSent, test: oTest, testfb: oTestFb };
   function renderOnb() {
     $('#client').innerHTML = `<div class="stagec">${whoSw('mob')}
       <div class="aside-note">${whoSw()}<h2>Ce que voit Sofia à son arrivée.</h2>
@@ -1868,6 +1888,8 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       goO('sent'); toast('Envoyé à Livio.');
     });
     $$(C + '[data-oshot]').forEach((b) => (b.onclick = () => { A.photos[b.dataset.oshot] = true; keepO(); }));
+    $$(C + '[data-tfb]').forEach((b) => (b.onclick = () => { const T = (a.tfb = a.tfb || {}); T[b.dataset.tfb] = b.dataset.v; keepO(); }));
+    on('oTestSend', () => { const T = a.tfb || {}; a.steps.testBack = '8 déc.'; a.back = { feel: T.feel || 'Kiffé', liked: T.liked || a.test[0].n, less: 'Rien de particulier', diff: T.diff || 'Juste bien', word: 'Hâte de la suite !' }; goO('home'); toast('Merci ! Livio prépare ton programme.'); });
   }
 
   /* ---------- Vue coaché ---------- */
@@ -2336,6 +2358,103 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     openId = null; renderCoach(); toast(`Retour vidéo envoyé à ${n}.`);
   }
 
+  /* ---------- Cinématiques : les 2 applis côte à côte ---------- */
+  const C_ = (sel) => ({ t: 'click', sel }), L_ = (sel) => ({ t: 'look', sel });
+  const FILMS = [
+    { id: 'arr', t: 'L’arrivée d’un coaché', d: 'Du closing à son programme', who: 'Sofia', steps: [
+      { w: 'l', cap: 'Fin de l’appel de closing. Livio crée la fiche de Sofia et colle les notes Fathom.', acts: [C_('[data-newarr]'), L_('#fNotes'), C_('#fPre')] },
+      { w: 'l', cap: 'L’appli pré-remplit la fiche. Livio vérifie et dépose le contrat rédigé par ChatGPT.', acts: [L_('.nwg'), C_('#fCt'), C_('#fCreate')] },
+      { w: 'l', cap: '1 seul message WhatsApp : son contrat, le paiement et son questionnaire.', acts: [L_('#fMsg'), C_('#fSend')] },
+      { w: 'c', cap: 'Sofia ouvre le lien. Le vocal de Livio l’accueille.', acts: [C_('.play'), { t: 'wait', ms: 900 }, L_('.ost')] },
+      { w: 'c', cap: 'Elle lit et accepte son contrat. 2 minutes.', acts: [C_('[data-o="contract"]'), L_('.kv'), C_('#oAccept')], sync: [{ s: 'l', a: { t: 'set', v: { 'steps.contract': '7 déc.' } } }] },
+      { w: 'c', cap: 'Elle paie avec Revolut, puis appuie sur « J’ai payé ».', acts: [C_('#oRev'), C_('#oPaid')], sync: [{ s: 'l', a: { t: 'set', v: { payClaimed: true } } }] },
+      { w: 'c', cap: 'Son questionnaire : ce qui a été dit à l’appel est déjà rempli. Elle confirme.', acts: [C_('#scr [data-o^="q"]'), L_('.callq'), C_('[data-one="callOk"][data-v="C’est ça"]'), C_('[data-tri="zones"][data-v="Dos"]'), C_('[data-tri="zones"][data-v="Épaules"]'), C_('.qnext')] },
+      { w: 'c', cap: 'Son niveau sur 6 mouvements, en quelques appuis.', acts: [C_('[data-mvl="Pompes"][data-v="Je débute"]'), C_('[data-mvl="Tractions"][data-v="Jamais"]'), C_('[data-mvl="Squat"][data-v="Je débute"]'), C_('[data-mvl="Dips"][data-v="Jamais"]'), C_('[data-mvl="Soulevé de terre"][data-v="Jamais"]'), C_('[data-mvl="Fentes"][data-v="Je débute"]'), C_('.qnext')] },
+      { w: 'c', cap: 'Son matériel, ce qu’elle aime, son sommeil, ses repas.', acts: [C_('[data-one="dur"][data-v="1 h"]'), C_('#oFull'), C_('[data-tri="likes"][data-v="Pompes"]'), C_('.qnext'),
+        ...[['meals', '3'], ['bk', 'Oui'], ['fast', 'Non'], ['hunger', 'Régulière'], ['bed', '23 h'], ['wake', '7 h'], ['rest', 'Bof'], ['first', 'L’entraînement']].map(([k, v]) => C_(`[data-one="${k}"][data-v="${v}"]`)), C_('.qnext')] },
+      { w: 'c', cap: 'Ses photos de départ, guidées. Puis elle envoie tout à Livio.', acts: [C_('[data-oshot="Face"]'), C_('[data-oshot="Profil"]'), C_('[data-oshot="Dos"]'), C_('#oSend')], sync: [{ s: 'l', a: { t: 'set', v: { 'steps.quiz': '7 déc.', quizAt: 5 } } }] },
+      { w: 'l', cap: 'Livio reçoit l’alerte. Il vérifie son Revolut et coche « Payé ».', acts: [C_('[data-lt="today"]'), { t: 'click', sel: '.td[data-id="pay-sofia"] .th', unless: '.td.open[data-id="pay-sofia"]' }, C_('.td[data-id="pay-sofia"] [data-paid]'), { t: 'wait', ms: 500 }], sync: [{ s: 'c', a: { t: 'set', v: { 'steps.paid': '7 déc.' } } }] },
+      { w: 'l', cap: 'L’appli propose sa séance test : son matériel, son niveau, sa douleur. Livio ajuste et enregistre un vocal.', acts: [{ t: 'click', sel: '.td[data-id="test-sofia"] .th', unless: '.td.open[data-id="test-sofia"]' }, C_('.td[data-id="test-sofia"] [data-goarr]'), L_('.ob-test'), C_('#tVoc'), { t: 'wait', ms: 1400 }, C_('#tVoc')] },
+      { w: 'l', cap: 'Il envoie la séance test à Sofia.', acts: [C_('#sendTest')], sync: [{ s: 'c', a: { t: 'set', o: 'home', v: { 'steps.testSent': '7 déc.' } } }] },
+      { w: 'c', cap: 'Sofia reçoit sa séance test : un full body de 45 minutes.', acts: [C_('[data-o="test"]'), L_('.tl2'), C_('[data-o="testfb"]')] },
+      { w: 'c', cap: 'Après la séance, son retour en 3 appuis.', acts: [C_('[data-tfb="feel"][data-v="Kiffé"]'), C_('[data-tfb="liked"]'), C_('[data-tfb="diff"][data-v="Juste bien"]'), C_('#oTestSend')], sync: [{ s: 'l', a: { t: 'set', v: { 'steps.testBack': '8 déc.' } } }] },
+      { w: 'l', cap: 'Son retour arrive. Livio crée son programme à partir de la séance test.', acts: [L_('.back2'), C_('#mkProg')], sync: [{ s: 'c', a: { t: 'set', v: { 'steps.prog': '8 déc.' } } }] },
+      { w: 'c', cap: 'Son programme est prêt. Sofia démarre lundi 21 décembre.', acts: [L_('.prgok'), { t: 'wait', ms: 1200 }] },
+    ] },
+    { id: 'seance', t: 'Une séance d’entraînement', d: 'Il s’entraîne, filme, dit son ressenti' },
+    { id: 'review', t: 'La review de séance', d: 'Timeline, Loom, envoi, le coaché regarde' },
+    { id: 'msg', t: 'Un message WhatsApp', d: 'Question, vocal, tri, réponse' },
+    { id: 'photos', t: 'Les photos du mois', d: 'Rappel, photos, transformation' },
+    { id: 'relance', t: 'Les relances', d: 'Paiement, silence, fin d’accompagnement' },
+  ];
+  const WHO = { c: (f) => f.who || 'Le coaché', l: () => 'Livio' };
+  const filmHtml = () => `<section class="cfm" id="film">
+      <div class="fl-ch">${FILMS.map((f, i) => `<button class="${i === 0 ? 'on' : ''} ${f.steps ? '' : 'soon'}" data-film="${i}" ${f.steps ? '' : 'disabled'}><i>${i + 1}</i><span><b>${f.t}</b><small>${f.steps ? f.d : 'Bientôt'}</small></span></button>`).join('')}</div>
+      <div class="fl-st">
+        <div class="fl-fr c"><span class="fl-lb">L’appli du coaché</span><div class="fl-ph"><div class="fl-in"></div></div></div>
+        <div class="fl-fr l"><span class="fl-lb">L’appli de Livio</span><div class="fl-pc"><div class="fl-bz"><i></i><i></i><i></i></div><div class="fl-in"></div></div></div>
+        <button class="fl-go" id="flGo"><em>${ico.play}</em><b>Lancer le film</b><small>${FILMS[0].t} · ≈ 2 min 30</small></button>
+      </div>
+      <div class="fl-cap"><span class="fl-who" id="flWho"></span><b id="flCap">Les 2 applis tournent pour de vrai. Le côté qui agit s’allume.</b></div>
+      <div class="fl-ctl"><button id="flPlay" aria-label="Lecture">${ico.play}</button><button id="flPrev" aria-label="Étape précédente">«</button><button id="flNext" aria-label="Étape suivante">»</button>
+        <div class="fl-bar" id="flBar">${FILMS[0].steps.map((s, i) => `<button data-fs="${i}" title="${esc(s.cap)}"><i></i></button>`).join('')}</div><span class="fl-n" id="flN">0 / ${FILMS[0].steps.length}</span></div>
+    </section>`;
+  let FL = null;
+  function bindFilm() {
+    const root = $('#film'); if (!root) return;
+    if (FL) FL.stop();
+    const F = { f: FILMS[0], i: 0, playing: false, gen: 0, frames: {}, ready: {}, pend: {}, seq: 0, loaded: false };
+    FL = F;
+    const box = { c: $('.fl-fr.c .fl-in', root), l: $('.fl-fr.l .fl-in', root) };
+    const SZ = { c: [390, 844], l: [1200, 800] };
+    const fit = () => Object.keys(box).forEach((k) => { const fr = F.frames[k]; if (!fr) return; const w = box[k].clientWidth; fr.style.transform = `scale(${w / SZ[k][0]})`; box[k].style.height = (SZ[k][1] * w) / SZ[k][0] + 'px'; });
+    const onMsg = (e) => { const d = e.data; if (!d || d.cine !== 1) return; const k = Object.keys(F.frames).find((x) => F.frames[x].contentWindow === e.source); if (!k) return;
+      if (d.ready) { F.ready[k] = true; (F.onReady || (() => {}))(); }
+      if (d.ok && F.pend[d.ok]) { F.pend[d.ok](d.err); delete F.pend[d.ok]; } };
+    addEventListener('message', onMsg); addEventListener('resize', fit);
+    F.stop = () => { F.gen++; removeEventListener('message', onMsg); removeEventListener('resize', fit); };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const ABORT = {};
+    const guard = (g) => { if (g !== F.gen) throw ABORT; };
+    const load = () => new Promise((res) => {
+      F.ready = {}; F.onReady = () => { if (F.ready.c && F.ready.l) res(); };
+      const base = location.pathname;
+      ['c', 'l'].forEach((k) => { if (F.frames[k]) F.frames[k].remove(); const fr = document.createElement('iframe');
+        fr.setAttribute('tabindex', '-1'); fr.title = k === 'c' ? 'Appli du coaché' : 'Appli de Livio';
+        fr.style.width = SZ[k][0] + 'px'; fr.style.height = SZ[k][1] + 'px'; fr.src = `${base}?cine=${k}&pre=${F.f.id}`; box[k].appendChild(fr); F.frames[k] = fr; });
+      fit(); root.classList.add('live');
+    });
+    const send = (k, a, fast) => new Promise((res) => { const id = 'm' + ++F.seq; F.pend[id] = (err) => { if (err) console.warn('Cinématique', err); res(); };
+      F.frames[k].contentWindow.postMessage({ cine: 1, id, a, fast }, '*'); setTimeout(() => { if (F.pend[id]) { delete F.pend[id]; res(); } }, 9000); });
+    const show = (i, done) => { const s = F.f.steps[i]; setTimeout(fit, 30);
+      root.dataset.w = s ? s.w : ''; $('#flWho', root).textContent = s ? (s.w === 'c' ? `Côté ${WHO.c(F.f)}` : 'Côté Livio') : '';
+      $('#flCap', root).textContent = s ? s.cap : 'Fin du film. Rejoue-le ou choisis une étape.';
+      $$('#flBar button', root).forEach((b, j) => { b.classList.toggle('dn', j < (done ? i + 1 : i)); b.classList.toggle('on', j === i && !done); });
+      $('#flN', root).textContent = `${Math.min(i + 1, F.f.steps.length)} / ${F.f.steps.length}`; };
+    const setPlay = (p) => { F.playing = p; $('#flPlay', root).innerHTML = p ? ico.pause : ico.play; root.classList.toggle('playing', p); };
+    const holdPlay = async (g) => { while (!F.playing) { await wait(120); guard(g); } };
+    async function runStep(i, fast, g) {
+      const s = F.f.steps[i]; if (!fast) show(i);
+      for (const a of s.acts) { if (!fast) await holdPlay(g); guard(g); await send(s.w, a, fast); guard(g); }
+      for (const x of s.sync || []) { await send(x.s, x.a, fast); guard(g); }
+    }
+    async function from(k, autoplay) {
+      const g = ++F.gen; F.i = k;
+      try {
+        root.classList.add('busy'); await load(); guard(g); await wait(250);
+        for (let j = 0; j < k; j++) { await runStep(j, true, g); }
+        root.classList.remove('busy'); setPlay(autoplay);
+        for (let j = k; j < F.f.steps.length; j++) { F.i = j; await runStep(j, false, g); show(j, true); await wait(Math.min(2600, 900 + F.f.steps[j].cap.length * 18)); await holdPlay(g); }
+        F.i = F.f.steps.length; show(F.i); setPlay(false); F.over = true;
+      } catch (e) { if (e !== ABORT) console.warn(e); }
+    }
+    $('#flGo', root).onclick = () => { root.classList.add('started'); from(0, true); };
+    $('#flPlay', root).onclick = () => { if (!root.classList.contains('started')) return $('#flGo', root).click(); if (F.over) { F.over = false; return from(0, true); } setPlay(!F.playing); };
+    $('#flNext', root).onclick = () => { if (!root.classList.contains('started')) return; F.over = false; from(Math.min(F.i + 1, F.f.steps.length - 1), F.playing); };
+    $('#flPrev', root).onclick = () => { if (!root.classList.contains('started')) return; F.over = false; from(Math.max(F.i - 1, 0), F.playing); };
+    $$('#flBar [data-fs]', root).forEach((b) => (b.onclick = () => { root.classList.add('started'); F.over = false; from(+b.dataset.fs, true); }));
+  }
+
   /* ---------- Fonctionnement : le workflow documenté ---------- */
   function renderDoc() {
     const LANES = { c: 'Le coaché', a: 'L’appli', l: 'Livio' };
@@ -2380,6 +2499,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     $('#doc').innerHTML = `<div class="wrap doc">
       <section class="hello"><h1>Comment ça marche.</h1>
         <p>Un seul outil. Le coaché s’entraîne, l’appli range, Livio répond. WhatsApp reste le fil de discussion.</p></section>
+      ${CINE ? '' : `<h2 class="dh">Le coaching en film</h2><p class="swn" style="margin:-4px 0 12px">Les 2 applis tournent pour de vrai, côte à côte. Le côté qui agit s’allume. Mets sur pause quand tu veux.</p>${filmHtml()}`}
       <h2 class="dh">Ce qui est automatique, et ce qui ne l’est pas</h2>
       <p class="swn" style="margin:-4px 0 12px">Comme si l’outil tournait demain. En haut de l’écran, « Automatique ou à la main ? » montre chaque cas dans la maquette.</p>
       <div class="auto4">${[
@@ -2471,6 +2591,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         <p class="muted sm">Chaque exercice a sa version calisthénie et sa version salle. Exemple pour les biceps : pelican curl aux anneaux, ou curl incliné sur banc, coudes derrière le buste.</p>
         <p class="muted sm">Les coachés retrouvent les exercices de leur séance A, B ou C en 1 appui, ou cherchent un nom dans toute la bibliothèque : la démo de Livio, ses conseils, les 2 versions.</p></div>
     </div>`;
+    if (!CINE) bindFilm();
   }
 
   /* ---------- Automatique ou à la main ? ---------- */
@@ -2489,7 +2610,45 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   addEventListener('resize', setPill);
   document.fonts && document.fonts.ready.then(setPill);
 
+  /* ---------- Cinématiques : chaque appli se laisse piloter ---------- */
+  const QS = new URLSearchParams(location.search), CINE = QS.get('cine');
+  if (CINE) {
+    document.body.classList.add('cine', 'cine-' + CINE);
+    if (QS.get('pre') === 'arr') {
+      const S = ARR.sofia;
+      if (CINE === 'l') { NOTES0 = S.notes; delete ARR.sofia; ltab = 'today'; }
+      else { Object.assign(S.steps, { linkSent: '7 déc.', contract: null, payLink: '7 déc.', paid: null, quiz: null, testSent: null, testBack: null, prog: null }); S.quizAt = 0; S.payClaimed = false; S.revOpened = false; S.payAge = 0; cWho = 'sofia'; oScreen = 'home'; }
+    }
+  }
   renderCoach(); renderClient(); renderDoc(); setPill();
+  if (CINE) {
+    if (CINE === 'c') $('[data-v="client"]', sw).click();
+    const cur = document.createElement('div'); cur.className = 'cicur'; document.body.appendChild(cur);
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const vis = (sel) => [...document.querySelectorAll(sel)].find((e) => e.offsetParent !== null || e.getClientRects().length);
+    const find = async (sel) => { for (let i = 0; i < 40; i++) { const e = vis(sel); if (e) return e; await wait(100); } throw new Error('introuvable : ' + sel); };
+    const reRender = () => (CINE === 'l' ? renderCoach() : renderClient());
+    async function point(el, fast) {
+      const bh = fast ? 'auto' : 'smooth'; let moved = false;
+      for (let q = el.parentElement; q && q !== document.body && q !== document.documentElement; q = q.parentElement) {
+        const o = getComputedStyle(q).overflowY; if (!/(auto|scroll)/.test(o) || q.scrollHeight <= q.clientHeight + 2) continue;
+        const r = el.getBoundingClientRect(), qr = q.getBoundingClientRect(); if (r.top < qr.top + 40 || r.bottom > qr.bottom - 40) { q.scrollBy({ top: r.top - qr.top - (qr.height - r.height) / 2, behavior: bh }); moved = true; } break; }
+      { const r = el.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 60) { scrollBy({ top: r.top - innerHeight / 2 + r.height / 2, behavior: bh }); moved = true; } }
+      if (moved && !fast) await wait(420);
+      const r = el.getBoundingClientRect(); cur.classList.add('on');
+      cur.style.transform = `translate(${r.left + Math.min(r.width / 2, 60)}px,${r.top + r.height / 2}px)`; if (!fast) await wait(620);
+    }
+    async function act(a, fast) {
+      if (a.t === 'set') { if (a.o) oScreen = a.o; const o = ARR[a.who || 'sofia']; Object.entries(a.v).forEach(([k, v]) => { if (k.startsWith('steps.')) o.steps[k.slice(6)] = v; else o[k] = v; }); reRender(); return; }
+      if (a.t === 'wait') { if (!fast) await wait(a.ms); return; }
+      if (a.unless && vis(a.unless)) return;
+      const el = await find(a.sel); await point(el, fast);
+      if (a.t === 'click') { cur.classList.add('tap'); if (!fast) await wait(160); el.click(); await wait(fast ? 40 : 140); cur.classList.remove('tap'); }
+    }
+    addEventListener('message', async (e) => { const d = e.data; if (!d || d.cine !== 1 || !d.a) return;
+      try { await act(d.a, d.fast); parent.postMessage({ cine: 1, ok: d.id }, '*'); } catch (err) { parent.postMessage({ cine: 1, ok: d.id, err: String(err.message || err) }, '*'); } });
+    parent.postMessage({ cine: 1, ready: CINE }, '*');
+  }
   const start = Object.keys(HASH).find((k) => HASH[k] === location.hash && k !== 'coach');
   if (start) $(`[data-v="${start}"]`, sw).click();
 })();
