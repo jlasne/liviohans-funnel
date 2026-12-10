@@ -329,7 +329,7 @@
   }
   function todoBody(t) {
     const p = t.p;
-    if (t.type === 'pay') return `${stepper(p)}<p class="muted sm" data-auto="m">${p.payClaimed ? `${p.name} a appuyé sur « J’ai payé ». ` : ''}Compte Revolut perso : regarde ton appli Revolut. Avec un compte Business, cette case se cochera toute seule.</p>
+    if (t.type === 'pay') return `${stepper(p)}<p class="muted sm" data-auto="m">${p.payClaimed ? `${p.name} a appuyé sur « C’est fait, j’ai payé ». ` : ''}Compte Revolut perso : regarde ton appli Revolut. Avec un compte Business, cette case se cochera toute seule.</p>
       <div class="acts" style="margin-top:10px"><button class="btn dark" data-paid="${p.id}">${ico.check}Oui, ${p.price} reçus</button><button class="btn" data-goarr="${p.id}">Voir sa fiche</button></div>
       ${p.payNudged ? '<p class="muted sm" style="margin-top:10px">Message envoyé aujourd’hui.</p>' : `<details class="vocal"><summary>Pas encore reçu ? Lui écrire</summary><div class="reply"><textarea class="nmsg">Hey ${p.name} ! Petit point paiement : le lien Revolut est juste au-dessus dans notre discussion. Dis-moi si quelque chose bloque.</textarea><button class="btn dark wa2" data-nudge="${t.id}">${ico.wa}Envoyer sur WhatsApp</button></div></details>`}`;
     if (t.type === 'test') { const A = p.A, pn = painOf(A); return `<dl class="kv"><dt>Objectif</dt><dd>${esc(goalTxt(A))}</dd><dt>Matériel</dt><dd>${esc(eqTxt(A))}</dd>${pn ? `<dt>À surveiller</dt><dd class="warn">${esc(pn)}</dd>` : ''}</dl>
@@ -1102,7 +1102,7 @@ Accord : accompagnement 12 semaines, 390 €, démarrage lundi 21 décembre.`,
     if (!s.linkSent) next = `<b>Envoie son lien à ${a.name}.</b><p>1 message WhatsApp : son contrat, le paiement Revolut et son questionnaire déjà pré-rempli.</p>
       <div class="acts"><button class="btn dark wa2" id="sendLink">${ico.wa}Envoyer le lien sur WhatsApp</button></div>`;
     else if (!s.contract) next = `<b>Lien envoyé le ${s.linkSent}</b><p>${a.name} accepte son contrat, paie et remplit son questionnaire. Tu reçois une alerte à chaque étape.</p>`;
-    else if (!s.paid) next = `<b>Vérifie ton Revolut : ${a.price} attendus.</b><p>${a.payClaimed ? `${a.name} a appuyé sur « J’ai payé ».` : `Lien envoyé le ${s.payLink}`} Compte perso : tu coches à la main. Avec Revolut Business, la case se cochera toute seule.</p>
+    else if (!s.paid) next = `<b>Vérifie ton Revolut : ${a.price} attendus.</b><p>${a.payClaimed ? `${a.name} a appuyé sur « C’est fait, j’ai payé ».` : `Lien envoyé le ${s.payLink}`} Compte perso : tu coches à la main. Avec Revolut Business, la case se cochera toute seule.</p>
       <div class="acts"><button class="btn dark" data-paid="${a.id}">${ico.check}Oui, ${a.price} reçus</button></div>`;
     else if (!s.quiz) next = `<b>${a.name} remplit son questionnaire.</b><p>${a.quizAt ? `Étape ${a.quizAt} sur 5.` : 'Pas encore commencé.'} Tu reçois une alerte dès qu’elle l’envoie.</p>`;
     else if (!s.testSent) next = `<b>Ajuste sa séance test, puis envoie-la.</b><p>Proposée à partir de son matériel, de son niveau et de ses douleurs. Change ce que tu veux.</p>
@@ -1216,7 +1216,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       EQK.forEach(([re, n]) => { if (re.test(s)) (eq[l] = eq[l] || []).includes(n) || eq[l].push(n); });
     });
     const sinceT = m(/depuis\s+(\d+\s*(?:ans?|mois))/i), sinceN = parseInt(sinceT, 10) || 0;
-    const h = t.match(/(\d)\s*h(?:\s*(\d{2}))?\b/);
+    const h = t.replace(/^Résumé.*$/m, '').match(/\b(\d)\s*h(?:\s*(\d{2}))?\b/); // l'heure de l'appel, en en-tête, n'est pas une durée
     return {
       name: m(/Participants\s*:\s*Livio,\s*([^\s,\n]+)/i) || m(/^\s*([A-ZÉ][a-zéèëï-]+),\s*\d{2}\s*ans/m),
       age: m(/(\d{2})\s*ans/), job: cap(m(/\d{2}\s*ans,\s*([^.\n]+)/)), phone: '',
@@ -1234,8 +1234,8 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     const { el, close } = modal(`<header class="cmp-h"><div><small>Après le closing</small><b>Nouveau coaché</b></div><button class="x" aria-label="Fermer">×</button></header><div class="nwb"></div>`, 'nwm');
     const B = $('.nwb', el);
     const steps = () => `<ol class="nwst">${['Les notes', 'Vérifier', 'Envoyer'].map((t, i) => `<li class="${['paste', 'check', 'send'].indexOf(step) >= i ? 'on' : ''}"><i>${i + 1}</i>${t}</li>`).join('')}</ol>`;
-    const fill = (k) => (F[k] && (!Array.isArray(F[k]) || F[k].length) ? ' fill' : '');
-    const inp = (k, l, ph = '') => `<label class="nwf${fill(k)}"><span>${l}${F[k] ? '<em>Fathom</em>' : ''}</span><input data-f="${k}" value="${esc(F[k] || '')}" placeholder="${ph}"></label>`;
+    const fromF = (k) => (F.src || []).includes(k), fill = (k) => (fromF(k) ? ' fill' : ''); // vert = vient de Fathom, pas ce que Livio tape
+    const inp = (k, l, ph = '') => `<label class="nwf${fill(k)}"><span>${l}${fromF(k) ? '<em>Fathom</em>' : ''}</span><input data-f="${k}" value="${esc(F[k] || '')}" placeholder="${ph}"></label>`;
     const chips = (k, opts, multi) => `<div class="pick sm">${opts.map((o) => `<button class="${(multi ? F[k].includes(o) : F[k] === o) ? 'on' : ''}" data-fc="${k}" data-m="${multi ? 1 : ''}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
     function draw() {
       if (step === 'paste') B.innerHTML = `${steps()}
@@ -1259,7 +1259,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       else B.innerHTML = `${steps()}
         <p class="okline">${ico.check}La fiche de ${esc(F.name)} est créée.</p>
         <p class="nwp">Envoie-lui son lien. Il contient son contrat, le paiement Revolut et son questionnaire déjà pré-rempli.</p>
-        <textarea id="fMsg" class="nwt sm">Hey ${F.name} ! Trop content de t’avoir avec nous. Voici ton lien pour démarrer : ton contrat, le paiement, et un questionnaire de 10 minutes. On va bien s’amuser !</textarea>
+        <textarea id="fMsg" class="nwt sm">Hey ${F.name} ! Trop content de t’avoir avec nous. Voici ton lien pour démarrer : ton contrat, le paiement et ton questionnaire. 12 minutes en tout. On va bien s’amuser !</textarea>
         <p class="lnkp">${ico.copy}Son lien personnel est ajouté à la fin du message.</p>
         <div class="acts nwa"><button class="btn dark wa2" id="fSend">${ico.wa}Envoyer sur WhatsApp</button><button class="btn" id="fLater">Plus tard</button></div>`;
       bind();
@@ -1279,7 +1279,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       const on = (id, f) => { const b = $('#' + id, el); if (b) b.onclick = f; };
       const n = $('#fNotes', el); if (n) n.oninput = () => (notes = n.value);
       on('fFile', () => toast('Choisis le fichier exporté de Fathom (maquette).'));
-      on('fPre', () => { if (!notes.trim()) { toast('Colle d’abord les notes de l’appel.'); return; } F = parseNotes(notes); step = 'check'; draw(); toast('Fiche pré-remplie depuis les notes Fathom.'); });
+      on('fPre', () => { if (!notes.trim()) { toast('Colle d’abord les notes de l’appel.'); return; } F = parseNotes(notes); F.src = Object.keys(F).filter((k) => F[k] && (!Array.isArray(F[k]) || F[k].length)); step = 'check'; draw(); toast('Fiche pré-remplie depuis les notes Fathom.'); });
       $$('[data-f]', el).forEach((i) => (i.oninput = () => (F[i.dataset.f] = i.value)));
       $$('[data-fc]', el).forEach((b) => (b.onclick = () => { const k = b.dataset.fc, v = b.dataset.v; if (b.dataset.m) { const L = F[k], j = L.indexOf(v); if (j >= 0) L.splice(j, 1); else L.push(v); } else F[k] = F[k] === v ? '' : v; draw(); }));
       on('fCt', () => { ctFile = `contrat-${(F.name || 'coache').toLowerCase()}.pdf`; draw(); });
@@ -1746,8 +1746,8 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   function oTest() {
     const a = ARR.sofia; if (!a.test) a.test = genTest(a);
     return `<div class="top2"><button class="back" data-o="home" aria-label="Retour">${ico.back}</button><div><b>Ta séance test</b><small>Full body · ≈ 45 min</small></div></div>
-      <div class="card"><span class="lbl">Préparée par Livio</span><p class="tl0">Échauffement · 8 min</p>
-        <ol class="tl2">${a.test.map((r) => `<li><span class="tt"><b>${esc(r.n)}</b><small>${esc(r.why)}</small></span><em>${esc(r.sr)}</em></li>`).join('')}</ol>
+      <div class="card"><span class="lbl">Préparée par Livio</span>${a.lvVoice ? `<div class="voice"><img src="/livio/img/livio.jpg" alt=""><button class="play" aria-label="Écouter">${ico.play}</button><div class="wave">${waves(22)}</div><span class="t">${a.lvVoice}</span></div>` : ''}<p class="tl0">Échauffement · 8 min</p>
+        <ol class="tl2">${a.test.map((r) => `<li><span class="tt"><b>${esc(r.n)}</b><small>${esc(r.why.replace(/ par toi$/, ' par Livio'))}</small></span><em>${esc(r.sr)}</em></li>`).join('')}</ol>
         <p class="tl0">Mobilité de fin · 6 min</p></div>
       <p class="muted sm c-note">Chaque exercice arrive avec la démo de Livio et ses 3 consignes.</p>
       <button class="btn dark wide" data-o="testfb">J’ai fini ma séance</button>`;
@@ -2404,25 +2404,80 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   const FILMS = [
     (() => {
       const C_ = (sel) => ({ t: 'click', sel }), L_ = (sel) => ({ t: 'look', sel });
-      return { id: 'arr', t: 'L’arrivée d’un coaché', d: 'Du closing à son programme', who: 'Sofia', dur: '≈ 2 min', steps: [
-            { w: 'l', cap: 'Fin de l’appel de closing. Livio crée la fiche de Sofia et colle les notes Fathom.', acts: [C_('[data-newarr]'), L_('#fNotes'), C_('#fPre')] },
-            { w: 'l', cap: 'L’appli pré-remplit la fiche. Livio vérifie et dépose le contrat rédigé par ChatGPT.', acts: [L_('.nwg'), C_('#fCt'), C_('#fCreate')] },
-            { w: 'l', cap: '1 seul message WhatsApp : son contrat, le paiement et son questionnaire.', acts: [L_('#fMsg'), C_('#fSend')] },
-            { w: 'c', cap: 'Sofia ouvre le lien. Le vocal de Livio l’accueille.', acts: [C_('.play'), { t: 'wait', ms: 900 }, L_('.ost')] },
-            { w: 'c', cap: 'Elle lit et accepte son contrat. 2 minutes.', acts: [C_('[data-o="contract"]'), L_('.kv'), C_('#oAccept')], sync: [{ s: 'l', a: { t: 'set', v: { 'steps.contract': '7 déc.' } } }] },
-            { w: 'c', cap: 'Elle paie avec Revolut, puis appuie sur « J’ai payé ».', acts: [C_('#oRev'), C_('#oPaid')], sync: [{ s: 'l', a: { t: 'set', v: { payClaimed: true } } }] },
-            { w: 'c', cap: 'Son questionnaire : ce qui a été dit à l’appel est déjà rempli. Elle confirme.', acts: [C_('#scr [data-o^="q"]'), L_('.callq'), C_('[data-one="callOk"][data-v="C’est ça"]'), C_('[data-tri="zones"][data-v="Dos"]'), C_('[data-tri="zones"][data-v="Épaules"]'), C_('.qnext')] },
-            { w: 'c', cap: 'Son niveau sur 6 mouvements, en quelques appuis.', acts: [C_('[data-mvl="Pompes"][data-v="Je débute"]'), C_('[data-mvl="Tractions"][data-v="Jamais"]'), C_('[data-mvl="Squat"][data-v="Je débute"]'), C_('[data-mvl="Dips"][data-v="Jamais"]'), C_('[data-mvl="Soulevé de terre"][data-v="Jamais"]'), C_('[data-mvl="Fentes"][data-v="Je débute"]'), C_('.qnext')] },
-            { w: 'c', cap: 'Son matériel, ce qu’elle aime, son sommeil, ses repas.', acts: [C_('[data-one="dur"][data-v="1 h"]'), C_('#oFull'), C_('[data-tri="likes"][data-v="Pompes"]'), C_('.qnext'),
-              ...[['meals', '3'], ['bk', 'Oui'], ['fast', 'Non'], ['hunger', 'Régulière'], ['bed', '23 h'], ['wake', '7 h'], ['rest', 'Bof'], ['first', 'L’entraînement']].map(([k, v]) => C_(`[data-one="${k}"][data-v="${v}"]`)), C_('.qnext')] },
-            { w: 'c', cap: 'Ses photos de départ, guidées. Puis elle envoie tout à Livio.', acts: [C_('[data-oshot="Face"]'), C_('[data-oshot="Profil"]'), C_('[data-oshot="Dos"]'), C_('#oSend')], sync: [{ s: 'l', a: { t: 'set', v: { 'steps.quiz': '7 déc.', quizAt: 5 } } }] },
-            { w: 'l', cap: 'Livio reçoit l’alerte. Il vérifie son Revolut et coche « Payé ».', acts: [C_('[data-lt="today"]'), { t: 'click', sel: '.td[data-id="pay-sofia"] .th', unless: '.td.open[data-id="pay-sofia"]' }, C_('.td[data-id="pay-sofia"] [data-paid]'), { t: 'wait', ms: 500 }], sync: [{ s: 'c', a: { t: 'set', v: { 'steps.paid': '7 déc.' } } }] },
-            { w: 'l', cap: 'L’appli propose sa séance test : son matériel, son niveau, sa douleur. Livio ajuste et enregistre un vocal.', acts: [{ t: 'click', sel: '.td[data-id="test-sofia"] .th', unless: '.td.open[data-id="test-sofia"]' }, C_('.td[data-id="test-sofia"] [data-goarr]'), L_('.ob-test'), C_('#tVoc'), { t: 'wait', ms: 1400 }, C_('#tVoc')] },
-            { w: 'l', cap: 'Il envoie la séance test à Sofia.', acts: [C_('#sendTest')], sync: [{ s: 'c', a: { t: 'set', o: 'home', v: { 'steps.testSent': '7 déc.' } } }] },
-            { w: 'c', cap: 'Sofia reçoit sa séance test : un full body de 45 minutes.', acts: [C_('[data-o="test"]'), L_('.tl2'), C_('[data-o="testfb"]')] },
-            { w: 'c', cap: 'Après la séance, son retour en 3 appuis.', acts: [C_('[data-tfb="feel"][data-v="Kiffé"]'), C_('[data-tfb="liked"]'), C_('[data-tfb="diff"][data-v="Juste bien"]'), C_('#oTestSend')], sync: [{ s: 'l', a: { t: 'set', v: { 'steps.testBack': '8 déc.' } } }] },
-            { w: 'l', cap: 'Son retour arrive. Livio crée son programme à partir de la séance test.', acts: [L_('.back2'), C_('#mkProg')], sync: [{ s: 'c', a: { t: 'set', v: { 'steps.prog': '8 déc.' } } }] },
-            { w: 'c', cap: 'Son programme est prêt. Sofia démarre lundi 21 décembre.', acts: [L_('.prgok'), { t: 'wait', ms: 1200 }] },
+      const W_ = (ms) => ({ t: 'wait', ms }), J_ = (js) => ({ t: 'js', js });
+      const O_ = (id) => ({ t: 'click', sel: `.td[data-id="${id}"] .th`, unless: `.td.open[data-id="${id}"]` });
+      // Le téléphone de Sofia est verrouillé tant que le lien n'est pas arrivé
+      const LOCK = `(() => { if (document.getElementById('lk')) return; const d = document.createElement('div'); d.id = 'lk';
+        d.style.cssText = 'position:fixed;inset:0;z-index:70;background:linear-gradient(170deg,#66735f 0%,#2a3127 100%);color:#f6f1e7;display:flex;flex-direction:column;align-items:center;padding:92px 14px 0;text-align:center';
+        d.innerHTML = '<small style="font-size:15px;opacity:.85">lundi 7 décembre</small><b id="lkT" style="font-family:var(--serif);font-weight:400;font-size:88px;line-height:1;margin-top:4px">18:30</b><div id="lkN" style="width:100%;margin-top:44px"></div>';
+        document.body.appendChild(d); })()`;
+      const NOTIF = `(() => { const t = document.getElementById('lkT'); if (t) t.textContent = '18:35'; const n = document.getElementById('lkN'); if (!n) return;
+        n.innerHTML = '<button id="lkB" style="display:block;width:100%;text-align:left;background:rgba(250,247,241,.94);color:#1f241d;border:0;border-radius:20px;padding:12px 14px;font:inherit;box-shadow:0 8px 24px rgba(0,0,0,.18)">'
+          + '<span style="display:flex;justify-content:space-between;font-size:12px;opacity:.7"><span>● WhatsApp</span><span id="lkW">maintenant</span></span>'
+          + '<b style="display:block;margin-top:4px;font-size:15px">Livio</b>'
+          + '<span style="display:block;font-size:14px;line-height:1.35">Hey Sofia ! Trop content de t’avoir avec nous. Voici ton lien pour démarrer : ton contrat, le paiement et ton questionnaire. 12 minutes en tout.</span></button>';
+        document.getElementById('lkB').onclick = () => document.getElementById('lk').remove(); })()`;
+      // Ce que Livio a validé dans la fiche : Sofia voit exactement la même chose dans son questionnaire
+      const CALL = { call: 'Retrouver de la force et réussir 10 pompes d’affilée.', goals: ['Réussir un mouvement', 'Gagner en force'] };
+      // Les réponses de Sofia, telles que son appli les envoie (copie de ARR.sofia.A côté coaché après l'envoi)
+      const A_SOFIA = {"call":"Retrouver de la force et réussir 10 pompes d’affilée.","callOk":"C’est ça","callFix":"","goals":["Réussir un mouvement","Gagner en force"],"zones":{"Dos":"dev","Épaules":"dev"},"since":"","mv":{"Squat":{"lv":"Je débute","reps":10,"w":"Poids du corps"},"Soulevé de terre":{"lv":"Jamais","reps":8,"w":"Poids du corps"},"Tractions":{"lv":"Jamais","reps":4,"w":"Poids du corps"},"Fentes":{"lv":"Je débute","reps":10,"w":"Poids du corps"},"Dips":{"lv":"Jamais","reps":5,"w":"Poids du corps"},"Pompes":{"lv":"Je débute","reps":8,"w":"Poids du corps"}},"days":"3","dur":"1 h","where":["Salle"],"eq":{"Salle":["Barre de traction","Barres parallèles","Haltères fixes","Barre et disques","Barre EZ","Kettlebells","Médecine ball","Banc plat","Banc inclinable","Rack à squat","Banc à lombaires","Box de saut","Poulie","Presse à cuisses","Smith machine","Leg extension","Leg curl","Tirage vertical","Chaise à abdos","Élastiques","Swiss ball","Rouleau de massage","Tapis","Rameur","Vélo","Tapis de course"]},"eqOther":"","pain":"Oui","painZ":["Dos"],"painTxt":"Bas du dos qui tire au travail, rien de grave selon son kiné.","likes":{"Pompes":"like"},"meals":"3","bk":"Oui","fast":"Non","hunger":"Régulière","diet":[],"bed":"23 h","wake":"7 h","rest":"Bof","first":"L’entraînement","voice":{},"voiceTx":{},"photos":{"Face":true,"Profil":true,"Dos":true},"photosLater":false,"more":"","pre":["goals","pain","days","where"]};
+      const QUIZ_TO_L = J_(`${A_SOFIA ? `Object.assign(ARR.sofia.A, ${JSON.stringify(A_SOFIA)});` : ''} ARR.sofia.steps.quiz = '7 déc.'; ARR.sofia.quizAt = 5; ARR.sofia.test = null; renderCoach();`);
+      // La séance test ajustée par Livio arrive telle quelle chez Sofia
+      const TEST_TO_C = J_(`{ const a = ARR.sofia; a.test = genTest(a); a.test[0] = { n: 'Tirage vertical à la poulie', sr: '3 × 10', why: 'Choisi par toi' }; a.lvVoice = '0:20'; a.steps.testSent = '8 déc.'; oScreen = 'home'; renderClient(); }`);
+      const BACK = { feel: 'Kiffé', liked: 'Pompes', less: 'Rien de particulier', diff: 'Juste bien', word: 'Hâte de la suite !' };
+      return { id: 'arr', t: 'L’arrivée d’un coaché', d: 'Du closing à son programme', who: 'Sofia', dur: '≈ 2 min',
+        init: {
+          l: [J_("NOTES0 = NOTES0.replace('samedi 5 décembre, 11 h', 'lundi 7 décembre, 18 h');")],
+          c: [J_(`Object.assign(ARR.sofia.A, ${JSON.stringify(CALL)}); renderClient();`), J_(LOCK)],
+        },
+        steps: [
+            { w: 'l', cap: 'Lundi 18 h 30 · Fin de l’appel de closing. Livio ouvre « Nouveau coaché » et colle les notes Fathom.',
+              acts: [C_('[data-newarr]'), L_('#fNotes'), W_(900)] },
+            { w: 'l', cap: '1 clic : l’appli remplit sa fiche depuis les notes, en vert. Livio ajoute son numéro et le contrat.',
+              acts: [C_('#fPre'), L_('.nwg'), W_(600), { t: 'type', sel: '[data-f="phone"]', v: '+33 6 48 21 07 93' }, C_('#fCt'), W_(500)] },
+            { w: 'l', cap: '18 h 35 · Fiche créée. 1 seul message WhatsApp part : contrat, paiement, questionnaire. 5 min pour Livio.',
+              acts: [C_('#fCreate'), L_('#fMsg'), W_(700), C_('#fSend'), W_(400)], sync: [{ s: 'c', a: J_(NOTIF) }] },
+            { w: 'c', cap: '18 h 40 · Sofia ouvre le lien. Le vocal de Livio l’accueille, puis 3 étapes : 12 min.',
+              acts: [J_("{ const t = document.getElementById('lkT'), w = document.getElementById('lkW'); if (t) t.textContent = '18:40'; if (w) w.textContent = 'il y a 5 min'; }"), C_('#lkB'), W_(300), C_('.play'), W_(900), L_('.ost')] },
+            { w: 'c', cap: 'Son contrat en 4 lignes : 12 semaines, 390 €, début le 21 décembre. Elle accepte.',
+              acts: [C_('[data-o="contract"]'), L_('.kv'), W_(600), C_('#oAccept'), C_('.top2 .back'), L_('.ost')],
+              sync: [{ s: 'l', a: { t: 'set', v: { 'steps.contract': '7 déc.' } } }] },
+            { w: 'c', cap: 'Elle paie 390 € avec Revolut, puis appuie sur « C’est fait, j’ai payé ». Livio est prévenu.',
+              acts: [C_('[data-o="pay"]'), C_('#oRev'), C_('#oPaid')], sync: [{ s: 'l', a: { t: 'set', v: { payClaimed: true } } }] },
+            { w: 'c', cap: 'Son questionnaire : ce que Livio a noté à l’appel est déjà rempli. Elle confirme et choisit 2 zones.',
+              acts: [C_('#scr [data-o^="q"]'), L_('.callq'), C_('[data-one="callOk"][data-v="C’est ça"]'), C_('[data-tri="zones"][data-v="Dos"]'), C_('[data-tri="zones"][data-v="Épaules"]')] },
+            { w: 'c', cap: 'Son niveau sur 6 mouvements : « Jamais », « Je débute » ou « À l’aise ». 6 appuis.',
+              acts: [C_('.qnext'), C_('[data-mvl="Squat"][data-v="Je débute"]'), C_('[data-mvl="Soulevé de terre"][data-v="Jamais"]'), C_('[data-mvl="Tractions"][data-v="Jamais"]'),
+                C_('[data-mvl="Fentes"][data-v="Je débute"]'), C_('[data-mvl="Dips"][data-v="Jamais"]'), C_('[data-mvl="Pompes"][data-v="Je débute"]')] },
+            { w: 'c', cap: 'Sa salle cochée en 1 appui : 26 équipements. Puis son sommeil et ses repas.',
+              acts: [C_('.qnext'), C_('[data-one="dur"][data-v="1 h"]'), C_('#oFull'), C_('[data-tri="likes"][data-v="Pompes"]'), C_('.qnext'),
+                ...[['meals', '3'], ['bk', 'Oui'], ['fast', 'Non'], ['hunger', 'Régulière'], ['bed', '23 h'], ['wake', '7 h'], ['rest', 'Bof'], ['first', 'L’entraînement']].map(([k, v]) => C_(`[data-one="${k}"][data-v="${v}"]`))] },
+            { w: 'c', cap: '18 h 52 · 3 photos de départ, puis « Envoyer à Livio ». 12 min en tout pour Sofia.',
+              acts: [C_('.qnext'), C_('[data-oshot="Face"]'), C_('[data-oshot="Profil"]'), C_('[data-oshot="Dos"]'), C_('#oSend')], sync: [{ s: 'l', a: QUIZ_TO_L }] },
+            { w: 'l', cap: 'Mardi 8 h 30 · « Aujourd’hui » : Sofia dit avoir payé. Livio vérifie Revolut et coche « 390 € reçus ». 1 min.',
+              acts: [C_('[data-lt="today"]'), O_('pay-sofia'), L_('.td[data-id="pay-sofia"] [data-paid]'), W_(500),
+                J_("{ const t = setInterval(() => { if (ARR.sofia.steps.paid) { clearInterval(t); ARR.sofia.steps.paid = '8 déc.'; renderCoach(); } }, 40); }"),
+                C_('.td[data-id="pay-sofia"] [data-paid]'), W_(700)],
+              sync: [{ s: 'c', a: { t: 'set', v: { 'steps.paid': '8 déc.' } } }] },
+            { w: 'l', cap: 'Sa séance test est déjà proposée : elle part de sa salle, de son niveau et de son dos.',
+              acts: [O_('test-sofia'), C_('.td[data-id="test-sofia"] [data-goarr]'), L_('.ob-test .tl2'), W_(1200)] },
+            { w: 'l', cap: 'Sofia part de 0 traction. Livio met le tirage à la poulie et enregistre un vocal de 20 s.',
+              acts: [C_('[data-tsw="0"]'), { t: 'type', sel: '#exQ', v: 'poulie' }, C_('[data-add][data-n="tirage vertical à la poulie"]'), J_("ARR.sofia.test[0].sr = '3 × 10'; renderCoach();"), W_(500),
+                C_('#tVoc'), W_(1400), C_('#tVoc'), J_("ARR.sofia.lvVoice = '0:20'; renderCoach();"), W_(400)] },
+            { w: 'l', cap: '8 h 38 · Il envoie la séance test à Sofia. 8 min en tout pour Livio.',
+              acts: [C_('#sendTest'), { t: 'set', v: { 'steps.testSent': '8 déc.' } }, W_(600)], sync: [{ s: 'c', a: TEST_TO_C }] },
+            { w: 'c', cap: 'Mardi 18 h · Sofia ouvre sa séance test : 5 exercices, 45 min, et le vocal de Livio.',
+              acts: [C_('[data-o="test"]'), L_('.tl2'), W_(1200)] },
+            { w: 'c', cap: 'Séance finie. Son retour en 3 appuis : « Kiffé », les pompes, « Juste bien ».',
+              acts: [C_('[data-o="testfb"]'), C_('[data-tfb="feel"][data-v="Kiffé"]'), C_('[data-tfb="liked"][data-v="Pompes"]'), C_('[data-tfb="diff"][data-v="Juste bien"]'), C_('#oTestSend')],
+              sync: [{ s: 'l', a: { t: 'set', v: { 'steps.testBack': '8 déc.', back: BACK } } }] },
+            { w: 'l', cap: '18 h 50 · Son retour arrive dans sa fiche : « Kiffé », les pompes en préféré, difficulté juste bien.',
+              acts: [J_('scrollTo(0, 0);'), L_('.back2'), W_(1400)] },
+            { w: 'l', cap: 'Mercredi 8 h 30 · Livio crée son programme depuis la séance test : 3 séances par semaine, 12 semaines.',
+              acts: [C_('#mkProg'), { t: 'set', v: { 'steps.prog': '9 déc.' } }, J_('scrollTo(0, 0);'), W_(600)],
+              sync: [{ s: 'c', a: { t: 'set', v: { 'steps.prog': '9 déc.' } } }] },
+            { w: 'c', cap: 'Sofia voit son programme. Elle démarre lundi 21 décembre, 14 jours après l’appel.',
+              acts: [L_('.prgok'), W_(1500)] },
           ] };
     })(),
     (() => {
