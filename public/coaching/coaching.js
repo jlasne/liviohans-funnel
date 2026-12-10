@@ -2361,7 +2361,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   /* ---------- Cinématiques : les 2 applis côte à côte ---------- */
   const C_ = (sel) => ({ t: 'click', sel }), L_ = (sel) => ({ t: 'look', sel });
   const FILMS = [
-    { id: 'arr', t: 'L’arrivée d’un coaché', d: 'Du closing à son programme', who: 'Sofia', steps: [
+    { id: 'arr', t: 'L’arrivée d’un coaché', d: 'Du closing à son programme', who: 'Sofia', dur: '≈ 2 min', steps: [
       { w: 'l', cap: 'Fin de l’appel de closing. Livio crée la fiche de Sofia et colle les notes Fathom.', acts: [C_('[data-newarr]'), L_('#fNotes'), C_('#fPre')] },
       { w: 'l', cap: 'L’appli pré-remplit la fiche. Livio vérifie et dépose le contrat rédigé par ChatGPT.', acts: [L_('.nwg'), C_('#fCt'), C_('#fCreate')] },
       { w: 'l', cap: '1 seul message WhatsApp : son contrat, le paiement et son questionnaire.', acts: [L_('#fMsg'), C_('#fSend')] },
@@ -2393,7 +2393,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       <div class="fl-st">
         <div class="fl-fr c"><span class="fl-lb">L’appli du coaché</span><div class="fl-ph"><div class="fl-in"></div></div></div>
         <div class="fl-fr l"><span class="fl-lb">L’appli de Livio</span><div class="fl-pc"><div class="fl-bz"><i></i><i></i><i></i></div><div class="fl-in"></div></div></div>
-        <button class="fl-go" id="flGo"><em>${ico.play}</em><b>Lancer le film</b><small>${FILMS[0].t} · ≈ 2 min 30</small></button>
+        <button class="fl-go" id="flGo"><em>${ico.play}</em><b>Lancer le film</b><small>${FILMS[0].t} · ${FILMS[0].dur}</small></button>
       </div>
       <div class="fl-cap"><span class="fl-who" id="flWho"></span><b id="flCap">Les 2 applis tournent pour de vrai. Le côté qui agit s’allume.</b></div>
       <div class="fl-ctl"><button id="flPlay" aria-label="Lecture">${ico.play}</button><button id="flPrev" aria-label="Étape précédente">«</button><button id="flNext" aria-label="Étape suivante">»</button>
@@ -2427,7 +2427,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     const send = (k, a, fast) => new Promise((res) => { const id = 'm' + ++F.seq; F.pend[id] = (err) => { if (err) console.warn('Cinématique', err); res(); };
       F.frames[k].contentWindow.postMessage({ cine: 1, id, a, fast }, '*'); setTimeout(() => { if (F.pend[id]) { delete F.pend[id]; res(); } }, 9000); });
     const show = (i, done) => { const s = F.f.steps[i]; setTimeout(fit, 30);
-      root.dataset.w = s ? s.w : ''; $('#flWho', root).textContent = s ? (s.w === 'c' ? `Côté ${WHO.c(F.f)}` : 'Côté Livio') : '';
+      root.dataset.w = s ? s.w : ''; $('#flWho', root).textContent = s ? (s.w === 'c' ? `Côté ${s.n || WHO.c(F.f)}` : 'Côté Livio') : '';
       $('#flCap', root).textContent = s ? s.cap : 'Fin du film. Rejoue-le ou choisis une étape.';
       $$('#flBar button', root).forEach((b, j) => { b.classList.toggle('dn', j < (done ? i + 1 : i)); b.classList.toggle('on', j === i && !done); });
       $('#flN', root).textContent = `${Math.min(i + 1, F.f.steps.length)} / ${F.f.steps.length}`; };
@@ -2442,6 +2442,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       const g = ++F.gen; F.i = k;
       try {
         root.classList.add('busy'); await load(); guard(g); await wait(250);
+        for (const k2 of ['c', 'l']) for (const a of (F.f.init || {})[k2] || []) { await send(k2, a, true); guard(g); }
         for (let j = 0; j < k; j++) { await runStep(j, true, g); }
         root.classList.remove('busy'); setPlay(autoplay);
         for (let j = k; j < F.f.steps.length; j++) { F.i = j; await runStep(j, false, g); show(j, true); await wait(Math.min(2600, 900 + F.f.steps[j].cap.length * 18)); await holdPlay(g); }
@@ -2452,7 +2453,15 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     $('#flPlay', root).onclick = () => { if (!root.classList.contains('started')) return $('#flGo', root).click(); if (F.over) { F.over = false; return from(0, true); } setPlay(!F.playing); };
     $('#flNext', root).onclick = () => { if (!root.classList.contains('started')) return; F.over = false; from(Math.min(F.i + 1, F.f.steps.length - 1), F.playing); };
     $('#flPrev', root).onclick = () => { if (!root.classList.contains('started')) return; F.over = false; from(Math.max(F.i - 1, 0), F.playing); };
-    $$('#flBar [data-fs]', root).forEach((b) => (b.onclick = () => { root.classList.add('started'); F.over = false; from(+b.dataset.fs, true); }));
+    const bindBar = () => $$('#flBar [data-fs]', root).forEach((b) => (b.onclick = () => { root.classList.add('started'); F.over = false; from(+b.dataset.fs, true); }));
+    bindBar();
+    $$('[data-film]', root).forEach((b) => (b.onclick = () => { const f = FILMS[+b.dataset.film]; if (!f.steps || f === F.f) return;
+      F.gen++; F.f = f; F.i = 0; F.over = false; setPlay(false);
+      $$('[data-film]', root).forEach((x) => x.classList.toggle('on', x === b));
+      $('#flBar', root).innerHTML = f.steps.map((s, i) => `<button data-fs="${i}" title="${esc(s.cap)}"><i></i></button>`).join(''); bindBar();
+      Object.values(F.frames).forEach((fr) => fr.remove()); F.frames = {}; Object.values(box).forEach((x) => (x.style.height = '')); root.classList.remove('live', 'started'); root.dataset.w = '';
+      $('#flGo small', root).textContent = `${f.t} · ${f.dur || '≈ 2 min'}`; $('#flCap', root).textContent = f.d + '.'; $('#flWho', root).textContent = '';
+      $('#flN', root).textContent = `0 / ${f.steps.length}`; }));
   }
 
   /* ---------- Fonctionnement : le workflow documenté ---------- */
@@ -2641,11 +2650,14 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     async function act(a, fast) {
       if (a.t === 'set') { if (a.o) oScreen = a.o; const o = ARR[a.who || 'sofia']; Object.entries(a.v).forEach(([k, v]) => { if (k.startsWith('steps.')) o.steps[k.slice(6)] = v; else o[k] = v; }); reRender(); return; }
       if (a.t === 'wait') { if (!fast) await wait(a.ms); return; }
+      if (a.t === 'js') { eval(a.js); await wait(fast ? 30 : 120); return; } // eslint-disable-line no-eval
+      if (a.t === 'key') { (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: a.key, bubbles: true })); await wait(60); return; }
       if (a.unless && vis(a.unless)) return;
       const el = await find(a.sel); await point(el, fast);
+      if (a.t === 'type') { el.focus(); el.value = ''; for (const ch of fast ? [a.v] : Array.from(a.v)) { el.value += ch; el.dispatchEvent(new Event('input', { bubbles: true })); if (!fast) await wait(28); } if (a.change) el.dispatchEvent(new Event('change', { bubbles: true })); return; }
       if (a.t === 'click') { cur.classList.add('tap'); if (!fast) await wait(160); el.click(); await wait(fast ? 40 : 140); cur.classList.remove('tap'); }
     }
-    addEventListener('message', async (e) => { const d = e.data; if (!d || d.cine !== 1 || !d.a) return;
+    addEventListener('message', async (e) => { const d = e.data; if (!d || d.cine !== 1 || !d.a || e.source !== parent || e.origin !== location.origin) return;
       try { await act(d.a, d.fast); parent.postMessage({ cine: 1, ok: d.id }, '*'); } catch (err) { parent.postMessage({ cine: 1, ok: d.id, err: String(err.message || err) }, '*'); } });
     parent.postMessage({ cine: 1, ready: CINE }, '*');
   }
