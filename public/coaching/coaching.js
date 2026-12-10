@@ -1517,7 +1517,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   /* Livio : la review, guidée. 1 module à l'écran : sa vidéo, la timeline, Loom par-dessus, le lien. Puis le suivant. */
   function openReview(pid) {
     const r = REV[pid], p = byId[pid];
-    let cur = Math.max(0, r.mods.findIndex((m) => !m.rec)), end = false, lib = null;
+    let cur = Math.max(0, r.mods.findIndex((m) => !m.rec)), end = false, lib = null, stage = 'tl', pick = false, pq = '';
     const el = document.createElement('div'); el.className = 'cmp-ov lbx-ov wz'; el.id = 'rvWz';
     document.body.appendChild(el); document.body.style.overflow = 'hidden'; requestAnimationFrame(() => el.classList.add('on'));
     const total = () => r.mods.reduce((n, m) => n + modDur(m), 0);
@@ -1527,14 +1527,18 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       <button class="${end ? 'on' : ''} wzfin" data-wzend title="Vérifier et envoyer">${ico.check}</button></nav>`;
     const head = () => { const m = r.mods[cur];
       return `<header class="cmp-h wzh"><div><small>Review de ${p.name} · module ${cur + 1} sur ${r.mods.length}</small><b>${esc(m.title || KIND[m.kind])}</b></div>${dots()}<button class="x" aria-label="Fermer">×</button></header>`; };
+    const STEPS = ['Regarde sa vidéo', 'Lance Loom, parle par-dessus', 'Dépose ton lien', 'Complète le module'];
+    const steps = () => { const m = r.mods[cur], on = stage === 'fin' ? 3 : m.rec ? 3 : 0;
+      return `<p class="wzt">${STEPS.map((s, i) => `<span class="${stage === 'fin' && i < 3 ? 'dn' : ''} ${i === on || (stage === 'tl' && !m.rec && i < 3) ? 'on' : ''}"><b>${stage === 'fin' && i < 3 ? ico.check : i + 1}</b>${s}</span>`).join('')}</p>`; };
     const foot = () => { const m = r.mods[cur], last = cur === r.mods.length - 1;
-      return `<footer class="wzf"><p class="wzt"><b>1</b>Regarde sa vidéo <b>2</b>Lance Loom, parle par-dessus <b>3</b>Dépose ton lien</p>
+      if (stage === 'fin') return `<footer class="wzf">${steps()}<span class="wzl"></span><button class="btn dark" id="wzN">${last ? 'Vérifier et envoyer' : 'Module suivant'}</button></footer>`;
+      return `<footer class="wzf">${steps()}
         <span class="wzl ${m.rec ? 'ok' : ''}">${m.rec ? `${ico.check}<b>Loom ajouté</b><button class="lnk" id="wzRe">Changer</button>` : `<input id="wzL" type="url" placeholder="Dépose ton lien Loom ici" autocomplete="off">`}</span>
-        <button class="btn dark" id="wzN" ${m.rec ? '' : 'disabled'}>${last ? 'Vérifier et envoyer' : 'Module suivant'}</button></footer>`; };
-    const go = (i) => { if (lib) lib.destroy(); lib = null; end = i === 'end'; if (!end) cur = i; draw(); };
-    const setLoom = (v) => { const m = r.mods[cur]; v = (v || '').trim(); if (!v) return;
+        <button class="btn dark" id="wzN" ${m.rec ? '' : 'disabled'}>Compléter le module</button></footer>`; };
+    const go = (i) => { if (lib) lib.destroy(); lib = null; end = i === 'end'; pick = false; pq = ''; if (!end) { cur = i; stage = r.mods[i].rec ? 'fin' : 'tl'; } draw(); };
+    const setLoom = (v) => { const m = r.mods[cur]; v = (v || '').trim(); if (!v || m.rec) return;
       if (!/loom\.com\//.test(v)) { toast('Dépose un lien loom.com.'); return; }
-      m.loom = v.replace(/^https?:\/\/(www\.)?/, ''); m.rec = m.est; if (!m.keep) m.keep = m.ai; lib = null; draw(); };
+      m.loom = v.replace(/^https?:\/\/(www\.)?/, ''); m.rec = m.est; if (lib) lib.destroy(); lib = null; stage = 'fin'; draw(); };
     const bindNav = () => { $('.x', el).onclick = close;
       $$('[data-wzi]', el).forEach((b) => (b.onclick = () => go(+b.dataset.wzi)));
       const e = $('[data-wzend]', el); if (e) e.onclick = () => go('end'); };
@@ -1544,19 +1548,50 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         const F = $('.wzf', el); F.ondragover = (e) => { e.preventDefault(); F.classList.add('ov'); }; F.ondragleave = () => F.classList.remove('ov');
         F.ondrop = (e) => { e.preventDefault(); F.classList.remove('ov'); setLoom(e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain')); }; }
       const re = $('#wzRe', el); if (re) re.onclick = () => { r.mods[cur].rec = 0; lib = null; draw(); };
-      const n = $('#wzN', el); if (n) n.onclick = () => go(cur < r.mods.length - 1 ? cur + 1 : 'end'); }
+      const n = $('#wzN', el); if (n) n.onclick = () => { if (lib) lib.destroy(); lib = null; stage = 'fin'; draw(); }; }
+    // Étape 4 : le module complet (titre, commentaire, ressources), tout est prérempli, tout est modifiable
+    const RES = () => [...LIB.map((x) => ['ex', x.n]), ...SCHOOL.flatMap((s) => s.L.map((l, i) => ['les', s.id + '-' + i]))];
+    const resRow = (a, i) => `<div class="wzres"><span class="bkt ${a[0]}">${a[0] === 'ex' ? fig : ico.play}</span><span class="tt"><b>${esc(attName(a))}</b><small>${attLbl(a)}</small></span><button class="x" data-wzrx="${i}" aria-label="Retirer">×</button></div>`;
+    const pickList = (m) => { const q = pq.trim().toLowerCase(), has = new Set(m.att.map((a) => a.join('|')));
+      const L = RES().filter((a) => !has.has(a.join('|')) && (!q || attName(a).toLowerCase().includes(q))).slice(0, 30);
+      return L.length ? L.map((a) => `<button class="wzpi" data-wzra="${esc(a.join('|'))}"><span class="bkt ${a[0]}">${a[0] === 'ex' ? fig : ico.play}</span><span class="tt"><b>${esc(attName(a))}</b><small>${attLbl(a)}</small></span><em>+</em></button>`).join('') : '<p class="muted sm">Rien trouvé.</p>'; };
+    function finView() { const m = r.mods[cur];
+      if (!m.done4) { m.done4 = true; if (!m.keep) m.keep = m.ai; if (!m.att.length) m.att = m.sug.map((a) => a.slice()); }
+      el.innerHTML = `<div class="cmp lbx wzc">${head()}<div class="wzcb">
+        <aside class="wzlm"><div class="wzth vw">${modMedia(m, p, true)}<span class="lmk lmb">Loom</span><i class="wzpl">${ico.play}</i></div>
+          <p><b>${ico.check} Ton Loom</b><span>${fmtD(m.rec)} · ${esc(m.loom || 'loom.com')}</span></p>
+          <div class="wzla"><button class="lnk" id="wzRe">Changer le lien</button><button class="lnk" id="wzTl">Revoir la timeline</button></div></aside>
+        <section class="wzfm">
+          <label class="wzlb"><span>Titre du module</span><input id="wzT" value="${esc(m.title)}" placeholder="${KIND[m.kind]}"></label>
+          <label class="wzlb"><span>Ton commentaire <small>· optionnel</small></span><textarea id="wzC" rows="3" placeholder="1 ou 2 phrases que ${p.name} lit sous ta vidéo">${esc(m.keep)}</textarea></label>
+          <div class="wzlb"><span>Ressources <small>· optionnel, ${p.name} les ouvre sous ta vidéo</small></span>
+            <div class="wzrl">${m.att.map(resRow).join('') || `<p class="muted sm">Aucune ressource.</p>`}</div>
+            ${pick ? `<div class="wzpk"><input id="wzQ" placeholder="Cherche un exercice ou une leçon" value="${esc(pq)}" autocomplete="off"><div class="wzpls">${pickList(m)}</div></div>`
+              : `<button class="pladd wzadd" id="wzAdd">+ Ajouter un exercice ou une leçon</button>`}</div>
+        </section></div>${foot()}</div>`;
+      bindNav();
+      $('#wzT', el).oninput = (e) => { m.title = e.target.value; const b = $('.wzh b', el); if (b) b.textContent = m.title || KIND[m.kind]; };
+      $('#wzC', el).oninput = (e) => (m.keep = e.target.value);
+      $('#wzRe', el).onclick = () => { m.rec = 0; m.loom = ''; stage = 'tl'; draw(); };
+      $('#wzTl', el).onclick = () => { stage = 'tl'; draw(); };
+      $$('[data-wzrx]', el).forEach((b) => (b.onclick = () => { m.att.splice(+b.dataset.wzrx, 1); draw(); }));
+      const add = $('#wzAdd', el); if (add) add.onclick = () => { pick = true; draw(); const q = $('#wzQ', el); if (q) q.focus(); };
+      const bindPick = () => $$('[data-wzra]', el).forEach((b) => (b.onclick = () => { m.att.push(b.dataset.wzra.split('|')); pick = false; pq = ''; draw(); }));
+      const q = $('#wzQ', el); if (q) { q.oninput = () => { pq = q.value; $('.wzpls', el).innerHTML = pickList(m); bindPick(); }; q.onkeydown = (e) => { if (e.key === 'Escape') { pick = false; pq = ''; draw(); } }; }
+      bindPick();
+      $('#wzN', el).onclick = () => go(cur < r.mods.length - 1 ? cur + 1 : 'end');
+    }
     function draw() {
+      if (!end && stage === 'fin' && r.mods[cur].rec) { finView(); return; }
       if (!end) { if (lib) lib.destroy(); lib = openLib(pid, null, r.mods[cur], null, { el, head, foot, bind: bindMod }); return; }
       const left = r.mods.length - ready();
       el.innerHTML = `<div class="cmp lbx wze"><header class="cmp-h wzh"><div><small>Review de ${p.name} · ${r.seance}</small><b>Vérifie et envoie</b></div>${dots()}<button class="x" aria-label="Fermer">×</button></header>
         <div class="wzb"><div class="wzlist">${r.mods.map((m, i) => `<div class="wzr ${m.rec ? 'ok' : ''}"><i>${m.rec ? ico.check : i + 1}</i><div class="tt"><b>${esc(m.title || KIND[m.kind])}</b>
-            ${m.rec ? `<input class="wzk" data-wzk="${i}" value="${esc(m.keep || m.ai)}" placeholder="1 phrase à retenir">` : `<button class="lnk" data-wzi="${i}">Loom à déposer</button>`}</div><span class="rvd">${m.rec ? fmtD(m.rec) : ''}</span></div>`).join('')}</div>
-          <p class="muted sm">Sous chaque vidéo, ${p.name} lit ta phrase à retenir. Elle est déjà écrite : change-la si tu veux.</p>
+            ${m.rec ? `<small>${m.keep ? esc(m.keep) : 'Sans commentaire'}</small><small class="wzmeta">Loom ${fmtD(m.rec)}${m.att.length ? ` · ${m.att.length} ressource${m.att.length > 1 ? 's' : ''}` : ''}</small>` : `<small>Loom à déposer</small>`}</div><button class="lnk" data-wzi="${i}">${m.rec ? 'Modifier' : 'Compléter'}</button></div>`).join('')}</div>
           <span class="lbl">Ton mot</span><textarea class="nmsg" id="rvMsg">Hey ${p.name} ! Ta review de la ${r.seance} est prête : ${r.mods.length} modules, ${fmtT(total())}. Regarde-les un par un, quand tu as 2 minutes.</textarea>
           <div class="acts">${left ? `<button class="btn dark" data-wzi="${r.mods.findIndex((m) => !m.rec)}">${left} Loom${left > 1 ? 's' : ''} à déposer</button>` : `<button class="btn dark" id="rvGo">Envoyer à ${p.name}</button>`}</div>
           <p class="lnkp">${ico.check}${p.name} reçoit une notification et ouvre sa review dans l’appli.</p></div></div>`;
       bindNav();
-      $$('[data-wzk]', el).forEach((x) => (x.oninput = () => (r.mods[+x.dataset.wzk].keep = x.value)));
       const g = $('#rvGo', el); if (g) g.onclick = () => { r.sent = '9 déc.'; r.seen = {}; answered.unshift(`Review envoyée · ${p.name}`); close(); toast(`Review envoyée à ${p.name}, dans son appli.`); };
     }
     draw();
@@ -1620,7 +1655,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     return `<div class="rvplay" id="${id}"><div class="rvfr">${modMedia(m, p, true)}<span class="lmk lmb">Loom</span><button class="rvpb" aria-label="Lecture">${ico.play}</button></div><div class="rvpl"><i></i></div></div>`;
   }
   const rvInner = (m, p, id, keep, att) => `${rvPlayer(m, p, id)}<h2 class="lesh">${esc(m.title || 'Sans titre')}</h2>
-      ${keep ? `<div class="card"><span class="lbl">À retenir</span><p class="rvkeep">${esc(keep)}</p></div>` : ''}
+      ${keep ? `<div class="card"><span class="lbl">Le mot de Livio</span><p class="rvkeep">${esc(keep)}</p></div>` : ''}
       ${att.length ? `<div class="card"><span class="lbl">Pour aller plus loin</span>${att.map((a) => `<button class="bkr" ${a[0] === 'ex' ? `data-bex="${esc(a[1])}"` : `data-rvles="${a[1]}"`}><span class="bkt ${a[0]}">${a[0] === 'ex' ? fig : ico.play}</span><span class="tt"><b>${esc(attName(a))}</b><small>${attLbl(a)}</small></span>${ico.chev}</button>`).join('')}</div>` : ''}`;
   function rvMod() {
     const r = rvR(), M = shownMods(r), m = M[rvI], last = rvI === M.length - 1;
