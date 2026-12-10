@@ -1715,3 +1715,4 @@ body.cine-l .cicur::before{left:-14px;top:-14px;width:28px;height:28px}
 .prgok{background:#eef3ea;border-color:#d6e3cd}.prgok b{display:block;font-size:17px;margin:2px 0 4px}.prgok p{margin:0;font-size:14px}
 @media (max-width:820px){.fl-st{grid-template-columns:1fr;padding:18px;gap:18px}.fl-fr.c{width:min(250px,70%);margin:0 auto}
   .cfm.started[data-w="c"] .fl-fr.l,.cfm.started[data-w="l"] .fl-fr.c{display:none}.fl-cap b{font-size:15px}}
+body.cine *{scrollbar-width:none}body.cine ::-webkit-scrollbar{display:none}
