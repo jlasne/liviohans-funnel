@@ -1720,25 +1720,31 @@ body.cine-l .cicur::before{left:-14px;top:-14px;width:28px;height:28px}
 body.cine *{scrollbar-width:none}body.cine ::-webkit-scrollbar{display:none}
 
 /* WhatsApp du coaché (films) */
-.wa{position:absolute;inset:0;display:flex;flex-direction:column;background:#EFEAE2}
-.wa-h{display:flex;align-items:center;gap:10px;padding:50px 16px 12px;background:#008069;color:#fff}
-.wa-h .tt b{display:block;font-size:16px}.wa-h .tt small{font-size:12.5px;color:#fff;opacity:.85}
+.wa{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);padding-bottom:70px}
+.wa-h{display:flex;align-items:center;gap:10px;padding:50px 16px 12px;background:var(--card);color:var(--ink);border-bottom:1px solid var(--line)}
+.wa-h .tt b{display:block;font-size:16px}.wa-h .tt small{font-size:12.5px;color:var(--muted)}
 .wa-av{width:38px;height:38px;border-radius:50%;overflow:hidden;background:#cfd8d4;flex:none}.wa-av img{width:100%;height:100%;object-fit:cover}
-.wa-b{flex:1;overflow-y:auto;padding:12px 12px 8px;display:flex;flex-direction:column;gap:6px}
-.wa-d{align-self:center;background:#fff;color:#54656F;font-size:12px;border-radius:8px;padding:4px 10px;margin:2px 0 6px;box-shadow:0 1px 1px rgba(0,0,0,.06)}
-.wa-m{max-width:80%;align-self:flex-start;background:#fff;border-radius:10px;padding:7px 10px 5px;font-size:15px;line-height:1.38;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.wa-b{flex:1;overflow-y:auto;padding:12px 12px 8px;display:flex;flex-direction:column;gap:6px;scrollbar-width:none}
+.wa-d{align-self:center;color:var(--muted);font-size:12px;padding:4px 10px;margin:2px 0 4px}
+.wa-m{max-width:80%;align-self:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:8px 11px 5px;font-size:15px;line-height:1.38}
 .wa-b .wa-m:last-child{animation:sl .35s var(--ease) both}
-.wa-m.me{align-self:flex-end;background:#D9FDD3}
-.wa-m p{margin:0}.wa-m time{display:block;text-align:right;font-size:11px;color:#667781;margin-top:2px}
-.wa-vn{display:flex;align-items:center;gap:8px;min-width:210px}.wa-vn .play{width:30px;height:30px;border-radius:50%;background:#00A884;display:grid;place-items:center;flex:none}
-.wa-vn .play svg{width:13px;height:13px;fill:#fff;margin-left:2px}.wa-vn .wave{height:24px}.wa-vn .wave i{background:#8FA79A}.wa-vn>span:last-child{font-size:12px;color:#667781}
-.wa-c{display:flex;align-items:center;gap:8px;padding:8px 10px 26px}
-.wa-in{flex:1;background:#fff;border-radius:24px;padding:0 16px;height:46px;display:flex;align-items:center}
-.wa-in input{border:0;outline:0;background:none;font:inherit;font-size:15.5px;width:100%;padding:0}
+.wa-m.me{align-self:flex-end;background:var(--accent-soft);border-color:transparent;border-radius:16px 16px 4px 16px}
+.wa-m p{margin:0}.wa-m time{display:block;text-align:right;font-size:11px;color:var(--muted);margin-top:2px}
+.wa-vn{display:flex;align-items:center;gap:8px;min-width:210px}.wa-vn .play,.wa-vd .play{width:30px;height:30px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none}
+.wa-vn .play svg,.wa-vd .play svg{width:13px;height:13px;fill:#fff;margin-left:2px}.wa-vn .wave{height:24px}.wa-vn .wave i{background:#9C9A8E}.wa-vn>span:last-child{font-size:12px;color:var(--muted)}
+.wa-vd{display:flex;align-items:center;gap:9px;min-width:170px;background:#2b2a26;color:#fff;border-radius:10px;padding:16px 12px;margin:2px 0 4px;font-size:13px}.wa-vd .play{background:rgba(255,255,255,.2)}
+.wa-c{display:flex;align-items:center;gap:7px;padding:8px 10px 10px}
+.wa-in{flex:1;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:0 14px;height:44px;display:flex;align-items:center}
+.wa-in input{border:0;outline:0;background:none;font:inherit;font-size:15px;width:100%;padding:0}
 .wa-rec{display:none;align-items:center;gap:8px;color:#C0392B;font-weight:600}.wa-rec i{width:10px;height:10px;border-radius:50%;background:#E5484D;animation:wv .8s ease-in-out infinite}
 .wa-c.rec input{display:none}.wa-c.rec .wa-rec{display:flex}
-.wa-go{width:46px;height:46px;border-radius:50%;border:0;background:#00A884;display:grid;place-items:center;flex:none;cursor:pointer}
-.wa-go svg{width:20px;height:20px;fill:#fff}
+.wa-go{width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);display:grid;place-items:center;flex:none;cursor:pointer}
+.wa-go svg{width:19px;height:19px;fill:#fff}
+.wa-at{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none;cursor:pointer}.wa-at svg{width:18px;height:18px;fill:var(--ink)}
+/* Notification WhatsApp sur le téléphone du coaché */
+.nwa-b{all:unset;box-sizing:border-box;position:absolute;left:12px;right:12px;top:-130px;z-index:20;display:flex;gap:11px;align-items:center;padding:12px 14px;border-radius:18px;background:rgba(250,248,243,.97);box-shadow:0 10px 30px rgba(0,0,0,.22);cursor:pointer;transition:top .5s cubic-bezier(.2,.8,.2,1);font-size:14px;line-height:1.3;color:var(--ink)}
+.nwa-b.on{top:14px}.nwa-b>span:last-child{display:flex;flex-direction:column;gap:2px}.nwa-b b{font-size:13px}
+.nwa-i{width:36px;height:36px;border-radius:9px;background:#25D366;display:grid;place-items:center;flex:none}.nwa-i svg{width:22px;height:22px;fill:#fff}
 #waSend{display:none}.wa-c.txt #waSend{display:grid}.wa-c.txt #waMic{display:none}
 .vfb{background:#fff;border-radius:12px;padding:9px 12px;margin:0 0 12px}
 .vfb small{display:block;font-size:11.5px;color:var(--muted);margin-bottom:6px}.vfb .feel+small{margin:7px 0 0}
