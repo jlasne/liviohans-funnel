@@ -1482,3 +1482,19 @@ body.show-auto .autolg{display:flex}
 @media (max-width:900px){.vw .rvmd:not(.two) .player.rvp{height:auto}}
 .vw .rvmd:not(.two) .player.rvp,.vw .rvmeal,.vw .rvbil,.vw .rvfree{aspect-ratio:auto;height:min(38vh,340px)}
 @media (max-width:900px){.vw .rvmd:not(.two) .player.rvp,.vw .rvmeal,.vw .rvbil,.vw .rvfree{height:auto;aspect-ratio:16/9}}
+
+/* Ressenti d'après séance */
+.fb .qh{display:block;color:var(--muted);font-size:12.5px;margin:-4px 0 8px}
+.fb .q > b small{font-weight:400;color:var(--muted)}
+.fbm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.fbm .tt{flex:1;min-width:0}.fbm .tt b{display:block;font-size:14px}.fbm .tt small{color:var(--muted);font-size:12px}
+.fbm .fbw{flex-basis:100%}
+.rvfb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 12px;margin-bottom:6px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.rvfb .lbl{margin:0 4px 0 0}
+.fbc{font-size:12.5px;padding:3px 9px;border-radius:999px;background:#f1ece4}
+.fbc.ok{background:#e6efe1}.fbc.warn{background:#f6e7cf}.fbc.pain{background:#f3dcd6}
+.fbc.now{font-weight:600}
+.fbq{font-size:12.5px;color:var(--muted);font-style:italic}
+.vw .rvmd:not(.two) .player.rvp,.vw .rvmeal,.vw .rvbil,.vw .rvfree{height:min(34vh,320px)}
+@media (max-width:900px){.vw .rvmd:not(.two) .player.rvp,.vw .rvmeal,.vw .rvbil,.vw .rvfree{height:auto}}
+.rvfb+.rvstep{margin-top:6px}

@@ -26,7 +26,7 @@
   const TODAY = 'lundi 7 décembre';
   const people = [
     { id: 'camille', name: 'Camille', age: 31, job: 'Infirmière, Bruxelles', col: '#8C7B6B', week: 7, phase: 'Répéter', plan: 3, done: 3, last: 'Hier, 19 h',
-      quote: 'Première traction sans élastique. Je crie encore.', feel: [['Kiffé', 'ok'], ['Aucune douleur', '']], win: 'Première traction stricte',
+      quote: 'Première traction sans élastique. Je crie encore.', feel: [['Kiffé', 'ok'], ['Aucune douleur', ''], ['Rowing : senti dans les bras', 'sable']], win: 'Première traction stricte',
       sig: { tone: 'sable', tag: 'Sommeil', t: 'Nuits courtes : 5\u00a0h\u00a053 en moyenne', d: 'Gardes de nuit cette semaine. 3 nuits sous 5\u00a0h\u00a030.' },
       msg: 'Hey Camille, je vois que les gardes te prennent tes nuits. Cette semaine, 2 séances suffisent. Une sieste de 20 min après la garde, c’est une victoire.',
       mc: 8, ml: 'Dernière il y a 3 h', ph: { k: 'ok', v: 'À jour', d: 'Prochain point dans 1 semaine' }, sl: [6.0, 5.2, 7.5, 5.0, 6.1, 5.4, 6.0] },
@@ -187,7 +187,15 @@
       { kind: 'mob', t: 'Mobilité de fin', d: '6 min', moves: [['Pigeon', '1 min par côté'], ['Suspension passive', '3 × 20 s'], ['Respiration au sol', '1 min']] },
     ],
   };
-  const st = { open: 0, done: {}, sets: {}, filmed: {}, feel: null, pain: null, zone: null, word: '', seanceDone: false, sleep: null, demo: null, seen: {}, up: {} };
+  // Le muscle que l'exercice doit faire travailler : le coaché dit s'il l'a senti là
+  const MUS = { 'Traction australienne': 'le dos', 'Traction stricte': 'le dos', 'Pompes': 'les pectoraux', 'Pike push-up': 'les épaules', 'Squat gobelet': 'les cuisses',
+    'Soulevé de terre roumain': 'l’arrière des cuisses', 'Fente bulgare': 'les fessiers', 'Développé militaire': 'les épaules' };
+  const WHERE = ['Les bras', 'Les épaules', 'Le bas du dos', 'Les genoux', 'Autre'];
+  // Le mini questionnaire d'après séance, tel que Livio le lit avant sa review
+  const FB = { camille: { d: 'mar. 8 déc.', s: 'Séance B', feel: 'Kiffé', diff: 'Juste bien', pain: 'Rien', zone: null,
+    mus: { 'Traction australienne': 'Les bras', 'Traction stricte': 'Oui', 'Pike push-up': 'Oui', 'Fente bulgare': 'Oui' }, word: 'Première traction sans élastique ! Je crie encore.' } };
+  const musOff = (f) => Object.entries(f.mus).filter(([, v]) => v !== 'Oui');
+  const st = { open: 0, done: {}, sets: {}, filmed: {}, feel: null, pain: null, zone: null, word: '', diff: null, mus: {}, seanceDone: false, sleep: null, demo: null, seen: {}, up: {} };
 
   /* ---------- Outils ---------- */
   const toast = (t) => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.k); toast.k = setTimeout(() => el.classList.remove('on'), 2600); };
@@ -1470,6 +1478,14 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
           <i class="phd" id="tlPh" style="left:${phx}px"></i></div></div></section>`;
     }
     const stopPlay = () => { if (playK) { clearInterval(playK); playK = null; } };
+    const fbRow = (m) => { const f = FB[pid]; if (!f) return '';
+      const tone = (v, ok) => (v === ok ? '' : ' warn');
+      const mv = m.kind === 'ex' && f.mus[m.ex] ? f.mus[m.ex] : null;
+      return `<div class="rvfb"><span class="lbl">Son ressenti · ${f.d}</span>
+        ${mv ? `<span class="fbc now${mv === 'Oui' ? '' : ' warn'}">Ce module : ${mv === 'Oui' ? `senti dans ${MUS[m.ex] || 'le bon muscle'}` : `senti dans ${mv.toLowerCase()}, au lieu d${(MUS[m.ex] || 'le muscle visé').replace(/^le /, 'u ').replace(/^les /, 'es ').replace(/^l’/, 'e l’')}`}</span>` : ''}
+        <span class="fbc${f.feel === 'Kiffé' ? ' ok' : tone(f.feel, 'Ça va')}">${esc(f.feel)}</span><span class="fbc${tone(f.diff, 'Juste bien')}">${esc(f.diff || '?')}</span>
+        <span class="fbc${f.pain === 'Rien' ? '' : ' pain'}">${f.pain === 'Rien' ? 'Aucune douleur' : `${esc(f.zone || 'Douleur')} · ${esc(f.pain.toLowerCase())}`}</span>
+        ${f.word ? `<span class="fbq">« ${esc(f.word)} »</span>` : ''}</div>`; };
     const step = (n, t, s) => `<div class="rvstep"><i>${n}</i><span class="tt"><b>${t}</b><small>${s}</small></span></div>`;
     const LOOM = ['Ouvre Loom : « Écran + caméra ».', 'Survole ta timeline, montre avec ta souris, parle.', 'Arrête Loom, colle le lien ici.'];
 
@@ -1488,7 +1504,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
           <textarea class="nmsg" id="rvMsg">Hey ${p.name} ! Ta review de la ${r.seance} est prête : ${r.mods.length} modules, ${fmtT(total())}. Regarde-les un par un, quand tu as 2 minutes. Chaque module = 1 idée.</textarea>
           <p class="lnkp">${ico.check}${p.name} reçoit une notification sur son téléphone et ouvre sa review dans l’appli.</p>
           <div class="acts"><button class="btn dark" id="rvGo">Envoyer à ${p.name}</button><button class="btn" id="rvBack">Revenir aux modules</button></div></div>`
-        : `${step(1, 'Prépare la timeline de ce module', 'Glisse les vidéos utiles, dans l’ordre. Tout est prêt avant de filmer.')}<div class="nle">${binHtml()}${viewer}</div>${tlHtml(m)}
+        : `${fbRow(m)}${step(1, 'Prépare la timeline de ce module', 'Glisse les vidéos utiles, dans l’ordre. Tout est prêt avant de filmer.')}<div class="nle">${binHtml()}${viewer}</div>${tlHtml(m)}
         ${step(2, 'Filme avec Loom', 'Ta tête, ta voix, ta souris. Tu passes d’une vidéo à l’autre et tu commentes.')}
         <div class="rvloomc ${m.rec ? 'ok' : ''}" data-auto="m"><span class="lmk">Loom</span>
           ${m.rec && loomQ === null ? `<span class="tt"><b>Module filmé · ${fmtD(m.rec)}</b><small>${esc(m.loom)}</small></span><button class="lnk" id="rvLoom">Changer le lien</button>`
@@ -2030,12 +2046,18 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
 
   function cFeedback() {
     const pick = (key, opts) => opts.map((o) => `<button class="${st[key] === o ? 'on' : ''}" data-pick="${key}">${o}</button>`).join('');
-    return `<div class="top2"><button class="back" data-go="session" aria-label="Retour">${ico.back}</button><div><b>Séance A</b><small>20 secondes, et c’est envoyé</small></div></div>
-      <div class="fb"><h2>Comment c’était ?</h2><p class="muted">Ton ressenti aide Livio à ajuster la semaine.</p>
-        <div class="q"><b>Le plaisir</b><div class="pick">${pick('feel', ['Kiffé', 'Ça va', 'Dur aujourd’hui'])}</div></div>
-        <div class="q"><b>Une douleur ?</b><div class="pick">${pick('pain', ['Rien', 'Une gêne', 'Ça fait mal'])}</div>
+    const EX = session.blocks.filter((x) => x.kind === 'ex');
+    const row = (x) => { const v = st.mus[x.t] || 'Oui';
+      return `<div class="fbm"><span class="tt"><b>${esc(x.t)}</b><small>Visé : ${MUS[x.t] || 'le bon muscle'}</small></span><div class="pick sm">${['Oui', 'Ailleurs'].map((o) => `<button class="${(o === 'Oui' ? v === 'Oui' : v !== 'Oui') ? 'on' : ''}" data-mus="${esc(x.t)}" data-v="${o}">${o}</button>`).join('')}</div>
+        ${v !== 'Oui' ? `<div class="pick sm fbw">${WHERE.map((w) => `<button class="${v === w ? 'on' : ''}" data-mus="${esc(x.t)}" data-v="${w}">${w}</button>`).join('')}</div>` : ''}</div>`; };
+    return `<div class="top2"><button class="back" data-go="session" aria-label="Retour">${ico.back}</button><div><b>Séance A</b><small>4 questions · 30 secondes</small></div></div>
+      <div class="fb"><h2>Comment c’était ?</h2><p class="muted">Livio lit tes réponses avant de préparer ta review.</p>
+        <div class="q"><b>1. Le plaisir</b><div class="pick">${pick('feel', ['Kiffé', 'Ça va', 'Dur aujourd’hui'])}</div></div>
+        <div class="q"><b>2. Tu as senti les bons muscles ?</b><small class="qh">Oui pour tout ? Rien à toucher.</small>${EX.map(row).join('')}</div>
+        <div class="q"><b>3. La difficulté</b><div class="pick">${pick('diff', ['Trop facile', 'Juste bien', 'Trop dur'])}</div></div>
+        <div class="q"><b>4. Une douleur ?</b><div class="pick">${pick('pain', ['Rien', 'Une gêne', 'Ça fait mal'])}</div>
           <div class="pick zones ${st.pain && st.pain !== 'Rien' ? 'on' : ''}">${pick('zone', ['Épaule', 'Coude', 'Dos', 'Hanche', 'Genou', 'Autre'])}</div></div>
-        <div class="q"><b>Un mot pour Livio</b><textarea id="word" placeholder="Ce que tu as senti, une question…">${esc(st.word)}</textarea></div>
+        <div class="q"><b>Un mot pour Livio <small>si tu veux</small></b><textarea id="word" placeholder="Ce que tu as senti, une question…">${esc(st.word)}</textarea></div>
         <button class="btn dark wide" id="sendFb" style="margin-top:20px">Envoyer à Livio</button></div>`;
   }
 
@@ -2090,6 +2112,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         keep(); toast('Vidéo envoyée. Elle arrive chez Livio.');
       }, 1700);
     }));
+    $$('#client [data-mus]').forEach((b) => (b.onclick = () => { st.word = ($('#word') || {}).value || st.word; const k = b.dataset.mus, v = b.dataset.v; st.mus[k] = v === 'Ailleurs' ? (st.mus[k] && st.mus[k] !== 'Oui' ? st.mus[k] : 'Autre') : v; keep(); }));
     $$('#client [data-pick]').forEach((b) => (b.onclick = () => { const k = b.dataset.pick; st.word = ($('#word') || {}).value || st.word; st[k] = st[k] === b.textContent ? null : b.textContent; keep(); }));
     $$('#client [data-lesson]').forEach((b) => (b.onclick = () => { st.lesson = b.dataset.lesson; go('lesson'); }));
     const ld = $('#lesDone'); if (ld) ld.onclick = () => { if (!tSeen.has(st.lesson)) { tSeen.add(st.lesson); seen[st.lesson] = (seen[st.lesson] || 0) + 1; toast('Leçon vue. Livio le voit aussi.'); } go('learn'); };
@@ -2122,7 +2145,10 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       st.seanceDone = true;
       const t = byId.thomas; t.done = 3; t.last = 'À l’instant';
       t.quote = st.word || (st.feel === 'Kiffé' ? 'Séance A faite, j’ai kiffé.' : 'Séance A faite.');
-      t.feel = [[st.feel, st.feel === 'Kiffé' ? 'ok' : st.feel === 'Ça va' ? '' : 'sable'], st.pain && st.pain !== 'Rien' ? [`${st.zone || 'Gêne'} · ${st.pain.toLowerCase()}`, 'brume'] : ['Aucune douleur', '']];
+      const off = Object.entries(st.mus).filter(([, v]) => v !== 'Oui');
+      FB.thomas = { d: 'aujourd’hui', s: 'Séance A', feel: st.feel, diff: st.diff, pain: st.pain || 'Rien', zone: st.zone, mus: Object.fromEntries(session.blocks.filter((x) => x.kind === 'ex').map((x) => [x.t, st.mus[x.t] || 'Oui'])), word: st.word };
+      t.feel = [[st.feel, st.feel === 'Kiffé' ? 'ok' : st.feel === 'Ça va' ? '' : 'sable'], st.diff && st.diff !== 'Juste bien' ? [st.diff, 'sable'] : null, st.pain && st.pain !== 'Rien' ? [`${st.zone || 'Gêne'} · ${st.pain.toLowerCase()}`, 'brume'] : ['Aucune douleur', ''],
+        ...off.map(([k, v]) => [`${k} : senti ${v === 'Autre' ? 'ailleurs' : 'dans ' + v.toLowerCase()}`, 'sable'])].filter(Boolean);
       if (st.pain === 'Ça fait mal') {
         t.sig = { tone: 'brume', t: `Douleur signalée${st.zone ? ' : ' + st.zone.toLowerCase() : ''}`, d: 'Après la Séance A d’aujourd’hui.' };
         t.msg = 'Hey Thomas, j’ai vu ton retour. Tu peux me dire où ça tire exactement, et sur quel exercice ?';
@@ -2409,13 +2435,14 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         ['Une vidéo envoyée sur WhatsApp', 'L’appli propose l’exercice de la séance du jour. Livio confirme en 1 clic, puis même carte.'],
         ['Une vidéo et son message', '1 seule carte : la vidéo, avec le message à côté.'],
         ['Une question, en texte ou en vocal', 'Carte « Répondre ». Le vocal est transcrit, la question résumée en 1 ligne.'],
+        ['Le ressenti d’après séance', '4 questions en 30 s : plaisir, bons muscles, difficulté, douleur. Livio les voit en haut de chaque module de review.'],
         ['Une douleur, un sommeil court, 7 jours de silence', 'Carte « Prendre des nouvelles », en haut de la liste. Le message est prêt.'],
         ['Un merci, un pouce, « séance faite »', 'Rangé dans « Lu pour toi ». Aucune carte. Livio le lit s’il veut.'],
         ['Livio répond depuis son téléphone', 'L’appli voit la réponse. La carte se ferme toute seule.'],
       ].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></div>
       <h2 class="dh">Les reviews de séance : 1 module = 1 idée</h2>
       <div class="vs">
-        <div class="card"><span class="lbl">Aujourd’hui</span><b>1 longue vidéo, plusieurs écrans.</b><p>Livio jongle entre les vidéos du coaché, les siennes et YouTube. Le coaché reçoit tout d’un bloc et s’y perd.</p></div>
+        <div class="card"><span class="lbl">Aujourd’hui</span><b>1 longue vidéo, plusieurs écrans.</b><p>Avec 5 coachés : 12 h 30 de retours par semaine. Livio réexplique le mouvement, le tempo, sa philosophie. Le coaché reçoit tout d’un bloc et ne retrouve plus un passage.</p></div>
         <div class="card good"><span class="lbl">Avec l’appli</span><b>Des modules courts, à regarder un par un.</b><p>1 module par exercice filmé, plus les repas et un bilan. Chacun a un titre, une durée, 2 min maximum, 1 phrase à retenir. Livio joint une fiche exercice ou une leçon.</p></div>
       </div>
       <div class="card flowt"><ul>${[
