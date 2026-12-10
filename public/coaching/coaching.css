@@ -1761,3 +1761,6 @@ html.fl-lock,html.fl-lock body{overflow:hidden}
 .cfm.fs .fl-fr.c{width:auto;margin:0}
 .cfm.fs .fl-cap{min-height:0;padding:10px 4px 6px}.cfm.fs .fl-cap b{font-size:19px}
 @media (max-width:820px){.cfm.fs{padding:10px}.cfm.fs .fl-st{grid-template-columns:1fr;padding:10px}.cfm.fs .fl-cap b{font-size:15px}.fl-ctl>button.fl-fs span{display:none}.fl-ctl>button.fl-fs{width:36px;padding:0;justify-content:center}}
+.rvsx{position:absolute;right:10px;top:10px;z-index:3;border:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font:600 12px/1 inherit;padding:6px 10px;cursor:pointer}.rvsx.on{background:var(--accent)}
+.rvplay.playing .rvpl i{animation-duration:calc(60s / var(--rvsp, 1))}
+.fl-ctl>button.fl-sp{width:auto;min-width:44px;border-radius:999px;padding:0 10px;font-size:13px;font-weight:600}.fl-ctl>button.fl-sp.on{background:var(--ink);color:#fff;border-color:var(--ink)}

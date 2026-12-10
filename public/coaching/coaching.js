@@ -1417,10 +1417,12 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   /* L'onglet à partager dans Loom : Livio y prépare la playlist d'un module, puis passe d'une vidéo à l'autre en filmant.
      Rien n'est filmé ici : sa tête, sa voix et sa souris viennent de Loom. */
   const LIBFILES = [];
+  // Vitesse de lecture des vidéos : 1x, 1,5x, 2x, 0,5x
+  const SPEEDS = [1, 1.5, 2, 0.5], spL = (v) => String(v).replace('.', ',') + 'x';
   function openLib(pid, start, mod, onDone, opt = {}) {
     const p = byId[pid];
     const pl = mod ? initClips(mod).clips : start ? [Object.assign({}, start)] : [];
-    const L = { src: 'her', q: '', fam: 'Tout', v: pl.length ? { k: 'pl', i: 0 } : null, slow: false, file: null, f: 0, play: null, br: !pl.length };
+    const L = { src: 'her', q: '', fam: 'Tout', v: pl.length ? { k: 'pl', i: 0 } : null, slow: false, sp: 1, file: null, f: 0, play: null, br: !pl.length };
     const durOf = (c) => c.dur || (c.s === 'her' ? secOf(c.sub) : c.s === 'yt' ? 45 : 30);
     const own = !opt.el, el = opt.el || document.createElement('div');
     if (own) { el.className = 'cmp-ov lbx-ov'; el.id = 'lbxOv'; document.body.appendChild(el); document.body.style.overflow = 'hidden'; requestAnimationFrame(() => el.classList.add('on')); }
@@ -1449,7 +1451,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       return `<div class="vw"><div class="rvmd scrub ${L.slow ? 'slow' : ''}">${clipPane(Object.assign({ d: '' }, c), p, false)}<div class="lbbar"><i id="lbBi"></i></div></div>
         <div class="tp"><button class="tpb" id="lbPrev" aria-label="Précédente">‹‹</button><button class="tpb play" id="lbPlay" aria-label="Lecture">${L.play ? ico.pause : ico.play}</button><button class="tpb" id="lbNext" aria-label="Suivante">››</button>
           <span class="tpn"><b>${esc(c.t)}</b><small>${inPl ? `Vidéo ${L.v.i + 1} sur ${pl.length}` : 'Aperçu · pas encore dans ta playlist'} · <span id="lbT">${fmtD(Math.round(L.f * durOf(c)))} / ${fmtD(durOf(c))}</span></small></span><span class="rvsp"></span>
-          ${inPl ? '' : '<button class="btn sm dark" id="lbAddCur">+ Playlist</button>'}<button class="rvtb ${L.slow ? 'on' : ''}" id="lbSlow">0,5x</button></div></div>`; }
+          ${inPl ? '' : '<button class="btn sm dark" id="lbAddCur">+ Playlist</button>'}<button class="rvtb ${L.sp !== 1 ? 'on' : ''}" id="lbSlow" title="Vitesse de lecture">${spL(L.sp)}</button></div></div>`; }
     function strip() {
       return `<div class="plh"><b>Ta timeline</b><small>Survole pour avancer dans la vidéo. Glisse un bloc pour changer l’ordre.</small><span class="rvsp"></span><button class="pladd" id="plAdd">${L.br ? 'Fermer la bibliothèque' : '+ Ajouter une vidéo'}</button></div>
         <div class="pls" id="plS">${pl.map((c, i) => `<div class="plb ${c.s} ${L.v && L.v.k === 'pl' && L.v.i === i ? 'on' : ''}" draggable="true" data-pl="${i}" style="width:${Math.max(170, durOf(c) * 4)}px"><i class="plph"></i><em>${i + 1}</em><i class="k ${c.s}">${kI(c)}</i><span class="tt"><b>${esc(c.t)}</b><small>${esc(c.d || '')}</small></span><button data-plx="${i}" aria-label="Retirer">×</button></div>`).join('')}
@@ -1475,9 +1477,9 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     const add = (c, at = pl.length) => { const x = { s: c.s, t: c.t, d: c.d, dur: durOf(c) }; pl.splice(at, 0, x); L.v = { k: 'pl', i: pl.indexOf(x) }; refresh(); };
     function bindScreen() {
       const o = (id, f) => { const b = $('#' + id, el); if (b) b.onclick = f; };
-      o('lbPrev', () => goPl(L.v && L.v.k === 'pl' ? L.v.i - 1 : 0)); o('lbNext', () => goPl(L.v && L.v.k === 'pl' ? L.v.i + 1 : 0)); o('lbSlow', () => { L.slow = !L.slow; refresh(); });
+      o('lbPrev', () => goPl(L.v && L.v.k === 'pl' ? L.v.i - 1 : 0)); o('lbNext', () => goPl(L.v && L.v.k === 'pl' ? L.v.i + 1 : 0)); o('lbSlow', () => { L.sp = SPEEDS[(SPEEDS.indexOf(L.sp) + 1) % SPEEDS.length]; const b = $('#lbSlow', el); b.textContent = spL(L.sp); b.classList.toggle('on', L.sp !== 1); });
       o('lbPlay', () => { const b = $('#lbPlay', el); if (L.play) { stopPlay(); b.innerHTML = ico.play; return; } b.innerHTML = ico.pause;
-        L.play = setInterval(() => { const c = cur(); if (!c) return stopPlay(); L.f += (0.25 * (L.slow ? 0.5 : 1)) / durOf(c);
+        L.play = setInterval(() => { const c = cur(); if (!c) return stopPlay(); L.f += (0.25 * L.sp) / durOf(c);
           if (L.f < 1) return applyF(); if (L.v.k === 'pl' && L.v.i < pl.length - 1) { goPl(L.v.i + 1); const nb = $('#lbPlay', el); if (nb) nb.innerHTML = ico.pause; } else { L.f = 1; applyF(); stopPlay(); const nb = $('#lbPlay', el); if (nb) nb.innerHTML = ico.play; } }, 250); });
       o('lbAddCur', () => add(L.v.c));
     }
@@ -1660,7 +1662,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   }
   const chLbl = (c) => (c.s === 'her' ? (c.d === 'Mar. 8 déc.' ? `Ta vidéo · ${c.t}` : `Ta vidéo du ${c.d.toLowerCase()} · ${c.t}`) : c.s === 'you' ? `Démo de Livio · ${c.t}` : c.s === 'yt' ? `YouTube · ${c.t}` : c.s === 'file' ? c.t : null);
   function rvPlayer(m, p, id) {
-    return `<div class="rvplay" id="${id}"><div class="rvfr">${modMedia(m, p, true)}<span class="lmk lmb">Loom</span><button class="rvpb" aria-label="Lecture">${ico.play}</button></div><div class="rvpl"><i></i></div></div>`;
+    return `<div class="rvplay" id="${id}"><div class="rvfr">${modMedia(m, p, true)}<span class="lmk lmb">Loom</span><button class="rvpb" aria-label="Lecture">${ico.play}</button><button class="rvsx" title="Vitesse de lecture">1x</button></div><div class="rvpl"><i></i></div></div>`;
   }
   const rvInner = (m, p, id, keep, att) => `${rvPlayer(m, p, id)}<h2 class="lesh">${esc(m.title || 'Sans titre')}</h2>
       ${keep ? `<div class="card"><span class="lbl">Le mot de Livio</span><p class="rvkeep">${esc(keep)}</p></div>` : ''}
@@ -1700,7 +1702,8 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     $$(C + '[data-rvles]').forEach((b) => (b.onclick = () => { rvLes = b.dataset.rvles; re(); }));
     $$(C + '#scr [data-bex]').forEach((b) => (b.onclick = () => { rvBex = b.dataset.bex; re(); }));
     bindBank((n) => { rvBex = n; re(); }, 'camille');
-    const pl = $('#rvPlay'); if (pl) $('.rvpb', pl).onclick = () => { const on = pl.classList.toggle('playing'); $('.rvpb', pl).innerHTML = on ? ico.pause : ico.play; };
+    const pl = $('#rvPlay'); if (pl) { $('.rvpb', pl).onclick = () => { const on = pl.classList.toggle('playing'); $('.rvpb', pl).innerHTML = on ? ico.pause : ico.play; };
+      const sx = $('.rvsx', pl); sx.onclick = () => { const v = [1, 1.5, 2][([1, 1.5, 2].indexOf(+(pl.dataset.sp || 1)) + 1) % 3]; pl.dataset.sp = v; pl.style.setProperty('--rvsp', v); sx.textContent = spL(v); sx.classList.toggle('on', v !== 1); }; }
     const sk = $('#rvAsk'); if (sk) sk.onclick = () => toast('Ton vocal part à Livio, rangé avec ce module.');
     const sn = $('#rvSeen'); if (sn) sn.onclick = () => { const r = rvR(), M = shownMods(r); r.seen[M[rvI].id] = true; if (rvI < M.length - 1) rvI++; else rvScr = 'home'; re(); };
     if (s) s.classList.add('slide');
@@ -2656,11 +2659,14 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         for (const f of fast ? [0.7] : [0.1, 0.25, 0.4, 0.55, 0.7, 0.85]) { const R = b.getBoundingClientRect(), x = R.left + R.width * f, y = R.top + R.height / 2;
           if (c) c.style.transform = 'translate(' + x + 'px,' + y + 'px)'; b.dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: y, bubbles: true })); if (!fast) await new Promise((r) => setTimeout(r, 320)); } })();`);
       // Pendant le Loom : la bulle de Livio et le bandeau d'enregistrement, comme Loom les affiche sur l'écran partagé
-      const LOOM_ON = J_(`{ const w = document.getElementById('rvWz'); if (w && !document.getElementById('filmLoom')) { const d = document.createElement('div'); d.id = 'filmLoom';
-        d.style.cssText = 'position:fixed;left:58px;top:350px;display:flex;align-items:flex-end;gap:12px;z-index:50;pointer-events:none';
-        d.innerHTML = '<img src="/livio/img/livio.jpg" alt="" style="width:118px;height:118px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.35)">'
-          + '<span style="display:flex;align-items:center;gap:8px;background:#1d1d1f;color:#fff;font:600 14px/1 system-ui,sans-serif;padding:10px 14px;border-radius:999px;margin-bottom:10px"><i style="width:10px;height:10px;border-radius:50%;background:#e5484d;display:inline-block"></i>Loom enregistre · 1:25</span>';
-        w.appendChild(d); } }`);
+      const LOOM_ON = J_(`{ const S = document.querySelector('#rvWz .lbs'), V = document.querySelector('#rvWz #lbS .rvmd');
+        if (S && V && !document.getElementById('filmLoom')) { S.style.position = 'relative';
+          const sr = S.getBoundingClientRect(), vr = V.getBoundingClientRect(); const d = document.createElement('div'); d.id = 'filmLoom';
+          d.style.cssText = 'position:absolute;left:' + (vr.left - sr.left + 16) + 'px;top:' + (vr.bottom - sr.top - 112) + 'px;display:flex;align-items:flex-end;gap:10px;z-index:5;pointer-events:none';
+          d.innerHTML = '<img src="/livio/img/livio.jpg" alt="" style="width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.35)">'
+            + '<span style="display:flex;align-items:center;gap:8px;background:#1d1d1f;color:#fff;font:600 14px/1 system-ui,sans-serif;padding:9px 13px;border-radius:999px;margin-bottom:8px"><i style="width:10px;height:10px;border-radius:50%;background:#e5484d;display:inline-block"></i>Loom · <b id="filmLoomT" style="font-variant-numeric:tabular-nums">0:00</b></span>';
+          S.appendChild(d); const T = d.querySelector('#filmLoomT'), fmt = (x) => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
+          if (fast) T.textContent = '1:25'; else { let t = 0; const k = setInterval(() => { t = Math.min(85, t + 1.7 * (typeof SP === 'number' ? SP : 1)); if (!document.body.contains(T)) return clearInterval(k); T.textContent = fmt(t); if (t >= 85) clearInterval(k); }, 100); } } }`);
       // Le vocal de Camille : le bouton passe en enregistrement et compte jusqu'à 0:18
       const REC_ASK = J_(`(async () => { const b = document.getElementById('rvAsk'); if (!b) return; b.classList.add('on');
         for (let s = fast ? 18 : 1; s <= 18; s += 1) { b.innerHTML = ico.stop + 'Enregistrement · 0:' + String(s).padStart(2, '0'); if (!fast) await new Promise((r) => setTimeout(r, 110)); } })();`);
@@ -2934,13 +2940,13 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       </div>
       <div class="fl-cap"><span class="fl-who" id="flWho"></span><b id="flCap">Les 2 applis tournent pour de vrai. Le côté qui agit s’allume.</b></div>
       <div class="fl-ctl"><button id="flPlay" aria-label="Lecture">${ico.play}</button><button id="flPrev" aria-label="Étape précédente">«</button><button id="flNext" aria-label="Étape suivante">»</button>
-        <div class="fl-bar" id="flBar">${FILMS[0].steps.map((s, i) => `<button data-fs="${i}" title="${esc(s.cap)}"><i></i></button>`).join('')}</div><span class="fl-n" id="flN">0 / ${FILMS[0].steps.length}</span><button id="flFs" class="fl-fs" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM4 15h2v3h3v2H4zm14 0h2v5h-5v-2h3z"/></svg><span>Plein écran</span></button></div>
+        <div class="fl-bar" id="flBar">${FILMS[0].steps.map((s, i) => `<button data-fs="${i}" title="${esc(s.cap)}"><i></i></button>`).join('')}</div><span class="fl-n" id="flN">0 / ${FILMS[0].steps.length}</span><button id="flSp" class="fl-sp" title="Vitesse du film">1x</button><button id="flFs" class="fl-fs" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM4 15h2v3h3v2H4zm14 0h2v5h-5v-2h3z"/></svg><span>Plein écran</span></button></div>
     </section>`;
   let FL = null;
   function bindFilm() {
     const root = $('#film'); if (!root) return;
     if (FL) FL.stop();
-    const F = { f: FILMS[0], i: 0, playing: false, gen: 0, frames: {}, ready: {}, pend: {}, seq: 0, loaded: false };
+    const F = { f: FILMS[0], i: 0, playing: false, sp: 1, gen: 0, frames: {}, ready: {}, pend: {}, seq: 0, loaded: false };
     FL = F;
     const box = { c: $('.fl-fr.c .fl-in', root), l: $('.fl-fr.l .fl-in', root) };
     const SZ = { c: [390, 844], l: [1200, 800] };
@@ -2974,7 +2980,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       fit(); root.classList.add('live');
     });
     const send = (k, a, fast) => new Promise((res) => { const id = 'm' + ++F.seq; F.pend[id] = (err) => { if (err) console.warn('Cinématique', err); res(); };
-      F.frames[k].contentWindow.postMessage({ cine: 1, id, a, fast }, '*'); setTimeout(() => { if (F.pend[id]) { delete F.pend[id]; res(); } }, 9000); });
+      F.frames[k].contentWindow.postMessage({ cine: 1, id, a, fast, sp: F.sp }, '*'); setTimeout(() => { if (F.pend[id]) { delete F.pend[id]; res(); } }, 9000); });
     const show = (i, done) => { const s = F.f.steps[i]; setTimeout(fit, 30);
       root.dataset.w = s ? s.w : ''; $('#flWho', root).textContent = s ? (s.w === 'c' ? `Côté ${s.n || WHO.c(F.f)}` : 'Côté Livio') : '';
       $('#flCap', root).textContent = s ? s.cap : 'Fin du film. Rejoue-le ou choisis une étape.';
@@ -2994,7 +3000,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         for (const k2 of ['c', 'l']) for (const a of (F.f.init || {})[k2] || []) { await send(k2, a, true); guard(g); }
         for (let j = 0; j < k; j++) { await runStep(j, true, g); }
         root.classList.remove('busy'); setPlay(autoplay);
-        for (let j = k; j < F.f.steps.length; j++) { F.i = j; await runStep(j, false, g); show(j, true); await wait(Math.min(2600, 900 + F.f.steps[j].cap.length * 18)); await holdPlay(g); }
+        for (let j = k; j < F.f.steps.length; j++) { F.i = j; await runStep(j, false, g); show(j, true); await wait(Math.min(2600, 900 + F.f.steps[j].cap.length * 18) / F.sp); await holdPlay(g); }
         F.i = F.f.steps.length; show(F.i); setPlay(false); F.over = true;
       } catch (e) { if (e !== ABORT) console.warn(e); }
     }
@@ -3002,6 +3008,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     $('#flPlay', root).onclick = () => { if (!root.classList.contains('started')) return $('#flGo', root).click(); if (F.over) { F.over = false; return from(0, true); } setPlay(!F.playing); };
     $('#flNext', root).onclick = () => { if (!root.classList.contains('started')) return; F.over = false; from(Math.min(F.i + 1, F.f.steps.length - 1), F.playing); };
     $('#flPrev', root).onclick = () => { if (!root.classList.contains('started')) return; F.over = false; from(Math.max(F.i - 1, 0), F.playing); };
+    $('#flSp', root).onclick = () => { F.sp = [1, 1.5, 2][([1, 1.5, 2].indexOf(F.sp) + 1) % 3]; const b = $('#flSp', root); b.textContent = spL(F.sp); b.classList.toggle('on', F.sp !== 1); };
     $('#flFs', root).onclick = () => {
       if (root.classList.contains('fs')) { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); setFs(false); return; }
       setFs(true); if (root.requestFullscreen) root.requestFullscreen().catch(() => {});
@@ -3185,7 +3192,8 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   if (CINE) {
     if (CINE === 'c') $('[data-v="client"]', sw).click();
     const cur = document.createElement('div'); cur.className = 'cicur'; document.body.appendChild(cur);
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let SP = 1; // vitesse du film, envoyée par le lecteur
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms / SP));
     const vis = (sel) => [...document.querySelectorAll(sel)].find((e) => e.offsetParent !== null || e.getClientRects().length);
     const find = async (sel) => { for (let i = 0; i < 40; i++) { const e = vis(sel); if (e) return e; await wait(100); } throw new Error('introuvable : ' + sel); };
     const reRender = () => (CINE === 'l' ? renderCoach() : renderClient());
@@ -3210,6 +3218,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       if (a.t === 'click') { cur.classList.add('tap'); if (!fast) await wait(160); el.click(); await wait(fast ? 40 : 140); cur.classList.remove('tap'); }
     }
     addEventListener('message', async (e) => { const d = e.data; if (!d || d.cine !== 1 || !d.a || e.source !== parent || e.origin !== location.origin) return;
+      if (d.sp && d.sp !== SP) { SP = d.sp; cur.style.transitionDuration = `${0.6 / SP}s, ${0.3 / SP}s`; }
       try { await act(d.a, d.fast); parent.postMessage({ cine: 1, ok: d.id }, '*'); } catch (err) { parent.postMessage({ cine: 1, ok: d.id, err: String(err.message || err) }, '*'); } });
     parent.postMessage({ cine: 1, ready: CINE }, '*');
   }
