@@ -1548,3 +1548,42 @@ button.bnr{color:inherit}.bnr > svg{width:14px;height:14px;flex:none;color:var(-
 .lbx .vw .rvmd:not(.two) .player.rvp{height:min(52vh,480px)}
 .rvpl2{display:flex;flex-direction:column;gap:6px}.pln{font-style:normal;font-size:12px;color:var(--muted);width:14px;text-align:center}
 @media (max-width:900px){.lbx .vw .rvmd:not(.two) .player.rvp{height:auto}.lbv0{height:200px}}
+
+/* Survol de la piste : la vidéo suit le curseur */
+.lbx .rvmd.scrub .fig .mv{animation-play-state:paused}
+.lbx .player .tl{display:none}
+.lbbar{position:absolute;left:14px;right:14px;bottom:12px;height:4px;border-radius:4px;background:rgba(255,255,255,.22);z-index:3}
+.lbbar i{display:block;height:100%;width:0;border-radius:4px;background:#F2C14E}
+.plph{position:absolute;top:-4px;bottom:-4px;left:0;width:2px;background:#F2C14E;box-shadow:0 0 0 1px rgba(0,0,0,.3);display:none;pointer-events:none;z-index:2}
+.plb.on .plph{display:block}
+.plb{cursor:ew-resize}
+
+/* Review simple : 1 carte par module */
+.rv6 .rve{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.rvbar{height:6px;border-radius:6px;background:#ece6dc;overflow:hidden}.rvbar i{display:block;height:100%;background:var(--sage);transition:width .4s}
+.rvc{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);transition:box-shadow .3s,border-color .3s}
+.rvc.ok{background:#f1f6ee;border-color:#d6e4d0}
+.rvc.ov{border-color:#625DF5;box-shadow:0 0 0 2px #b9b2f5}
+.rvc.flash{box-shadow:0 0 0 3px var(--sage)}
+.rvch2{display:flex;align-items:center;gap:10px}
+.rvch2>i{flex:none;width:26px;height:26px;border-radius:50%;background:#efe9df;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:600}
+.rvc.ok .rvch2>i{background:var(--sage);color:#fff}.rvch2>i svg{width:14px;height:14px}
+.rvct{flex:1;min-width:0;border:0;background:none;font-family:var(--serif);font-size:20px;padding:2px 0;outline:none;border-bottom:1px solid transparent}
+.rvct:focus{border-bottom-color:var(--line)}
+.rvck{font-size:12px;color:var(--muted)}
+.rvsay{margin:0;font-size:14px;color:var(--ink)}.rvsay b{font-weight:600;margin-right:4px}
+.rvths{display:flex;gap:6px;flex-wrap:wrap}
+.rvth{display:flex;align-items:center;gap:7px;padding:5px 10px 5px 6px;border-radius:10px;background:#f6f2ea;font-size:12.5px}
+.rvth span{display:flex;flex-direction:column}.rvth b{font-weight:600;font-size:12.5px}.rvth small{font-size:11px;color:var(--muted)}
+.rvact{display:flex;gap:8px;flex-wrap:wrap}
+.rvact .btn{display:inline-flex;align-items:center;gap:8px}.rvact .btn svg{width:14px;height:14px}
+.rvlq{flex:1;min-width:200px;border:1px dashed #b9b2f5;border-radius:12px;background:#faf9ff;padding:9px 12px;font-size:14px;outline:none}
+.rvlq:focus{border-style:solid;border-color:#625DF5}
+.rvdone{display:flex;align-items:center;gap:8px;color:#3d5a33;font-size:14px}.rvdone svg{width:16px;height:16px}
+.rvmore{align-self:flex-start;font-size:13px}
+.rvopt{display:flex;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid var(--line)}
+.rvopt .btn{align-self:flex-start}
+.rvaddw{position:relative}
+/* L'écran à filmer */
+.lbb.nob{grid-template-columns:minmax(0,1fr)}
+.pladd{border:0;border-radius:999px;padding:5px 12px;background:#F2C14E;color:#2b2622;font:600 12px var(--sans);cursor:pointer}

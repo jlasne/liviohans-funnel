@@ -1417,7 +1417,8 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   function openLib(pid, start, mod, onDone) {
     const p = byId[pid];
     const pl = mod ? initClips(mod).clips : start ? [Object.assign({}, start)] : [];
-    const L = { src: 'her', q: '', fam: 'Tout', v: pl.length ? { k: 'pl', i: 0 } : null, slow: false, file: null };
+    const L = { src: 'her', q: '', fam: 'Tout', v: pl.length ? { k: 'pl', i: 0 } : null, slow: false, file: null, f: 0, play: null, br: !pl.length };
+    const durOf = (c) => c.dur || (c.s === 'her' ? secOf(c.sub) : c.s === 'yt' ? 45 : 30);
     const el = document.createElement('div'); el.className = 'cmp-ov lbx-ov'; el.id = 'lbxOv';
     document.body.appendChild(el); document.body.style.overflow = 'hidden';
     requestAnimationFrame(() => el.classList.add('on'));
@@ -1443,37 +1444,47 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     function screen() { const c = cur();
       if (!c) return '<div class="lbv0"><b>Ta playlist est vide.</b><small>Ajoute des vidéos avec le +, à gauche.</small></div>';
       const inPl = L.v.k === 'pl';
-      return `<div class="vw"><div class="rvmd ${L.slow ? 'slow' : ''}">${clipPane(Object.assign({ d: '' }, c), p, false)}</div>
-        <div class="tp"><button class="tpb" id="lbPrev" aria-label="Précédente">‹‹</button><button class="tpb play" id="lbPlay" aria-label="Lecture">${ico.play}</button><button class="tpb" id="lbNext" aria-label="Suivante">››</button>
-          <span class="tpn"><b>${esc(c.t)}</b><small>${inPl ? `Playlist · ${L.v.i + 1} sur ${pl.length}` : 'Aperçu · pas encore dans ta playlist'}</small></span><span class="rvsp"></span>
+      return `<div class="vw"><div class="rvmd scrub ${L.slow ? 'slow' : ''}">${clipPane(Object.assign({ d: '' }, c), p, false)}<div class="lbbar"><i id="lbBi"></i></div></div>
+        <div class="tp"><button class="tpb" id="lbPrev" aria-label="Précédente">‹‹</button><button class="tpb play" id="lbPlay" aria-label="Lecture">${L.play ? ico.pause : ico.play}</button><button class="tpb" id="lbNext" aria-label="Suivante">››</button>
+          <span class="tpn"><b>${esc(c.t)}</b><small>${inPl ? `Vidéo ${L.v.i + 1} sur ${pl.length}` : 'Aperçu · pas encore dans ta playlist'} · <span id="lbT">${fmtD(Math.round(L.f * durOf(c)))} / ${fmtD(durOf(c))}</span></small></span><span class="rvsp"></span>
           ${inPl ? '' : '<button class="btn sm dark" id="lbAddCur">+ Playlist</button>'}<button class="rvtb ${L.slow ? 'on' : ''}" id="lbSlow">0,5x</button></div></div>`; }
     function strip() {
-      return `<div class="plh"><b>Ta playlist${mod ? ' · ' + esc(mod.title || 'ce module') : ''}</b><small>Glisse ta souris dessus pour passer d’une vidéo à l’autre. Glisse les blocs pour changer l’ordre. ← → au clavier.</small></div>
-        <div class="pls" id="plS">${pl.map((c, i) => `<div class="plb ${c.s} ${L.v && L.v.k === 'pl' && L.v.i === i ? 'on' : ''}" draggable="true" data-pl="${i}"><em>${i + 1}</em><i class="k ${c.s}">${kI(c)}</i><span class="tt"><b>${esc(c.t)}</b><small>${esc(c.d || '')}</small></span><button data-plx="${i}" aria-label="Retirer">×</button></div>`).join('')}
-          <span class="pldrop">+ Glisse une vidéo ici</span></div>`; }
+      return `<div class="plh"><b>Ta timeline</b><small>Survole pour avancer dans la vidéo. Glisse un bloc pour changer l’ordre.</small><span class="rvsp"></span><button class="pladd" id="plAdd">${L.br ? 'Fermer la bibliothèque' : '+ Ajouter une vidéo'}</button></div>
+        <div class="pls" id="plS">${pl.map((c, i) => `<div class="plb ${c.s} ${L.v && L.v.k === 'pl' && L.v.i === i ? 'on' : ''}" draggable="true" data-pl="${i}" style="width:${Math.max(170, durOf(c) * 4)}px"><i class="plph"></i><em>${i + 1}</em><i class="k ${c.s}">${kI(c)}</i><span class="tt"><b>${esc(c.t)}</b><small>${esc(c.d || '')}</small></span><button data-plx="${i}" aria-label="Retirer">×</button></div>`).join('')}
+          ${L.br ? '<span class="pldrop">Glisse une vidéo ici</span>' : ''}</div>`; }
     function draw() {
-      el.innerHTML = `<div class="cmp lbx"><header class="cmp-h"><div><small>Onglet à partager dans Loom</small><b>Bibliothèque · ${p.name}</b></div><span class="rvsp"></span><span class="lbtip">${ico.check}Loom filme ta tête et ta souris. Ici, tu montres.</span>${mod ? '<button class="btn sm dark" id="lbDone">Playlist prête</button>' : ''}<button class="x" aria-label="Fermer">×</button></header>
-        <div class="lbb"><aside class="bin"><div class="pick sm bnt">${[['her', p.name], ['lib', 'Exercices'], ['yt', 'YouTube'], ['file', 'Fichiers']].map(([k, t]) => `<button class="${L.src === k ? 'on' : ''}" data-lbs="${k}">${t}</button>`).join('')}</div>
+      el.innerHTML = `<div class="cmp lbx"><header class="cmp-h"><div><small>${mod ? esc(mod.title || 'Module') : 'Vidéos de ' + p.name}</small><b>Lance Loom sur cet écran, parle par-dessus.</b></div><span class="rvsp"></span>${mod ? '<button class="btn sm dark" id="lbDone">J’ai filmé</button>' : ''}<button class="x" aria-label="Fermer">×</button></header>
+        <div class="lbb ${L.br ? '' : 'nob'}">${L.br ? `<aside class="bin"><div class="pick sm bnt">${[['her', p.name], ['lib', 'Exercices'], ['yt', 'YouTube'], ['file', 'Fichiers']].map(([k, t]) => `<button class="${L.src === k ? 'on' : ''}" data-lbs="${k}">${t}</button>`).join('')}</div>
           ${L.src === 'lib' ? `<div class="pick sm bnf">${['Tout', ...FAM].map((x) => `<button class="${L.fam === x ? 'on' : ''}" data-lbf="${x}">${x}</button>`).join('')}</div>` : ''}
           ${L.src === 'file' ? '' : `<input id="lbQ" type="search" value="${esc(L.q)}" placeholder="${L.src === 'yt' ? 'Recherche YouTube, ou colle un lien' : L.src === 'her' ? 'Un exercice' : 'Une démo'}" autocomplete="off">`}
-          <div class="bnl" id="lbL">${rows()}</div></aside>
+          <div class="bnl" id="lbL">${rows()}</div></aside>` : ''}
           <section class="lbs"><div id="lbS">${screen()}</div><div class="plw" id="plW">${strip()}</div></section></div></div>`;
       bind();
     }
-    const refresh = () => { $('#lbS', el).innerHTML = screen(); $('#plW', el).innerHTML = strip(); $$('#lbL [data-br]', el).forEach((b) => { const c = JSON.parse(b.dataset.br); b.classList.toggle('on', !!(L.v && L.v.k === 'br' && L.v.c.t === c.t && L.v.c.d === c.d)); }); bindScreen(); bindStrip(); };
-    const goPl = (i) => { if (!pl.length) return; L.v = { k: 'pl', i: Math.max(0, Math.min(pl.length - 1, i)) };
+    const refresh = () => { $('#lbS', el).innerHTML = screen(); setTimeout(applyF); $('#plW', el).innerHTML = strip(); const pa = $('#plAdd', el); if (pa) pa.onclick = () => { L.br = !L.br; draw(); setTimeout(applyF); }; $$('#lbL [data-br]', el).forEach((b) => { const c = JSON.parse(b.dataset.br); b.classList.toggle('on', !!(L.v && L.v.k === 'br' && L.v.c.t === c.t && L.v.c.d === c.d)); }); bindScreen(); bindStrip(); };
+    const applyF = () => { const c = cur(); if (!c) return; const T = durOf(c), t = L.f * T;
+      $$('#lbS .fig .mv', el).forEach((g) => (g.style.animationDelay = -t + 's'));
+      const bi = $('#lbBi', el); if (bi) bi.style.width = L.f * 100 + '%'; const lt = $('#lbT', el); if (lt) lt.textContent = `${fmtD(Math.round(t))} / ${fmtD(T)}`;
+      $$('[data-pl]', el).forEach((b) => { const ph = $('.plph', b); if (ph) ph.style.left = (L.v && L.v.k === 'pl' && +b.dataset.pl === L.v.i ? L.f * 100 : 0) + '%'; }); };
+    const stopPlay = () => { if (L.play) { clearInterval(L.play); L.play = null; } };
+    const goPl = (i, f = 0) => { if (!pl.length) return; L.f = f; L.v = { k: 'pl', i: Math.max(0, Math.min(pl.length - 1, i)) };
       // Survol : seul l'écran change, la playlist reste en place
-      $('#lbS', el).innerHTML = screen(); bindScreen(); $$('[data-pl]', el).forEach((b) => b.classList.toggle('on', +b.dataset.pl === L.v.i)); $$('#lbL .bnr.on', el).forEach((b) => b.classList.remove('on')); };
-    const add = (c, at = pl.length) => { const x = { s: c.s, t: c.t, d: c.d, dur: 30 }; pl.splice(at, 0, x); L.v = { k: 'pl', i: pl.indexOf(x) }; refresh(); };
+      $('#lbS', el).innerHTML = screen(); bindScreen(); $$('[data-pl]', el).forEach((b) => b.classList.toggle('on', +b.dataset.pl === L.v.i)); $$('#lbL .bnr.on', el).forEach((b) => b.classList.remove('on')); applyF(); };
+    const add = (c, at = pl.length) => { const x = { s: c.s, t: c.t, d: c.d, dur: durOf(c) }; pl.splice(at, 0, x); L.v = { k: 'pl', i: pl.indexOf(x) }; refresh(); };
     function bindScreen() {
       const o = (id, f) => { const b = $('#' + id, el); if (b) b.onclick = f; };
       o('lbPrev', () => goPl(L.v && L.v.k === 'pl' ? L.v.i - 1 : 0)); o('lbNext', () => goPl(L.v && L.v.k === 'pl' ? L.v.i + 1 : 0)); o('lbSlow', () => { L.slow = !L.slow; refresh(); });
-      o('lbPlay', () => { const b = $('#lbPlay', el), on = b.classList.toggle('on'); b.innerHTML = on ? ico.pause : ico.play; });
+      o('lbPlay', () => { const b = $('#lbPlay', el); if (L.play) { stopPlay(); b.innerHTML = ico.play; return; } b.innerHTML = ico.pause;
+        L.play = setInterval(() => { const c = cur(); if (!c) return stopPlay(); L.f += (0.25 * (L.slow ? 0.5 : 1)) / durOf(c);
+          if (L.f < 1) return applyF(); if (L.v.k === 'pl' && L.v.i < pl.length - 1) { goPl(L.v.i + 1); const nb = $('#lbPlay', el); if (nb) nb.innerHTML = ico.pause; } else { L.f = 1; applyF(); stopPlay(); const nb = $('#lbPlay', el); if (nb) nb.innerHTML = ico.play; } }, 250); });
       o('lbAddCur', () => add(L.v.c));
     }
     function bindStrip() {
       const S = $('#plS', el);
-      $$('[data-pl]', el).forEach((b) => { b.onmouseenter = () => { if (!(L.v && L.v.k === 'pl' && L.v.i === +b.dataset.pl)) goPl(+b.dataset.pl); }; b.onclick = (e) => { if (!e.target.closest('button')) goPl(+b.dataset.pl); };
+      $$('[data-pl]', el).forEach((b) => { const fx = (e) => { const R = b.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - R.left) / R.width)); };
+        b.onmousemove = (e) => { if (e.buttons || e.target.closest('button')) return; stopPlay(); const i = +b.dataset.pl;
+          if (L.v && L.v.k === 'pl' && L.v.i === i) { L.f = fx(e); applyF(); } else goPl(i, fx(e)); };
+        b.onclick = (e) => { if (!e.target.closest('button')) goPl(+b.dataset.pl, fx(e)); };
         b.ondragstart = (e) => { e.dataTransfer.setData('text/plain', 'pl:' + b.dataset.pl); e.dataTransfer.effectAllowed = 'move'; }; });
       $$('[data-plx]', el).forEach((b) => (b.onclick = () => { const i = +b.dataset.plx; pl.splice(i, 1); L.v = pl.length ? { k: 'pl', i: Math.min(i, pl.length - 1) } : null; refresh(); }));
       S.ondragover = (e) => { e.preventDefault(); S.classList.add('ov'); }; S.ondragleave = () => S.classList.remove('ov');
@@ -1484,10 +1495,11 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     }
     function bind() {
       $('.x', el).onclick = close; const dn = $('#lbDone', el); if (dn) dn.onclick = close;
+      const pa = $('#plAdd', el); if (pa) pa.onclick = () => { L.br = !L.br; draw(); setTimeout(applyF); };
       $$('[data-lbs]', el).forEach((b) => (b.onclick = () => { L.src = b.dataset.lbs; L.q = ''; L.file = null; draw(); }));
       $$('[data-lbf]', el).forEach((b) => (b.onclick = () => { L.fam = b.dataset.lbf; draw(); }));
       const wire = () => { $$('#lbL [data-br]', el).forEach((b) => { const c = JSON.parse(b.dataset.br);
-          b.onclick = (e) => { if (e.target.closest('[data-bra]')) { add(c); toast('Ajoutée à ta playlist.'); return; } L.v = { k: 'br', c }; refresh(); };
+          b.onclick = (e) => { if (e.target.closest('[data-bra]')) { add(c); toast('Ajoutée à ta playlist.'); return; } stopPlay(); L.f = 0; L.v = { k: 'br', c }; refresh(); };
           b.ondragstart = (e) => { e.dataTransfer.setData('text/plain', 'br:' + b.dataset.br); e.dataTransfer.effectAllowed = 'copy'; }; });
         const f = $('#lbF', el); if (f) f.onchange = () => { const x = f.files[0]; if (!x) return; const n = x.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim(); L.file = n.charAt(0).toUpperCase() + n.slice(1); draw(); const i = $('#lbN', el); if (i) i.select(); };
         const sv = $('#lbSave', el); if (sv) sv.onclick = () => { const n = $('#lbN', el).value.trim() || L.file; LIBFILES.unshift({ t: n }); L.file = null; add({ s: 'file', t: n, d: 'Ton fichier' }); draw(); toast(`${n} : ajoutée à ta playlist.`); }; };
@@ -1496,69 +1508,56 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     }
     function keys(e) { if (el.contains(e.target) && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return; const i = L.v && L.v.k === 'pl' ? L.v.i : -1;
       if (e.key === 'ArrowRight') { e.preventDefault(); goPl(i + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); goPl(i - 1); } }
-    function close() { el.classList.remove('on'); document.body.style.overflow = ''; removeEventListener('keydown', keys); setTimeout(() => el.remove(), 300); if (onDone) onDone(); }
+    function close() { stopPlay(); el.classList.remove('on'); document.body.style.overflow = ''; removeEventListener('keydown', keys); setTimeout(() => el.remove(), 300); if (onDone) onDone(); }
     if (document.activeElement) document.activeElement.blur();
     addEventListener('keydown', keys);
-    draw();
+    draw(); setTimeout(applyF);
   }
 
-  /* Livio : la review. Il filme avec Loom, puis dépose chaque lien dans son module. */
+  /* Livio : la review. 1 carte par module, 1 bouton : « Montrer et filmer ». Puis il colle son lien Loom. */
   function openReview(pid) {
     const r = REV[pid], p = byId[pid];
-    let cur = 0, adding = false, sending = false, attQ = null, loomQ = null, prev = false;
-    const { el, close } = modal('<div class="rvw"></div>', 'rvm');
+    let sending = false, adding = false, more = null, attQ = null, prev = null;
+    const { el, close } = modal('<div class="rvw rv6"></div>', 'rvm');
     const box = $('.rvw', el);
     const total = () => r.mods.reduce((n, m) => n + modDur(m), 0);
     const ready = () => r.mods.filter((m) => m.rec).length;
-    const fbRow = (m) => { const f = FB[pid]; if (!f) return '';
-      const tone = (v, ok) => (v === ok ? '' : ' warn');
-      const mv = m.kind === 'ex' && f.mus[m.ex] ? f.mus[m.ex] : null;
-      return `<div class="rvfb"><span class="lbl">Son ressenti · ${f.d}</span>
-        ${mv ? `<span class="fbc now${mv === 'Oui' ? '' : ' warn'}">Ce module : ${mv === 'Oui' ? `senti dans ${MUS[m.ex] || 'le bon muscle'}` : `senti dans ${mv.toLowerCase()}, au lieu d${(MUS[m.ex] || 'le muscle visé').replace(/^le /, 'u ').replace(/^les /, 'es ').replace(/^l’/, 'e l’')}`}</span>` : ''}
-        <span class="fbc${f.feel === 'Kiffé' ? ' ok' : tone(f.feel, 'Ça va')}">${esc(f.feel)}</span><span class="fbc${tone(f.diff, 'Juste bien')}">${esc(f.diff || '?')}</span>
-        <span class="fbc${f.pain === 'Rien' ? '' : ' pain'}">${f.pain === 'Rien' ? 'Aucune douleur' : `${esc(f.zone || 'Douleur')} · ${esc(f.pain.toLowerCase())}`}</span>
-        ${f.word ? `<span class="fbq">« ${esc(f.word)} »</span>` : ''}</div>`; };
-    // Ce qu'il peut montrer dans ce module : ses vidéos de cet exercice, puis ta démo
-    const toShow = (m) => { if (m.kind !== 'ex') return [];
-      const V = (CAMV[pid] || []).filter((v) => v.t === m.ex).sort((a, b) => b.dt.localeCompare(a.dt)).slice(0, 3).map((v) => ({ s: 'her', t: v.t, d: v.dl, sub: `${p.name} · ${v.dl}` }));
-      return [...V, { s: 'you', t: m.ex, d: (LIB.find((x) => x.n === m.ex) || {}).f, sub: 'Ta démo' }]; };
-    const STEPS = ['Prépare ta playlist dans la bibliothèque.', 'Lance Loom : écran + caméra, sur cet onglet.', 'Passe d’une vidéo à l’autre, commente.', 'Glisse le lien Loom ici.'];
-
+    const kI = (c) => (c.s === 'her' ? esc(p.name[0]) : c.s === 'you' ? 'B' : c.s === 'yt' ? 'YT' : c.s === 'file' ? ico.copy : '·');
+    // Ce que le coaché a dit sur ce module, en 1 phrase
+    const said = (m) => { const f = FB[pid] || {}, note = (r.inbox.find((x) => (m.kind === 'ex' ? x[1] === m.ex : x[0] === m.kind)) || [])[3];
+      if (m.kind === 'bilan' && f.feel) return `${f.feel} · ${(f.diff || '').toLowerCase()} · ${f.pain === 'Rien' ? 'aucune douleur' : (f.zone || 'douleur') + ' : ' + f.pain.toLowerCase()}`;
+      const mv = m.kind === 'ex' && f.mus ? f.mus[m.ex] : null;
+      return note ? `« ${note} »` : mv && mv !== 'Oui' ? `a senti ${mv.toLowerCase()} travailler, au lieu d${(MUS[m.ex] || 'le muscle visé').replace(/^le /, 'u ').replace(/^les /, 'es ').replace(/^l’/, 'e l’')}.` : ''; };
+    function card(m, i) {
+      initClips(m);
+      return `<article class="rvc ${m.rec ? 'ok' : ''}" data-rvc="${i}">
+        <div class="rvch2"><i>${m.rec ? ico.check : i + 1}</i><input class="rvct" data-rvt="${i}" value="${esc(m.title)}" placeholder="Titre : 1 idée"><span class="rvck">${KIND[m.kind]}</span>${r.mods.length > 1 ? `<button class="rvx" data-rvdel="${i}" aria-label="Retirer le module">×</button>` : ''}</div>
+        ${said(m) ? `<p class="rvsay"><b>${p.name}</b> ${esc(said(m))}</p>` : ''}
+        <div class="rvths">${m.clips.map((c) => `<span class="rvth ${c.s}"><i class="k ${c.s}">${kI(c)}</i><span><b>${esc(c.t)}</b><small>${esc(c.d || '')}</small></span></span>`).join('')}</div>
+        ${m.rec ? `<div class="rvdone">${ico.check}<b>Loom ajouté · ${fmtD(m.rec)}</b><button class="lnk" data-rvre="${i}">Changer</button></div>`
+          : `<div class="rvact"><button class="btn dark" data-rvfilm="${i}">${ico.play}Ouvrir la timeline</button><input class="rvlq" data-rvlq="${i}" type="url" placeholder="Puis dépose ton lien Loom ici" autocomplete="off"></div>`}
+        <button class="lnk rvmore" data-rvmore="${i}">${more === i ? 'Masquer' : 'Phrase à retenir, fiches, aperçu'}</button>
+        ${more === i ? `<div class="rvopt"><span class="lbl">À retenir</span><textarea class="nmsg sm" data-rvk="${i}" placeholder="1 phrase, sous la vidéo">${esc(m.keep || m.ai)}</textarea>
+          <span class="lbl">À joindre</span><div class="rvatt">${m.att.map((a, j) => `<span class="atc"><b>${esc(attName(a))}</b><small>${attLbl(a)}</small><button data-rvunatt="${j}" aria-label="Retirer">×</button></span>`).join('')}
+            ${m.sug.filter((s) => !m.att.some((a) => a[0] === s[0] && a[1] === s[1])).map((s) => `<button class="atc sug" data-rvsug="${s[0]}|${s[1]}"><b>+ ${esc(attName(s))}</b><small>${attLbl(s)}</small></button>`).join('')}
+            <button class="atc add" id="rvAtt"><b>+ Joindre</b></button></div>
+          ${attQ !== null ? `<div class="rvas"><input id="rvAQ" type="search" value="${esc(attQ)}" placeholder="Un exercice ou une leçon…" autocomplete="off"><div id="rvAL">${attList(attQ)}</div></div>` : ''}
+          <button class="btn sm" data-rvprev="${i}">Voir comme ${p.name}</button></div>` : ''}
+      </article>`;
+    }
     function draw() {
-      const m = r.mods[cur];
-      const list = r.mods.map((x, i) => `<div class="rvi ${i === cur ? 'on' : ''} ${x.rec ? 'ok' : ''}"><button class="rvib" data-rvi="${i}"><i>${x.rec ? ico.check : i + 1}</i><span class="tt"><b>${esc(x.title || 'Sans titre')}</b><small>${x.rec ? 'Loom · ' + fmtD(x.rec) : 'Loom à déposer'}</small></span></button>
-        ${r.mods.length > 1 ? `<button class="rvx" data-rvdel="${i}" aria-label="Retirer">×</button>` : ''}</div>`).join('');
-      const addMenu = adding ? `<div class="rvadd">${[['ex', 'Un exercice'], ['meal', 'Alimentation'], ['bilan', 'Bilan'], ['free', 'Libre']].map(([k, t]) => `<button data-rvnew="${k}"><b>${t}</b></button>`).join('')}</div>` : '';
-      const attSearch = attQ !== null ? `<div class="rvas"><input id="rvAQ" type="search" value="${esc(attQ)}" placeholder="Un exercice ou une leçon…" autocomplete="off"><div id="rvAL">${attList(attQ)}</div></div>` : '';
-      const loom = m.rec && loomQ === null
-        ? `<div class="lmok"><div class="lmth"><img src="/livio/img/livio.jpg" alt=""><em>${ico.play}</em><span class="lmk">Loom</span><small>${fmtD(m.rec)}</small></div>
-            <span class="tt"><b>Loom déposé · ${fmtD(m.rec)}</b><small>${esc(m.loom)}</small><button class="lnk" id="rvLoom">Changer de Loom</button></span></div>`
-        : `<label class="lmdrop" id="rvDrop"><span class="lmk">Loom</span><b>Glisse ton Loom ici</b><small>Ou colle le lien</small>
-            <span class="rvloom"><input id="rvLq" type="url" value="${esc(loomQ || '')}" placeholder="loom.com/share/…" autocomplete="off"><button class="btn sm dark" id="rvLok" type="button">Valider</button></span></label>`;
-      initClips(m); const kI = (c) => (c.s === 'her' ? esc(p.name[0]) : c.s === 'you' ? 'B' : c.s === 'yt' ? 'YT' : c.s === 'file' ? ico.copy : '·');
-      const side = `<aside class="rvside"><span class="lbl">Pour ton Loom</span><ol class="lmsteps">${STEPS.map((x) => `<li>${x}</li>`).join('')}</ol>
-          <span class="lbl">Ta playlist · ${m.clips.length} vidéo${m.clips.length > 1 ? 's' : ''}</span>
-          <div class="rvpl2">${m.clips.map((c, i) => `<button class="bnr" data-rvshow="${i}"><em class="pln">${i + 1}</em><i class="k ${c.s}">${kI(c)}</i><span class="tt"><b>${esc(c.t)}</b><small>${esc(c.d || '')}</small></span></button>`).join('')}</div>
-          <button class="btn dark wide" id="rvLib">Ouvrir la bibliothèque</button><small class="muted sm">Ajoute, retire, change l’ordre. Tout le reste de ta bibliothèque est à 1 clic.</small></aside>`;
-      const editor = sending ? `<div class="rvsend"><span class="lbl">Le mot qui accompagne la review</span>
-          <textarea class="nmsg" id="rvMsg">Hey ${p.name} ! Ta review de la ${r.seance} est prête : ${r.mods.length} modules, ${fmtT(total())}. Regarde-les un par un, quand tu as 2 minutes. Chaque module = 1 idée.</textarea>
-          <p class="lnkp">${ico.check}${p.name} reçoit une notification sur son téléphone et ouvre sa review dans l’appli.</p>
-          <div class="acts"><button class="btn dark" id="rvGo">Envoyer à ${p.name}</button><button class="btn" id="rvBack">Revenir aux modules</button></div></div>`
-        : `${fbRow(m)}<div class="rvg"><div class="rvmain">
-          <div class="rvtrow"><input class="rvtitle" id="rvT" value="${esc(m.title)}" placeholder="Titre du module : 1 idée"><button class="btn sm" id="rvPrev">Voir comme ${p.name}</button></div>
-          ${loom}
-          <div class="rvrow" data-auto="c"><span class="lbl">À retenir</span><textarea class="nmsg sm" id="rvK" placeholder="1 phrase, sous la vidéo">${esc(m.keep)}</textarea></div>
-          <div class="rvrow"><span class="lbl">À joindre</span>
-            <div class="rvatt">${m.att.map((a, i) => `<span class="atc"><b>${esc(attName(a))}</b><small>${attLbl(a)}</small><button data-rvunatt="${i}" aria-label="Retirer">×</button></span>`).join('')}
-              ${m.sug.filter((s) => !m.att.some((a) => a[0] === s[0] && a[1] === s[1])).map((s) => `<button class="atc sug" data-rvsug="${s[0]}|${s[1]}" data-auto="c"><b>+ ${esc(attName(s))}</b><small>${attLbl(s)}</small></button>`).join('')}
-              <button class="atc add" id="rvAtt"><b>+ Joindre</b></button></div>${attSearch}</div>
-          ${cur < r.mods.length - 1 ? '<div class="acts rvnav"><button class="btn" id="rvNext">Module suivant</button></div>' : ''}</div>${side}</div>`;
-      box.innerHTML = `<header class="cmp-h rvhh"><div><b>Review de ${p.name} · ${r.seance}</b><small>${r.mods.length} modules · ${ready()} Loom${ready() > 1 ? 's' : ''} déposé${ready() > 1 ? 's' : ''}</small></div><span class="rvsp"></span>
+      const n = ready(), N = r.mods.length, m = prev !== null ? r.mods[prev] : null;
+      box.innerHTML = `<header class="cmp-h rvhh"><div><b>Review de ${p.name} · ${r.seance}</b><small>${n} sur ${N} prêts</small></div><span class="rvsp"></span>
           ${sending ? '' : `<button class="btn dark" id="rvSend">Envoyer à ${p.name}</button>`}<button class="x" aria-label="Fermer">×</button></header>
-        ${sending ? '' : `<nav class="rvtabs"><div class="rvlist" data-auto="a">${list}</div><button class="rvplus" id="rvPlus">+ Module</button>${addMenu}</nav>`}
-        <section class="rve">${editor}</section>${prev ? `<div class="rvpv"><div class="pvin"><div class="pvh"><div><b>Ce que voit ${p.name}</b><small>Module ${cur + 1} sur ${r.mods.length}${m.rec ? '' : ' · avant ton Loom'}</small></div><button class="btn sm dark" id="rvPvX">Revenir au module</button></div>
-          <div class="phone pvp"><div class="notch"></div><div class="scr"><div class="top2"><span class="back">${ico.back}</span><div><b>Module ${cur + 1} sur ${r.mods.length}</b><small>${KIND[m.kind]} · ${fmtD(modDur(m))}</small></div></div>
-            ${rvInner(m, p, 'rvPvPlay', m.keep, m.att)}<button class="qmic">${ico.mic}Une question sur ce module ? En vocal</button><button class="btn dark wide">Vu · module suivant</button></div></div></div></div>` : ''}`;
+        <section class="rve">${sending ? `<div class="rvsend"><span class="lbl">Le mot qui accompagne la review</span>
+          <textarea class="nmsg" id="rvMsg">Hey ${p.name} ! Ta review de la ${r.seance} est prête : ${N} modules, ${fmtT(total())}. Regarde-les un par un, quand tu as 2 minutes.</textarea>
+          <p class="lnkp">${ico.check}${p.name} reçoit une notification et ouvre sa review dans l’appli.</p>
+          <div class="acts"><button class="btn dark" id="rvGo">Envoyer à ${p.name}</button><button class="btn" id="rvBack">Revenir aux modules</button></div></div>`
+          : `<div class="rvbar"><i style="width:${(n / N) * 100}%"></i></div>${r.mods.map(card).join('')}
+          <div class="rvaddw"><button class="rvplus" id="rvPlus">+ Ajouter un module</button>${adding ? `<div class="rvadd">${[['ex', 'Un exercice'], ['meal', 'Alimentation'], ['bilan', 'Bilan'], ['free', 'Libre']].map(([k, t]) => `<button data-rvnew="${k}"><b>${t}</b></button>`).join('')}</div>` : ''}</div>`}</section>
+        ${m ? `<div class="rvpv"><div class="pvin"><div class="pvh"><div><b>Ce que voit ${p.name}</b><small>Module ${prev + 1} sur ${N}</small></div><button class="btn sm dark" id="rvPvX">Revenir</button></div>
+          <div class="phone pvp"><div class="notch"></div><div class="scr"><div class="top2"><span class="back">${ico.back}</span><div><b>Module ${prev + 1} sur ${N}</b><small>${KIND[m.kind]} · ${fmtD(modDur(m))}</small></div></div>
+            ${rvInner(m, p, 'rvPvPlay', m.keep || m.ai, m.att.length ? m.att : m.sug)}<button class="qmic">${ico.mic}Une question sur ce module ? En vocal</button><button class="btn dark wide">Vu · module suivant</button></div></div></div></div>` : ''}`;
       $('.x', box).onclick = close;
       bind();
     }
@@ -1568,45 +1567,45 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       const les = SCHOOL.flatMap((mm) => mm.L.map((l, i) => ['les', mm.id + '-' + i, l[0]])).filter((x) => !k || x[2].toLowerCase().includes(k)).slice(0, 5).map((x) => ['les', x[1]]);
       return [...ex, ...les].map((a) => `<button data-rvadd="${a[0]}|${a[1]}"><b>${esc(attName(a))}</b><small>${attLbl(a)}</small></button>`).join('') || '<p class="muted sm">Rien à ce nom.</p>';
     }
-    const save = () => { const m = r.mods[cur], t = $('#rvT', box), k = $('#rvK', box), lq = $('#rvLq', box); if (t) m.title = t.value; if (k) m.keep = k.value; if (lq && lq.value) loomQ = lq.value; };
-    const setLoom = (v) => { const m = r.mods[cur]; v = (v || '').trim();
-      if (!/loom\.com\//.test(v)) { toast('Glisse ou colle un lien loom.com.'); return; }
-      m.loom = v.replace(/^https?:\/\/(www\.)?/, ''); m.rec = m.est; if (!m.keep) m.keep = m.ai; loomQ = null; draw(); toast('Loom déposé dans le module.'); };
+    const save = () => { $$('[data-rvt]', box).forEach((t) => (r.mods[+t.dataset.rvt].title = t.value)); $$('[data-rvk]', box).forEach((t) => (r.mods[+t.dataset.rvk].keep = t.value)); };
+    const setLoom = (i, v) => { const m = r.mods[i]; v = (v || '').trim(); if (!v) return;
+      if (!/loom\.com\//.test(v)) { toast('Colle un lien loom.com.'); return; }
+      save(); m.loom = v.replace(/^https?:\/\/(www\.)?/, ''); m.rec = m.est; if (!m.keep) m.keep = m.ai; draw(); toast(ready() === r.mods.length ? `Tout est prêt. Envoie la review à ${p.name}.` : 'Module prêt.'); };
     function bind() {
       const on = (id, f) => { const b = $('#' + id, box); if (b) b.onclick = f; };
-      const m = r.mods[cur];
-      const leave = () => { save(); attQ = null; loomQ = null; prev = false; };
-      $$('[data-rvi]', box).forEach((b) => (b.onclick = () => { leave(); cur = +b.dataset.rvi; sending = false; draw(); }));
-      $$('[data-rvdel]', box).forEach((b) => (b.onclick = () => { save(); r.mods.splice(+b.dataset.rvdel, 1); cur = Math.min(cur, r.mods.length - 1); draw(); }));
-      on('rvPlus', () => { adding = !adding; draw(); });
-      $$('[data-rvnew]', box).forEach((b) => (b.onclick = () => { leave(); const k = b.dataset.rvnew;
+      on('rvSend', () => { save(); const left = r.mods.findIndex((x) => !x.rec);
+        if (left >= 0) { toast(`${r.mods.length - ready()} module${r.mods.length - ready() > 1 ? 's' : ''} sans Loom.`); const c = $(`[data-rvc="${left}"]`, box); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('flash'); } return; }
+        sending = true; draw(); });
+      on('rvBack', () => { sending = false; draw(); });
+      on('rvGo', () => { r.sent = '9 déc.'; r.seen = {}; answered.unshift(`Review envoyée · ${p.name}`); close(); renderCoach(); toast(`Review envoyée à ${p.name}, dans son appli.`); });
+      on('rvPvX', () => { prev = null; draw(); });
+      const pv = $('#rvPvPlay', box); if (pv) $('.rvpb', pv).onclick = () => { const o = pv.classList.toggle('playing'); $('.rvpb', pv).innerHTML = o ? ico.pause : ico.play; };
+      if (sending) return;
+      on('rvPlus', () => { save(); adding = !adding; draw(); });
+      $$('[data-rvnew]', box).forEach((b) => (b.onclick = () => { save(); const k = b.dataset.rvnew;
         const used = r.mods.filter((x) => x.kind === 'ex').map((x) => x.ex), nx = (r.inbox.find((x) => x[0] === 'vid' && !used.includes(x[1])) || [])[1] || 'Pompes';
         const nm = newMod(k === 'ex' ? { kind: 'ex', ex: nx, title: nx, vid: [nx, '0:30'], side: 'demo', sug: [['ex', nx]] }
           : k === 'meal' ? { kind: 'meal', title: 'Tes repas de la semaine', sug: [['les', 'philo-1']] } : k === 'bilan' ? { kind: 'bilan', title: 'Le bilan' } : { kind: 'free', title: '' });
-        r.mods.splice(r.mods.length - (r.mods[r.mods.length - 1].kind === 'bilan' ? 1 : 0), 0, nm); cur = r.mods.indexOf(nm); adding = false; draw(); }));
-      on('rvSend', () => { leave(); const left = r.mods.length - ready();
-        if (left) { toast(`${left} Loom${left > 1 ? 's' : ''} à déposer, ou module${left > 1 ? 's' : ''} à retirer.`); cur = r.mods.findIndex((x) => !x.rec); draw(); return; } sending = true; draw(); });
-      on('rvBack', () => { sending = false; draw(); });
-      on('rvGo', () => { r.sent = '9 déc.'; r.seen = {}; answered.unshift(`Review envoyée · ${p.name}`); close(); renderCoach(); toast(`Review envoyée à ${p.name}, dans son appli.`); });
-      on('rvPrev', () => { save(); prev = true; draw(); });
-      on('rvPvX', () => { prev = false; draw(); });
-      const pv = $('#rvPvPlay', box); if (pv) $('.rvpb', pv).onclick = () => { const o = pv.classList.toggle('playing'); $('.rvpb', pv).innerHTML = o ? ico.pause : ico.play; };
-      if (sending) return;
-      const lib = () => { save(); openLib(pid, null, m, draw); };
-      on('rvLib', lib); $$('[data-rvshow]', box).forEach((b) => (b.onclick = lib));
-      // Déposer le Loom : glisser le lien, ou le coller
-      const dz = $('#rvDrop', box);
-      if (dz) { dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('ov'); }; dz.ondragleave = () => dz.classList.remove('ov');
-        dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove('ov'); setLoom(e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain')); }; }
-      const lq = $('#rvLq', box); if (lq) { lq.onpaste = (e) => { const v = (e.clipboardData || {}).getData ? e.clipboardData.getData('text') : ''; if (/loom\.com\//.test(v)) { e.preventDefault(); setLoom(v); } }; lq.onkeydown = (e) => { if (e.key === 'Enter') setLoom(lq.value); }; }
-      on('rvLok', () => setLoom($('#rvLq', box).value));
-      on('rvLoom', () => { save(); loomQ = m.loom || ''; draw(); const q = $('#rvLq', box); if (q) q.focus(); });
-      $$('[data-rvsug]', box).forEach((b) => (b.onclick = () => { save(); m.att.push(b.dataset.rvsug.split('|')); draw(); }));
-      $$('[data-rvunatt]', box).forEach((b) => (b.onclick = () => { save(); m.att.splice(+b.dataset.rvunatt, 1); draw(); }));
-      on('rvAtt', () => { save(); attQ = attQ === null ? '' : null; draw(); const q = $('#rvAQ', box); if (q) q.focus(); });
-      const aq = $('#rvAQ', box); if (aq) { const wire = () => $$('[data-rvadd]', box).forEach((b) => (b.onclick = () => { save(); m.att.push(b.dataset.rvadd.split('|')); attQ = null; draw(); }));
-        aq.oninput = () => { attQ = aq.value; $('#rvAL', box).innerHTML = attList(aq.value); wire(); }; wire(); }
-      on('rvNext', () => { leave(); cur++; draw(); });
+        r.mods.splice(r.mods.length - (r.mods[r.mods.length - 1].kind === 'bilan' ? 1 : 0), 0, nm); adding = false; draw(); }));
+      $$('[data-rvdel]', box).forEach((b) => (b.onclick = () => { save(); r.mods.splice(+b.dataset.rvdel, 1); more = null; draw(); }));
+      // Montrer et filmer : l'écran s'ouvre avec les vidéos du module. Au retour, le champ du lien attend.
+      $$('[data-rvfilm]', box).forEach((b) => (b.onclick = () => { save(); const i = +b.dataset.rvfilm;
+        openLib(pid, null, r.mods[i], () => { draw(); const q = $(`[data-rvlq="${i}"]`, box); if (q) { q.focus(); q.closest('.rvc').classList.add('flash'); } }); }));
+      $$('[data-rvlq]', box).forEach((q) => { const i = +q.dataset.rvlq;
+        q.onpaste = (e) => { const v = e.clipboardData ? e.clipboardData.getData('text') : ''; if (v) { e.preventDefault(); setLoom(i, v); } };
+        q.onkeydown = (e) => { if (e.key === 'Enter') setLoom(i, q.value); }; q.onchange = () => setLoom(i, q.value); });
+      $$('[data-rvc]', box).forEach((c) => { const i = +c.dataset.rvc; if (r.mods[i].rec) return;
+        c.ondragover = (e) => { e.preventDefault(); c.classList.add('ov'); }; c.ondragleave = () => c.classList.remove('ov');
+        c.ondrop = (e) => { e.preventDefault(); c.classList.remove('ov'); setLoom(i, e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain')); }; });
+      $$('[data-rvre]', box).forEach((b) => (b.onclick = () => { save(); const m = r.mods[+b.dataset.rvre]; m.rec = 0; draw(); const q = $(`[data-rvlq="${b.dataset.rvre}"]`, box); if (q) { q.value = 'https://' + m.loom; q.select(); } }));
+      $$('[data-rvmore]', box).forEach((b) => (b.onclick = () => { save(); const i = +b.dataset.rvmore; more = more === i ? null : i; attQ = null; draw(); }));
+      $$('[data-rvprev]', box).forEach((b) => (b.onclick = () => { save(); prev = +b.dataset.rvprev; draw(); }));
+      if (more !== null) { const m = r.mods[more];
+        $$('[data-rvsug]', box).forEach((b) => (b.onclick = () => { save(); m.att.push(b.dataset.rvsug.split('|')); draw(); }));
+        $$('[data-rvunatt]', box).forEach((b) => (b.onclick = () => { save(); m.att.splice(+b.dataset.rvunatt, 1); draw(); }));
+        on('rvAtt', () => { save(); attQ = attQ === null ? '' : null; draw(); const q = $('#rvAQ', box); if (q) q.focus(); });
+        const aq = $('#rvAQ', box); if (aq) { const wire = () => $$('[data-rvadd]', box).forEach((b) => (b.onclick = () => { save(); m.att.push(b.dataset.rvadd.split('|')); attQ = null; draw(); }));
+          aq.oninput = () => { attQ = aq.value; $('#rvAL', box).innerHTML = attList(aq.value); wire(); }; wire(); } }
     }
     draw();
   }
@@ -2433,7 +2432,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       <div class="card flowt"><ul>${[
         ['La bibliothèque', 'Un onglet que Livio partage dans Loom. Pour chaque module, il prépare sa playlist : vidéos du coaché par date, ses démos, YouTube, ses fichiers. En filmant, il glisse sa souris d’une vidéo à l’autre.'],
         ['Loom', 'Livio filme comme aujourd’hui : son écran, sa tête, sa souris. Il garde ses onglets YouTube et ses fichiers.'],
-        ['Les modules', 'Il glisse chaque lien Loom dans son module, ajoute 1 phrase à retenir et une fiche ou une leçon.'],
+        ['Les modules', '1 carte par module, 1 bouton : « Ouvrir la timeline ». Il lance Loom, parle par-dessus, dépose le lien : la carte passe au vert. La phrase à retenir est déjà écrite.'],
         ['Le coaché', 'Il reçoit une notification, puis ouvre ses modules et les Looms dans son appli.'],
       ].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></div>
       <p class="swn">Le coaché coche chaque module vu. Livio voit où il en est. Une question sur un module ? Un vocal, rangé avec ce module.</p>
