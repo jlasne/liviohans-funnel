@@ -1411,52 +1411,93 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     return `<div class="h2"><h2>Reviews envoyées</h2><span>${L.length}</span></div><div class="roster2 arrl">${L.map((id) => { const r = REV[id], p = byId[id], n = r.mods.filter((m) => r.seen[m.id]).length;
       return `<div class="arow"><span class="av sm" style="background:${p.col}">${p.name[0]}</span><span class="tt"><b>${p.name} · ${r.seance}</b><small>Envoyée le ${r.sent} · vue ${n} sur ${r.mods.length}</small></span><span class="odots">${r.mods.map((m) => `<i class="${r.seen[m.id] ? 'on' : ''}"></i>`).join('')}</span></div>`; }).join('')}</div>`; };
   // Livio : construire la review
-  /* La bibliothèque à partager dans Loom : Livio l'ouvre dans un onglet, montre, commente.
+  /* L'onglet à partager dans Loom : Livio y prépare la playlist d'un module, puis passe d'une vidéo à l'autre en filmant.
      Rien n'est filmé ici : sa tête, sa voix et sa souris viennent de Loom. */
-  function openLib(pid, start) {
+  const LIBFILES = [];
+  function openLib(pid, start, mod, onDone) {
     const p = byId[pid];
-    const L = { src: 'her', q: '', fam: 'Tout', cur: null, slow: false };
+    const pl = mod ? initClips(mod).clips : start ? [Object.assign({}, start)] : [];
+    const L = { src: 'her', q: '', fam: 'Tout', v: pl.length ? { k: 'pl', i: 0 } : null, slow: false, file: null };
     const el = document.createElement('div'); el.className = 'cmp-ov lbx-ov'; el.id = 'lbxOv';
     document.body.appendChild(el); document.body.style.overflow = 'hidden';
     requestAnimationFrame(() => el.classList.add('on'));
-    const herL = () => (CAMV[pid] || vdbOf(pid).filter((c) => !c.wa).map((c, i) => ({ t: c.ex, dt: String(90 - i), dl: c.w, sx: c.d, dur: '0:30' }))).filter((v) => !L.q || v.t.toLowerCase().includes(L.q.toLowerCase())).sort((a, b) => b.dt.localeCompare(a.dt)).map((v) => ({ s: 'her', t: v.t, d: v.dl, sx: v.sx, dur: v.dur }));
-    const libL = () => LIB.filter((x) => (L.fam === 'Tout' || x.f === L.fam) && (!L.q || x.n.toLowerCase().includes(L.q.toLowerCase()))).map((x) => ({ s: 'you', t: x.n, d: x.f, sx: styleOf(x.n), dur: '0:30' }));
-    const list = () => (L.src === 'her' ? herL() : libL());
-    if (start) { L.src = start.s === 'you' ? 'lib' : 'her'; L.q = ''; const i = list().findIndex((c) => c.t === start.t && (!start.d || c.d === start.d)); L.cur = i < 0 ? 0 : i; } else L.cur = 0;
-    const close = () => { el.classList.remove('on'); document.body.style.overflow = ''; removeEventListener('keydown', keys); setTimeout(() => el.remove(), 300); };
-    function rows() { const A = list(); let out = '', last = null;
-      A.forEach((c, i) => { if (L.src === 'her' && c.d !== last) { out += `<p class="cpg"><b>${c.d}</b>${esc(c.sx)}</p>`; last = c.d; }
-        out += `<button class="bnr ${i === L.cur ? 'on' : ''}" data-lbi="${i}"><i class="k ${c.s}">${c.s === 'her' ? esc(p.name[0]) : 'B'}</i><span class="tt"><b>${esc(c.t)}</b><small>${L.src === 'her' ? c.dur : esc(c.d + ' · ' + c.sx)}</small></span></button>`; });
+    const hit = (t) => !L.q || t.toLowerCase().includes(L.q.trim().toLowerCase());
+    const herAll = () => (CAMV[pid] || vdbOf(pid).filter((c) => !c.wa).map((c, i) => ({ t: c.ex, dt: String(90 - i), dl: c.w, sx: c.d, dur: '0:30' })));
+    function brList() {
+      if (L.src === 'her') return herAll().filter((v) => hit(v.t)).sort((a, b) => b.dt.localeCompare(a.dt)).map((v) => ({ s: 'her', t: v.t, d: v.dl, g: v.dl, gx: v.sx, sub: v.dur || '0:30' }));
+      if (L.src === 'lib') return LIB.filter((x) => (L.fam === 'Tout' || x.f === L.fam) && hit(x.n)).map((x) => ({ s: 'you', t: x.n, d: 'Démo de Livio', sub: `${x.f} · ${styleOf(x.n)}` }));
+      if (L.src === 'yt') { const q = L.q.trim() || (mod && (mod.ex || mod.title)) || 'traction';
+        if (/^https?:/.test(q)) return [{ s: 'yt', t: 'Vidéo YouTube collée', d: 'YouTube', sub: q.replace(/^https?:\/\//, '').slice(0, 34) }];
+        return [[`${q} : les 3 erreurs`, 'Street Workout Lab · 8:12'], [`${q}, tuto débutant`, 'Calisthenics Coach · 5:40'], [`${q} : la progression`, 'Bodyweight Basics · 11:03']].map(([t, sub]) => ({ s: 'yt', t, d: 'YouTube', sub })); }
+      return LIBFILES.filter((f) => hit(f.t)).map((f) => ({ s: 'file', t: f.t, d: 'Ton fichier', sub: 'Ton fichier' }));
+    }
+    const kI = (c) => (c.s === 'her' ? esc(p.name[0]) : c.s === 'you' ? 'B' : c.s === 'yt' ? 'YT' : c.s === 'file' ? ico.copy : '·');
+    const cur = () => (L.v ? (L.v.k === 'pl' ? pl[L.v.i] : L.v.c) : null);
+    function rows() { let out = '', last = null;
+      brList().forEach((c) => { if (c.g && c.g !== last) { out += `<p class="cpg"><b>${c.g}</b>${esc(c.gx || '')}</p>`; last = c.g; }
+        const on = L.v && L.v.k === 'br' && L.v.c.t === c.t && L.v.c.d === c.d;
+        out += `<div class="bnr ${on ? 'on' : ''}" draggable="true" data-br="${esc(JSON.stringify(c))}"><i class="k ${c.s}">${kI(c)}</i><span class="tt"><b>${esc(c.t)}</b><small>${esc(c.sub || '')}</small></span><button class="bna" data-bra title="Ajouter à la playlist">+</button></div>`; });
+      if (L.src === 'file') out = (!L.file ? `<label class="drop" id="lbDrop"><input type="file" accept="video/*" id="lbF"><b>Importer une vidéo</b><small>Tu la nommes, elle rejoint ta playlist.</small></label>`
+        : `<div class="cpfile"><span class="lbl">Nom de la vidéo</span><input id="lbN" value="${esc(L.file)}" autocomplete="off"><button class="btn dark" id="lbSave">Ajouter à la playlist</button></div>`) + out;
       return out || '<p class="muted sm">Aucune vidéo à ce nom.</p>'; }
-    function screen() { const A = list(), c = A[Math.min(L.cur, A.length - 1)];
-      if (!c) return '<div class="lbv empty"></div>';
-      return `<div class="vw"><div class="rvmd ${L.slow ? 'slow' : ''}">${clipPane({ s: c.s, t: c.t, d: c.s === 'her' ? c.d : 'Démo de Livio' }, p, false)}</div>
+    function screen() { const c = cur();
+      if (!c) return '<div class="lbv0"><b>Ta playlist est vide.</b><small>Ajoute des vidéos avec le +, à gauche.</small></div>';
+      const inPl = L.v.k === 'pl';
+      return `<div class="vw"><div class="rvmd ${L.slow ? 'slow' : ''}">${clipPane(Object.assign({ d: '' }, c), p, false)}</div>
         <div class="tp"><button class="tpb" id="lbPrev" aria-label="Précédente">‹‹</button><button class="tpb play" id="lbPlay" aria-label="Lecture">${ico.play}</button><button class="tpb" id="lbNext" aria-label="Suivante">››</button>
-          <span class="tpn"><b>${esc(c.t)}</b><small>${c.s === 'her' ? `${p.name} · ${c.d}` : 'Ta démo · ' + esc(c.d)}</small></span><span class="rvsp"></span><button class="rvtb ${L.slow ? 'on' : ''}" id="lbSlow">0,5x</button></div></div>`; }
+          <span class="tpn"><b>${esc(c.t)}</b><small>${inPl ? `Playlist · ${L.v.i + 1} sur ${pl.length}` : 'Aperçu · pas encore dans ta playlist'}</small></span><span class="rvsp"></span>
+          ${inPl ? '' : '<button class="btn sm dark" id="lbAddCur">+ Playlist</button>'}<button class="rvtb ${L.slow ? 'on' : ''}" id="lbSlow">0,5x</button></div></div>`; }
+    function strip() {
+      return `<div class="plh"><b>Ta playlist${mod ? ' · ' + esc(mod.title || 'ce module') : ''}</b><small>Glisse ta souris dessus pour passer d’une vidéo à l’autre. Glisse les blocs pour changer l’ordre. ← → au clavier.</small></div>
+        <div class="pls" id="plS">${pl.map((c, i) => `<div class="plb ${c.s} ${L.v && L.v.k === 'pl' && L.v.i === i ? 'on' : ''}" draggable="true" data-pl="${i}"><em>${i + 1}</em><i class="k ${c.s}">${kI(c)}</i><span class="tt"><b>${esc(c.t)}</b><small>${esc(c.d || '')}</small></span><button data-plx="${i}" aria-label="Retirer">×</button></div>`).join('')}
+          <span class="pldrop">+ Glisse une vidéo ici</span></div>`; }
     function draw() {
-      el.innerHTML = `<div class="cmp lbx"><header class="cmp-h"><div><small>Onglet à partager dans Loom</small><b>Bibliothèque · ${p.name}</b></div><span class="rvsp"></span><span class="lbtip">${ico.check}Loom filme ta tête et ta souris. Ici, tu montres.</span><button class="x" aria-label="Fermer">×</button></header>
-        <div class="lbb"><aside class="bin"><div class="pick sm bnt">${[['her', `Vidéos de ${p.name}`], ['lib', 'Exercices']].map(([k, t]) => `<button class="${L.src === k ? 'on' : ''}" data-lbs="${k}">${t}</button>`).join('')}</div>
+      el.innerHTML = `<div class="cmp lbx"><header class="cmp-h"><div><small>Onglet à partager dans Loom</small><b>Bibliothèque · ${p.name}</b></div><span class="rvsp"></span><span class="lbtip">${ico.check}Loom filme ta tête et ta souris. Ici, tu montres.</span>${mod ? '<button class="btn sm dark" id="lbDone">Playlist prête</button>' : ''}<button class="x" aria-label="Fermer">×</button></header>
+        <div class="lbb"><aside class="bin"><div class="pick sm bnt">${[['her', p.name], ['lib', 'Exercices'], ['yt', 'YouTube'], ['file', 'Fichiers']].map(([k, t]) => `<button class="${L.src === k ? 'on' : ''}" data-lbs="${k}">${t}</button>`).join('')}</div>
           ${L.src === 'lib' ? `<div class="pick sm bnf">${['Tout', ...FAM].map((x) => `<button class="${L.fam === x ? 'on' : ''}" data-lbf="${x}">${x}</button>`).join('')}</div>` : ''}
-          <input id="lbQ" type="search" value="${esc(L.q)}" placeholder="${L.src === 'her' ? 'Un exercice' : 'Une démo'}" autocomplete="off">
-          <div class="bnl" id="lbL">${rows()}</div><p class="muted sm">↑ ↓ pour passer d’une vidéo à l’autre.</p></aside>
-          <section class="lbs" id="lbS">${screen()}</section></div></div>`;
+          ${L.src === 'file' ? '' : `<input id="lbQ" type="search" value="${esc(L.q)}" placeholder="${L.src === 'yt' ? 'Recherche YouTube, ou colle un lien' : L.src === 'her' ? 'Un exercice' : 'Une démo'}" autocomplete="off">`}
+          <div class="bnl" id="lbL">${rows()}</div></aside>
+          <section class="lbs"><div id="lbS">${screen()}</div><div class="plw" id="plW">${strip()}</div></section></div></div>`;
       bind();
     }
-    const show = (i) => { const n = list().length; if (!n) return; L.cur = Math.max(0, Math.min(n - 1, i)); $('#lbS', el).innerHTML = screen(); $$('[data-lbi]', el).forEach((b) => b.classList.toggle('on', +b.dataset.lbi === L.cur)); bindScreen(); };
+    const refresh = () => { $('#lbS', el).innerHTML = screen(); $('#plW', el).innerHTML = strip(); $$('#lbL [data-br]', el).forEach((b) => { const c = JSON.parse(b.dataset.br); b.classList.toggle('on', !!(L.v && L.v.k === 'br' && L.v.c.t === c.t && L.v.c.d === c.d)); }); bindScreen(); bindStrip(); };
+    const goPl = (i) => { if (!pl.length) return; L.v = { k: 'pl', i: Math.max(0, Math.min(pl.length - 1, i)) };
+      // Survol : seul l'écran change, la playlist reste en place
+      $('#lbS', el).innerHTML = screen(); bindScreen(); $$('[data-pl]', el).forEach((b) => b.classList.toggle('on', +b.dataset.pl === L.v.i)); $$('#lbL .bnr.on', el).forEach((b) => b.classList.remove('on')); };
+    const add = (c, at = pl.length) => { const x = { s: c.s, t: c.t, d: c.d, dur: 30 }; pl.splice(at, 0, x); L.v = { k: 'pl', i: pl.indexOf(x) }; refresh(); };
     function bindScreen() {
       const o = (id, f) => { const b = $('#' + id, el); if (b) b.onclick = f; };
-      o('lbPrev', () => show(L.cur - 1)); o('lbNext', () => show(L.cur + 1)); o('lbSlow', () => { L.slow = !L.slow; show(L.cur); });
+      o('lbPrev', () => goPl(L.v && L.v.k === 'pl' ? L.v.i - 1 : 0)); o('lbNext', () => goPl(L.v && L.v.k === 'pl' ? L.v.i + 1 : 0)); o('lbSlow', () => { L.slow = !L.slow; refresh(); });
       o('lbPlay', () => { const b = $('#lbPlay', el), on = b.classList.toggle('on'); b.innerHTML = on ? ico.pause : ico.play; });
+      o('lbAddCur', () => add(L.v.c));
+    }
+    function bindStrip() {
+      const S = $('#plS', el);
+      $$('[data-pl]', el).forEach((b) => { b.onmouseenter = () => { if (!(L.v && L.v.k === 'pl' && L.v.i === +b.dataset.pl)) goPl(+b.dataset.pl); }; b.onclick = (e) => { if (!e.target.closest('button')) goPl(+b.dataset.pl); };
+        b.ondragstart = (e) => { e.dataTransfer.setData('text/plain', 'pl:' + b.dataset.pl); e.dataTransfer.effectAllowed = 'move'; }; });
+      $$('[data-plx]', el).forEach((b) => (b.onclick = () => { const i = +b.dataset.plx; pl.splice(i, 1); L.v = pl.length ? { k: 'pl', i: Math.min(i, pl.length - 1) } : null; refresh(); }));
+      S.ondragover = (e) => { e.preventDefault(); S.classList.add('ov'); }; S.ondragleave = () => S.classList.remove('ov');
+      S.ondrop = (e) => { e.preventDefault(); S.classList.remove('ov'); const src = e.dataTransfer.getData('text/plain'); if (!src) return;
+        const B = $$('[data-pl]', el); let at = B.findIndex((b) => { const R = b.getBoundingClientRect(); return e.clientX < R.left + R.width / 2; }); if (at < 0) at = pl.length;
+        if (src.startsWith('br:')) add(JSON.parse(src.slice(3)), at);
+        else { const i = +src.slice(3), c = pl.splice(i, 1)[0]; if (i < at) at--; pl.splice(at, 0, c); L.v = { k: 'pl', i: at }; refresh(); } };
     }
     function bind() {
-      $('.x', el).onclick = close;
-      $$('[data-lbs]', el).forEach((b) => (b.onclick = () => { L.src = b.dataset.lbs; L.q = ''; L.cur = 0; draw(); }));
-      $$('[data-lbf]', el).forEach((b) => (b.onclick = () => { L.fam = b.dataset.lbf; L.cur = 0; draw(); }));
-      const wire = () => $$('[data-lbi]', el).forEach((b) => (b.onclick = () => show(+b.dataset.lbi)));
-      wire(); bindScreen();
-      const q = $('#lbQ', el); q.oninput = () => { L.q = q.value; L.cur = 0; $('#lbL', el).innerHTML = rows(); wire(); $('#lbS', el).innerHTML = screen(); bindScreen(); };
+      $('.x', el).onclick = close; const dn = $('#lbDone', el); if (dn) dn.onclick = close;
+      $$('[data-lbs]', el).forEach((b) => (b.onclick = () => { L.src = b.dataset.lbs; L.q = ''; L.file = null; draw(); }));
+      $$('[data-lbf]', el).forEach((b) => (b.onclick = () => { L.fam = b.dataset.lbf; draw(); }));
+      const wire = () => { $$('#lbL [data-br]', el).forEach((b) => { const c = JSON.parse(b.dataset.br);
+          b.onclick = (e) => { if (e.target.closest('[data-bra]')) { add(c); toast('Ajoutée à ta playlist.'); return; } L.v = { k: 'br', c }; refresh(); };
+          b.ondragstart = (e) => { e.dataTransfer.setData('text/plain', 'br:' + b.dataset.br); e.dataTransfer.effectAllowed = 'copy'; }; });
+        const f = $('#lbF', el); if (f) f.onchange = () => { const x = f.files[0]; if (!x) return; const n = x.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim(); L.file = n.charAt(0).toUpperCase() + n.slice(1); draw(); const i = $('#lbN', el); if (i) i.select(); };
+        const sv = $('#lbSave', el); if (sv) sv.onclick = () => { const n = $('#lbN', el).value.trim() || L.file; LIBFILES.unshift({ t: n }); L.file = null; add({ s: 'file', t: n, d: 'Ton fichier' }); draw(); toast(`${n} : ajoutée à ta playlist.`); }; };
+      wire(); bindScreen(); bindStrip();
+      const q = $('#lbQ', el); if (q) q.oninput = () => { L.q = q.value; $('#lbL', el).innerHTML = rows(); wire(); };
     }
-    function keys(e) { if (e.target.tagName === 'INPUT' && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; if (e.key === 'ArrowDown') { e.preventDefault(); show(L.cur + 1); } if (e.key === 'ArrowUp') { e.preventDefault(); show(L.cur - 1); } if (e.key === 'Escape') close(); }
+    function keys(e) { if (el.contains(e.target) && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return; const i = L.v && L.v.k === 'pl' ? L.v.i : -1;
+      if (e.key === 'ArrowRight') { e.preventDefault(); goPl(i + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); goPl(i - 1); } }
+    function close() { el.classList.remove('on'); document.body.style.overflow = ''; removeEventListener('keydown', keys); setTimeout(() => el.remove(), 300); if (onDone) onDone(); }
+    if (document.activeElement) document.activeElement.blur();
     addEventListener('keydown', keys);
     draw();
   }
@@ -1481,7 +1522,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     const toShow = (m) => { if (m.kind !== 'ex') return [];
       const V = (CAMV[pid] || []).filter((v) => v.t === m.ex).sort((a, b) => b.dt.localeCompare(a.dt)).slice(0, 3).map((v) => ({ s: 'her', t: v.t, d: v.dl, sub: `${p.name} · ${v.dl}` }));
       return [...V, { s: 'you', t: m.ex, d: (LIB.find((x) => x.n === m.ex) || {}).f, sub: 'Ta démo' }]; };
-    const STEPS = ['Ouvre la bibliothèque dans un onglet.', 'Lance Loom : écran + caméra.', 'Montre les vidéos, commente.', 'Glisse le lien Loom ici.'];
+    const STEPS = ['Prépare ta playlist dans la bibliothèque.', 'Lance Loom : écran + caméra, sur cet onglet.', 'Passe d’une vidéo à l’autre, commente.', 'Glisse le lien Loom ici.'];
 
     function draw() {
       const m = r.mods[cur];
@@ -1494,10 +1535,11 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
             <span class="tt"><b>Loom déposé · ${fmtD(m.rec)}</b><small>${esc(m.loom)}</small><button class="lnk" id="rvLoom">Changer de Loom</button></span></div>`
         : `<label class="lmdrop" id="rvDrop"><span class="lmk">Loom</span><b>Glisse ton Loom ici</b><small>Ou colle le lien</small>
             <span class="rvloom"><input id="rvLq" type="url" value="${esc(loomQ || '')}" placeholder="loom.com/share/…" autocomplete="off"><button class="btn sm dark" id="rvLok" type="button">Valider</button></span></label>`;
-      const S = toShow(m);
+      initClips(m); const kI = (c) => (c.s === 'her' ? esc(p.name[0]) : c.s === 'you' ? 'B' : c.s === 'yt' ? 'YT' : c.s === 'file' ? ico.copy : '·');
       const side = `<aside class="rvside"><span class="lbl">Pour ton Loom</span><ol class="lmsteps">${STEPS.map((x) => `<li>${x}</li>`).join('')}</ol>
-          <button class="btn dark wide" id="rvLib">Ouvrir la bibliothèque</button>
-          ${S.length ? `<span class="lbl">À montrer dans ce module</span>${S.map((c, i) => `<button class="bnr" data-rvshow="${i}"><i class="k ${c.s}">${c.s === 'her' ? esc(p.name[0]) : 'B'}</i><span class="tt"><b>${esc(c.t)}</b><small>${esc(c.sub)}</small></span>${ico.play}</button>`).join('')}` : ''}</aside>`;
+          <span class="lbl">Ta playlist · ${m.clips.length} vidéo${m.clips.length > 1 ? 's' : ''}</span>
+          <div class="rvpl2">${m.clips.map((c, i) => `<button class="bnr" data-rvshow="${i}"><em class="pln">${i + 1}</em><i class="k ${c.s}">${kI(c)}</i><span class="tt"><b>${esc(c.t)}</b><small>${esc(c.d || '')}</small></span></button>`).join('')}</div>
+          <button class="btn dark wide" id="rvLib">Ouvrir la bibliothèque</button><small class="muted sm">Ajoute, retire, change l’ordre. Tout le reste de ta bibliothèque est à 1 clic.</small></aside>`;
       const editor = sending ? `<div class="rvsend"><span class="lbl">Le mot qui accompagne la review</span>
           <textarea class="nmsg" id="rvMsg">Hey ${p.name} ! Ta review de la ${r.seance} est prête : ${r.mods.length} modules, ${fmtT(total())}. Regarde-les un par un, quand tu as 2 minutes. Chaque module = 1 idée.</textarea>
           <p class="lnkp">${ico.check}${p.name} reçoit une notification sur son téléphone et ouvre sa review dans l’appli.</p>
@@ -1550,8 +1592,8 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       on('rvPvX', () => { prev = false; draw(); });
       const pv = $('#rvPvPlay', box); if (pv) $('.rvpb', pv).onclick = () => { const o = pv.classList.toggle('playing'); $('.rvpb', pv).innerHTML = o ? ico.pause : ico.play; };
       if (sending) return;
-      on('rvLib', () => { save(); openLib(pid, toShow(m)[0]); });
-      $$('[data-rvshow]', box).forEach((b) => (b.onclick = () => { save(); openLib(pid, toShow(m)[+b.dataset.rvshow]); }));
+      const lib = () => { save(); openLib(pid, null, m, draw); };
+      on('rvLib', lib); $$('[data-rvshow]', box).forEach((b) => (b.onclick = lib));
       // Déposer le Loom : glisser le lien, ou le coller
       const dz = $('#rvDrop', box);
       if (dz) { dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('ov'); }; dz.ondragleave = () => dz.classList.remove('ov');
@@ -2389,7 +2431,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         <div class="card good"><span class="lbl">Avec l’appli</span><b>Des modules courts, à regarder un par un.</b><p>1 module par exercice filmé, plus les repas et un bilan. Chacun a un titre, une durée, 2 min maximum, 1 phrase à retenir. Livio joint une fiche exercice ou une leçon.</p></div>
       </div>
       <div class="card flowt"><ul>${[
-        ['La bibliothèque', 'Un onglet que Livio partage dans Loom : les vidéos du coaché, rangées par date, et toutes ses démos. Il passe de l’une à l’autre avec les flèches.'],
+        ['La bibliothèque', 'Un onglet que Livio partage dans Loom. Pour chaque module, il prépare sa playlist : vidéos du coaché par date, ses démos, YouTube, ses fichiers. En filmant, il glisse sa souris d’une vidéo à l’autre.'],
         ['Loom', 'Livio filme comme aujourd’hui : son écran, sa tête, sa souris. Il garde ses onglets YouTube et ses fichiers.'],
         ['Les modules', 'Il glisse chaque lien Loom dans son module, ajoute 1 phrase à retenir et une fiche ou une leçon.'],
         ['Le coaché', 'Il reçoit une notification, puis ouvre ses modules et les Looms dans son appli.'],
