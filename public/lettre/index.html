@@ -97,8 +97,8 @@ body[data-v=b],body[data-v=d]{background:#111}
 
 /* ---------- F : le plus brut ---------- */
 .v-f .in{height:100%;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--st) + 24px) 24px calc(var(--sb) + 24px)}
-.v-f img{width:64px;height:64px;border-radius:50%;object-fit:cover}
-.v-f h1{font-size:26px;font-weight:600;line-height:1.2;letter-spacing:-.01em;margin:18px 0 20px}
+.v-f h1{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:20px;font-weight:600;line-height:1.2;letter-spacing:-.01em;margin-bottom:16px}
+.v-f h1 img{flex:none;width:36px;height:36px;border-radius:50%;object-fit:cover}
 
 /* ---------- Confirmation (commune) ---------- */
 .done{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(20,20,18,.4)}
@@ -131,7 +131,7 @@ body[data-v=b],body[data-v=d]{background:#111}
     </div>
     <form class="f" novalidate><input type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro" maxlength="24" enterkeyhint="go" aria-label="Ton numéro WhatsApp"><button class="go" type="submit">Rejoindre</button></form>
     <p class="hint" hidden></p>
-    <p class="fine">Ton numéro sert uniquement à la communauté. Tu pars quand tu veux.</p>
+    <p class="fine">Uniquement pour la communauté.</p>
   </div></div>
 </section>
 
@@ -149,7 +149,7 @@ body[data-v=b],body[data-v=d]{background:#111}
       <p class="line">Chaque dimanche, je te raconte ma semaine sur WhatsApp.</p>
       <form class="f" novalidate><input type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro" maxlength="24" enterkeyhint="go" aria-label="Ton numéro WhatsApp"><button class="go" type="submit">Rejoindre</button></form>
       <p class="hint" hidden></p>
-      <p class="fine">Ton numéro sert uniquement à la communauté. Tu pars quand tu veux.</p>
+      <p class="fine">Uniquement pour la communauté.</p>
     </div>
   </div>
 </section>
@@ -166,7 +166,7 @@ body[data-v=b],body[data-v=d]{background:#111}
     </div>
     <form class="f" novalidate><input type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro" maxlength="24" enterkeyhint="go" aria-label="Ton numéro WhatsApp"><button class="go" type="submit">Rejoindre</button></form>
       <p class="hint" hidden></p>
-      <p class="fine">Ton numéro sert uniquement à la communauté. Tu pars quand tu veux.</p>
+      <p class="fine">Uniquement pour la communauté.</p>
   </div></div>
   <audio preload="none" data-src="/lettre/media/vocal.mp3"></audio>
 </section>
@@ -180,7 +180,7 @@ body[data-v=b],body[data-v=d]{background:#111}
       <p class="big">J’ai mis 15 ans à trouver un rapport simple au sport. Chaque dimanche, je te raconte ce que j’apprends.</p>
       <form class="f" novalidate><input type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro" maxlength="24" enterkeyhint="go" aria-label="Ton numéro WhatsApp"><button class="go" type="submit">Rejoindre</button></form>
       <p class="hint" hidden></p>
-      <p class="fine">Ton numéro sert uniquement à la communauté. Tu pars quand tu veux.</p>
+      <p class="fine">Uniquement pour la communauté.</p>
     </div>
   </div>
 </section>
@@ -188,11 +188,10 @@ body[data-v=b],body[data-v=d]{background:#111}
 <!-- F : le plus brut -->
 <section class="v v-f" aria-label="Rejoins ma communauté">
   <div class="screen"><div class="in">
-    <img src="/livio/img/livio.jpg" alt="Livio Hans">
-    <h1>Rejoins ma communauté WhatsApp.</h1>
+    <h1><img src="/livio/img/livio.jpg" alt="Livio Hans">Rejoins ma communauté WhatsApp.</h1>
     <form class="f" novalidate><input type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro" maxlength="24" enterkeyhint="go" aria-label="Ton numéro WhatsApp"><button class="go" type="submit">Rejoindre</button></form>
     <p class="hint" hidden></p>
-    <p class="fine">Ton numéro sert uniquement à la communauté. Tu pars quand tu veux.</p>
+    <p class="fine">Uniquement pour la communauté.</p>
   </div></div>
 </section>
 
@@ -224,6 +223,13 @@ body[data-v=b],body[data-v=d]{background:#111}
   const root = document.querySelector('.v-' + v);
   const send = (body) => fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true });
   if (!test && !store.get('lettre_seen2')) { store.set('lettre_seen2', '1'); send({ type: 'view', variant: v, source }).catch(() => {}); }
+
+  /* ---------- F : la phrase tient sur une ligne, quelle que soit la largeur ---------- */
+  if (v === 'f') {
+    const h = root.querySelector('h1');
+    const fit = () => { let z = 20; h.style.fontSize = z + 'px'; while (h.scrollWidth > h.clientWidth && z > 13) h.style.fontSize = (z -= 0.5) + 'px'; };
+    fit(); addEventListener('resize', fit); document.fonts && document.fonts.ready.then(fit);
+  }
 
   /* ---------- B : vidéo, son au tap ---------- */
   if (v === 'c') {
