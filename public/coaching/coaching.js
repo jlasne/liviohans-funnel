@@ -252,7 +252,7 @@
   function renderCoach() {
     if (ltab === 'people' && fTab === 'msg' && convos[progP]) { convos[progP].unread = false; convos[progP].m.forEach((m) => (m.seen = true)); }
     $('#coach').innerHTML = `<div class="wrap">
-      <div class="lrow"><nav class="lnav"><button data-lt="today" class="${ltab === 'today' ? 'on' : ''}">Aujourd’hui${todos().length ? ` <span class="nb">${todos().length}</span>` : ''}</button><button data-lt="people" class="${ltab === 'people' ? 'on' : ''}">Coachés</button><button data-lt="content" class="${ltab === 'content' ? 'on' : ''}">Contenus</button></nav><button data-auto="m" class="recg" id="recg"><i></i>Bibliothèque pour Loom</button></div>
+      <div class="lrow"><nav class="lnav"><button data-lt="today" class="${ltab === 'today' ? 'on' : ''}">Aujourd’hui${todos().length ? ` <span class="nb">${todos().length}</span>` : ''}</button><button data-lt="people" class="${ltab === 'people' ? 'on' : ''}">Coachés</button><button data-lt="content" class="${ltab === 'content' ? 'on' : ''}">Contenus</button></nav><button data-auto="m" class="recg" id="recg"><i></i>Vidéos à commenter</button></div>
       ${({ today: coachToday, people: coachPeople, content: coachContent })[ltab]()}</div>`;
     $$('#coach [data-lt]').forEach((b) => (b.onclick = () => { ltab = b.dataset.lt; renderCoach(); scrollTo(0, 0); }));
     $('#recg').onclick = () => pickStudio();
@@ -1421,7 +1421,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   function modMedia(m, p, big, ed) {
     initClips(m);
     const c = m.clips[ed ? Math.min(m.ph || 0, m.clips.length - 1) : 0];
-    // Coaché : la vidéo Loom de Livio, sa tête en bulle, sa souris qui montre
+    // Coaché : la vidéo de Livio, sa tête en bulle, sa souris qui montre
     const lay = !ed && big && m.kind === 'ex' ? '<div class="rvdemo"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M24 34 Q30 52 26 74"/></svg><i class="rvhalo"></i></div>' : '';
     return `<div class="rvmd ${big ? 'big' : ''}">${clipPane(c, p, big)}${ed ? '' : '<img class="rvface" src="/livio/img/livio.jpg" alt="">'}${lay}</div>`;
   }
@@ -1430,8 +1430,8 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     return `<div class="h2"><h2>Reviews envoyées</h2><span>${L.length}</span></div><div class="roster2 arrl">${L.map((id) => { const r = REV[id], p = byId[id], n = r.mods.filter((m) => r.seen[m.id]).length;
       return `<div class="arow"><span class="av sm" style="background:${p.col}">${p.name[0]}</span><span class="tt"><b>${p.name} · ${r.seance}</b><small>Envoyée le ${r.sent} · vue ${n} sur ${r.mods.length}</small></span><span class="odots">${r.mods.map((m) => `<i class="${r.seen[m.id] ? 'on' : ''}"></i>`).join('')}</span></div>`; }).join('')}</div>`; };
   // Livio : construire la review
-  /* L'onglet à partager dans Loom : Livio y prépare la playlist d'un module, puis passe d'une vidéo à l'autre en filmant.
-     Rien n'est filmé ici : sa tête, sa voix et sa souris viennent de Loom. */
+  /* L'onglet que Livio filme avec QuickTime : la playlist d'un module, il passe d'une vidéo à l'autre en parlant.
+     Rien n'est filmé ici : sa tête et sa voix viennent de son enregistrement. */
   const LIBFILES = [];
   // Vitesse de lecture des vidéos : 1x, 1,5x, 2x, 0,5x
   const SPEEDS = [1, 1.5, 2, 0.5], spL = (v) => String(v).replace('.', ',') + 'x';
@@ -1473,7 +1473,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         <div class="pls" id="plS">${pl.map((c, i) => `<div class="plb ${c.s} ${L.v && L.v.k === 'pl' && L.v.i === i ? 'on' : ''}" draggable="true" data-pl="${i}" style="width:${Math.max(170, durOf(c) * 4)}px"><i class="plph"></i><em>${i + 1}</em><i class="k ${c.s}">${kI(c)}</i><span class="tt"><b>${esc(c.t)}</b><small>${esc(c.d || '')}</small></span><button data-plx="${i}" aria-label="Retirer">×</button></div>`).join('')}
           ${L.br ? '<span class="pldrop">Glisse une vidéo ici</span>' : ''}</div>`; }
     function draw() {
-      el.innerHTML = `<div class="cmp lbx">${opt.head ? opt.head() : `<header class="cmp-h"><div><small>Vidéos de ${p.name}</small><b>Lance Loom sur cet écran, parle par-dessus.</b></div><span class="rvsp"></span><button class="x" aria-label="Fermer">×</button></header>`}
+      el.innerHTML = `<div class="cmp lbx">${opt.head ? opt.head() : `<header class="cmp-h"><div><small>Vidéos de ${p.name}</small><b>Filme cet écran avec QuickTime, parle par-dessus.</b></div><span class="rvsp"></span><button class="x" aria-label="Fermer">×</button></header>`}
         <div class="lbb ${L.br ? '' : 'nob'}">${L.br ? `<aside class="bin"><div class="pick sm bnt">${[['her', p.name], ['lib', 'Exercices'], ['yt', 'YouTube'], ['file', 'Fichiers']].map(([k, t]) => `<button class="${L.src === k ? 'on' : ''}" data-lbs="${k}">${t}</button>`).join('')}</div>
           ${L.src === 'lib' ? `<div class="pick sm bnf">${['Tout', ...FAM].map((x) => `<button class="${L.fam === x ? 'on' : ''}" data-lbf="${x}">${x}</button>`).join('')}</div>` : ''}
           ${L.src === 'file' ? '' : `<input id="lbQ" type="search" value="${esc(L.q)}" placeholder="${L.src === 'yt' ? 'Recherche YouTube, ou colle un lien' : L.src === 'her' ? 'Un exercice' : 'Une démo'}" autocomplete="off">`}
@@ -1535,7 +1535,6 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     return { destroy: () => { stopPlay(); removeEventListener('keydown', keys); } };
   }
 
-  /* Livio : la review, guidée. 1 module à l'écran : sa vidéo, la timeline, Loom par-dessus, le lien. Puis le suivant. */
   function openReview(pid) {
     /* Review simple : 1 écran. Pour chaque module, Livio dépose sa vidéo (son enregistrement QuickTime),
        écrit sa note et lie des exercices ou des leçons. Puis il envoie. */
@@ -1660,7 +1659,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   }
   const chLbl = (c) => (c.s === 'her' ? (c.d === 'Mar. 8 déc.' ? `Ta vidéo · ${c.t}` : `Ta vidéo du ${c.d.toLowerCase()} · ${c.t}`) : c.s === 'you' ? `Démo de Livio · ${c.t}` : c.s === 'yt' ? `YouTube · ${c.t}` : c.s === 'file' ? c.t : null);
   function rvPlayer(m, p, id) {
-    return `<div class="rvplay" id="${id}"><div class="rvfr">${modMedia(m, p, true)}<span class="lmk lmb">Loom</span><button class="rvpb" aria-label="Lecture">${ico.play}</button><button class="rvsx" title="Vitesse de lecture">1x</button></div><div class="rvpl"><i></i></div></div>`;
+    return `<div class="rvplay" id="${id}"><div class="rvfr">${modMedia(m, p, true)}<span class="lmk lmb">Livio</span><button class="rvpb" aria-label="Lecture">${ico.play}</button><button class="rvsx" title="Vitesse de lecture">1x</button></div><div class="rvpl"><i></i></div></div>`;
   }
   const rvInner = (m, p, id, keep, att) => `${rvPlayer(m, p, id)}<h2 class="lesh">${esc(m.title || 'Sans titre')}</h2>
       ${keep ? `<div class="card"><span class="lbl">Le mot de Livio</span><p class="rvkeep">${esc(keep)}</p></div>` : ''}
@@ -1685,7 +1684,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     $('#client').innerHTML = `<div class="stagec">${whoSw('mob')}
       <div class="aside-note">${whoSw()}<h2>Ce que voit Camille quand sa review arrive.</h2>
         <p>Une notification sur son téléphone, puis des modules courts dans l’appli.</p>
-        <ul><li><b>1 module = 1 idée</b> : un titre, une durée, 2 min maximum.</li><li><b>Le Loom de Livio</b> : 1 vidéo par module. Sa tête, sa voix, sa souris sur les vidéos de Camille et ses démos.</li><li><b>Ses séances d’avant</b> : ce qu’elle a fait, ses vidéos, et chaque review de Livio à revoir.</li><li><b>À retenir</b> : 1 phrase sous la vidéo.</li><li><b>Pour aller plus loin</b> : la fiche de l’exercice, une leçon de l’école.</li><li><b>Les exercices de Livio</b> : rangés par séance, A, B, C. Elle cherche un nom, elle voit comment faire.</li></ul></div>
+        <ul><li><b>1 module = 1 idée</b> : un titre, une durée, 2 min maximum.</li><li><b>La vidéo de Livio</b> : 1 par module. Sa tête et sa voix sur les vidéos de Camille et ses démos.</li><li><b>Ses séances d’avant</b> : ce qu’elle a fait, ses vidéos, et chaque review de Livio à revoir.</li><li><b>À retenir</b> : 1 phrase sous la vidéo.</li><li><b>Pour aller plus loin</b> : la fiche de l’exercice, une leçon de l’école.</li><li><b>Les exercices de Livio</b> : rangés par séance, A, B, C. Elle cherche un nom, elle voit comment faire.</li></ul></div>
       <div class="phone"><div class="notch"></div><div class="scr slide" id="scr">${body}</div></div></div>`;
     const C = '#client ', s = $('#scr');
     const re = () => { renderRev(); const x = $('#scr'); if (x) x.scrollTop = 0; if (innerWidth <= 640) scrollTo(0, 0); };
@@ -2235,9 +2234,9 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   const toName = () => (cmp.who === 'all' ? 'tes 5 coachés' : byId[cmp.who].name);
 
   function pickStudio(src, sel) {
-    const { el, close } = modal(`<header class="cmp-h"><div><small>Bibliothèque pour Loom</small><b>Pour qui ?</b></div><button class="x" aria-label="Fermer">×</button></header>
+    const { el, close } = modal(`<header class="cmp-h"><div><small>Vidéos à commenter</small><b>Pour qui ?</b></div><button class="x" aria-label="Fermer">×</button></header>
       <div class="pickto">${people.map((p) => `<button data-to="${p.id}"><span class="av sm" style="background:${p.col}">${p.name[0]}</span>${p.name}</button>`).join('')}</div>
-      <p class="hint pk-h">L’onglet montre ses vidéos et tes démos. Tu filmes avec Loom, puis tu déposes le lien.</p>`, 'pk');
+      <p class="hint pk-h">L’onglet montre ses vidéos et tes démos. Tu filmes avec QuickTime, puis tu déposes ta vidéo dans la review.</p>`, 'pk');
     const ex = sel && sel.ex ? (LIB.find((x) => x.id === sel.ex) || {}).n : null;
     $$('[data-to]', el).forEach((b) => (b.onclick = () => { close(); setTimeout(() => openLib(b.dataset.to, ex ? { s: 'you', t: ex } : null), 320); }));
   }
@@ -2497,8 +2496,8 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         o.innerHTML = '<button id="fnotif" style="all:unset;box-sizing:border-box;position:absolute;left:12px;right:12px;top:-120px;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:rgba(250,248,243,.97);box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer;transition:top .5s cubic-bezier(.2,.8,.2,1);font:inherit;color:#2b2b26"><img src="/livio/img/livio.jpg" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover"><span style="display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.3"><b>Livio · maintenant</b><span>Ta review de la Séance B est prête : 5 modules, 5 min 55.</span></span></button>';
         document.body.appendChild(o); requestAnimationFrame(() => requestAnimationFrame(() => { o.querySelector('#fnotif').style.top = '14px'; }));
         o.querySelector('#fnotif').onclick = () => { o.style.opacity = '0'; setTimeout(() => o.remove(), 260); }; })();` };
-      // La review de Camille, une fois les 5 Looms déposés (même état dans les 2 applis)
-      const REV_DONE = "REV.camille.mods.forEach((m, i) => { m.rec = m.est; m.loom = 'loom.com/share/camille-b-' + (i + 1); m.done4 = true; if (!m.keep) m.keep = m.ai; if (!m.att.length) m.att = m.sug.map((a) => a.slice()); });";
+      // La review de Camille, une fois les 5 vidéos déposées (même état dans les 2 applis)
+      const REV_DONE = "REV.camille.mods.forEach((m, i) => { m.rec = m.est; m.file = m.loom = 'camille-b-' + (i + 1) + '.mov'; m.done4 = true; if (!m.keep) m.keep = m.ai; if (!m.att.length) m.att = m.sug.map((a) => a.slice()); });";
       return { id: 'jour', t: 'Une journée type de Livio', d: 'De 8 h 30 à « Tout est fait »', who: 'Thomas', dur: '≈ 2 min 30',
         init: {
           l: [{ t: 'js', js: [
@@ -2529,10 +2528,10 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
             acts: [O_('n-camille'), L_('.td[data-id="n-camille"] .nmsg'), C_('[data-write="camille"]'), C_('#msend'), W_(600), TODAY, C_('[data-news="camille"]'), W_(400), TOP] },
           { w: 'l', cap: '8 h 47 · Une vidéo de Camille est arrivée par WhatsApp. L’appli devine l’exercice : Livio confirme en 1 clic.',
             acts: [O_('rev-camille'), L_('.td[data-id="rev-camille"] li.cf'), C_('[data-rvconf="camille"]'), W_(400), TOP] },
-          { w: 'l', cap: '8 h 47 · Sa review guidée démarre : 5 modules, 1 idée chacun. Livio filme le 1er Loom et colle le lien.',
-            acts: [O_('rev-camille'), C_('[data-rev="camille"]'), W_(500), L_('#rvWz .wzd'), L_('#rvWz .wzt'), { t: 'type', sel: '#wzL', v: 'loom.com/share/camille-b-1', change: true }, W_(500), L_('#wzT')] },
-          { w: 'l', cap: '8 h 59 · Les 5 Looms sont prêts en 12 min. Livio relit les 5 modules et envoie.',
-            acts: [{ t: 'js', js: REV_DONE }, C_('#rvWz [data-wzend]'), W_(400), L_('#rvWz .wzlist'), C_('#rvGo'), W_(500), TOP],
+          { w: 'l', cap: '8 h 47 · Sa review démarre : 5 modules, 1 idée chacun. Livio filme son retour avec QuickTime et dépose la vidéo.',
+            acts: [O_('rev-camille'), C_('[data-rev="camille"]'), W_(500), L_('#rvWz .rv2l'), L_('#rvDrop'), W_(500), L_('#wzC')] },
+          { w: 'l', cap: '8 h 59 · Les 5 vidéos sont déposées en 12 min. Livio relit ses notes et envoie : Camille reçoit le lien sur WhatsApp.',
+            acts: [{ t: 'js', js: REV_DONE }, C_('#rvWz [data-rvm="4"]'), W_(400), L_('#rvWz .rv2l'), C_('#rvGo'), W_(500), TOP],
             sync: [{ s: 'c', a: { t: 'js', js: REV_DONE + " REV.camille.sent = '9 déc.'; REV.camille.seen = {};" } }] },
           { w: 'c', n: 'Camille', cap: '8 h 59 · Une notification arrive sur son téléphone. Camille ouvre sa review et lance le 1er module.',
             acts: [{ t: 'js', js: "cWho = 'camille'; rvScr = 'home'; rvCtx = 'now'; renderClient();" }, NOTIF, W_(700), L_('#fnotif'), W_(900), C_('#fnotif'), W_(500), L_('.rvhd'), C_('[data-rvo="0"]'), W_(400), C_('#rvPlay .rvpb'), W_(900)],
@@ -2602,7 +2601,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
           { w: 'l', cap: 'Le soir, ses réponses sont sous la vidéo. Bas du dos sur un exercice nouveau : Livio sait quoi regarder.',
             acts: [J_("{ const v = queue.find((x) => x.id === 'vt4'); if (v) v.when = 'Il y a 2 h'; byId.thomas.last = 'Il y a 2 h'; renderCoach(); }"),
               TOP, W_(500), L_(V + ' .th small'), L_(V + ' .vfb .chip.sable'), L_(V + ' .vfb small:last-child')] },
-          { w: 'l', cap: '2 façons de répondre : un retour vidéo dans Loom, ou un vocal. Pour une question simple, 20 secondes de vocal suffisent.',
+          { w: 'l', cap: '2 façons de répondre : un retour vidéo, ou un vocal. Pour une question simple, 20 secondes de vocal suffisent.',
             acts: [L_(V + ' .cmpbtn'), C_(V + ' details.vocal summary'), C_(V + ' .mic'), W_(1600), C_(V + ' .mic'), J_(`document.querySelector('${V} .rec .t').textContent = '0:20';`)] },
           { w: 'l', cap: 'Il ajoute la consigne écrite, puis envoie. La carte passe dans « Fait aujourd’hui ».',
             acts: [{ t: 'type', sel: V + ' .reply textarea', v: REP }, C_(V + ' .send'), C_('.done-d summary')],
@@ -2616,7 +2615,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       // Ouvre une carte de la liste « Aujourd'hui » si elle est encore fermée
       const O_ = (id) => ({ t: 'click', sel: `.td[data-id="${id}"] .th`, unless: `.td.open[data-id="${id}"]` });
       // Ce que Livio écrit dans le film : la coachée voit exactement les mêmes mots
-      const LOOM1 = 'loom.com/share/camille-rowing-b', LOOM2 = 'loom.com/share/camille-traction-b';
+      const F1 = 'camille-rowing.mov', F2 = 'camille-traction.mov';
       const T1 = 'Ton rowing : les coudes vers les hanches';
       const K1 = 'Tes bras tirent encore trop. Coudes vers les hanches, poitrine vers la barre : ton dos prend le relais.';
       const K2 = 'Ta 1re traction sans élastique, bravo ! On garde 3 × 2 et tu descends en 3 secondes.';
@@ -2625,36 +2624,27 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       const q = (s) => JSON.stringify(s);
       // Module 1 : la timeline démarre avec sa vidéo seule, Livio y ajoute sa démo pendant le film
       const M1_SOLO = 'REV.camille.mods[0].side = null; delete REV.camille.mods[0].clips;';
-      // Les 3 derniers modules, faits comme les 2 premiers (Loom déposé, module complété)
-      const DONE_REST = "REV.camille.mods.slice(2).forEach((m, i) => { m.rec = m.est; m.loom = 'loom.com/share/camille-b-' + (i + 3); m.done4 = true; if (!m.keep) m.keep = m.ai; if (!m.att.length) m.att = m.sug.map((a) => a.slice()); });";
+      // Les 3 derniers modules, faits comme les 2 premiers (vidéo déposée, module complété)
+      const DONE_REST = "REV.camille.mods.slice(2).forEach((m, i) => { m.rec = m.est; m.file = m.loom = 'camille-b-' + (i + 3) + '.mov'; m.done4 = true; if (!m.keep) m.keep = m.ai; if (!m.att.length) m.att = m.sug.map((a) => a.slice()); });";
       // Côté Camille : la review telle que Livio l'a envoyée
       const SENT_C = `{ const r = REV.camille, a = r.mods[0], b = r.mods[1];
-        Object.assign(a, { title: ${q(T1)}, keep: ${q(K1)}, loom: ${q(LOOM1)}, rec: a.est, done4: true, att: [['ex', 'Traction australienne'], ['les', 'train-1'], ['les', 'train-2']] });
+        Object.assign(a, { title: ${q(T1)}, keep: ${q(K1)}, file: ${q(F1)}, loom: ${q(F1)}, rec: a.est, done4: true, att: [['ex', 'Traction australienne'], ['les', 'train-1'], ['les', 'train-2']] });
         a.clips = [{ s: 'her', t: 'Traction australienne', d: 'Mar. 8 déc.', dur: 41 }, { s: 'you', t: 'Traction australienne', d: 'Démo de Livio', dur: 30 }]; a.ph = 0; a.pf = 0;
-        Object.assign(b, { keep: ${q(K2)}, loom: ${q(LOOM2)}, rec: b.est, done4: true, att: b.sug.map((x) => x.slice()) });
+        Object.assign(b, { keep: ${q(K2)}, file: ${q(F2)}, loom: ${q(F2)}, rec: b.est, done4: true, att: b.sug.map((x) => x.slice()) });
         ${DONE_REST} r.sent = '9 déc.'; r.seen = {}; rvWait = false; rvScr = 'home'; rvCtx = 'now'; rvI = 0; renderClient();
-        toast('Livio : ta review de la Séance B est prête. 5 modules, 5 min 55.'); }`;
+        toast('WhatsApp · Livio : ta review de la Séance B est prête. 5 modules, 5 min 55.'); }`;
       // Côté Livio : la question en vocal arrive par l'appli, transcrite
       const ASK_L = `convos.camille.m.push({ f: 'c', v: '0:18', x: ${q(ASK)}, at: 'À l’instant', sum: 'Rowing : pieds au sol ou sur un banc ?' }); convos.camille.unread = true; msgDraft.camille = ${q(REPLY)}; openId = null; renderCoach();`;
-      // Survole la timeline : l'image avance avec la souris (le curseur suit)
-      const SCRUB = (sel) => J_(`(async () => { const b = document.querySelector(${q(sel)}); if (!b) return; const c = document.querySelector('.cicur');
-        for (const f of fast ? [0.7] : [0.1, 0.25, 0.4, 0.55, 0.7, 0.85]) { const R = b.getBoundingClientRect(), x = R.left + R.width * f, y = R.top + R.height / 2;
-          if (c) c.style.transform = 'translate(' + x + 'px,' + y + 'px)'; b.dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: y, bubbles: true })); if (!fast) await new Promise((r) => setTimeout(r, 320)); } })();`);
-      // Pendant le Loom : la bulle de Livio et le bandeau d'enregistrement, comme Loom les affiche sur l'écran partagé
-      const LOOM_ON = J_(`{ const S = document.querySelector('#rvWz .lbs'), V = document.querySelector('#rvWz #lbS .rvmd');
-        if (S && V && !document.getElementById('filmLoom')) { S.style.position = 'relative';
-          const sr = S.getBoundingClientRect(), vr = V.getBoundingClientRect(); const d = document.createElement('div'); d.id = 'filmLoom';
-          d.style.cssText = 'position:absolute;left:' + (vr.left - sr.left + 16) + 'px;top:' + (vr.bottom - sr.top - 112) + 'px;display:flex;align-items:flex-end;gap:10px;z-index:5;pointer-events:none';
-          d.innerHTML = '<img src="/livio/img/livio.jpg" alt="" style="width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.35)">'
-            + '<span style="display:flex;align-items:center;gap:8px;background:#1d1d1f;color:#fff;font:600 14px/1 system-ui,sans-serif;padding:9px 13px;border-radius:999px;margin-bottom:8px"><i style="width:10px;height:10px;border-radius:50%;background:#e5484d;display:inline-block"></i>Loom · <b id="filmLoomT" style="font-variant-numeric:tabular-nums">0:00</b></span>';
-          S.appendChild(d); const T = d.querySelector('#filmLoomT'), fmt = (x) => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
-          if (fast) T.textContent = '1:25'; else { let t = 0; const k = setInterval(() => { t = Math.min(85, t + 1.7 * (typeof SP === 'number' ? SP : 1)); if (!document.body.contains(T)) return clearInterval(k); T.textContent = fmt(t); if (t >= 85) clearInterval(k); }, 100); } } }`);
+      // Le fichier QuickTime glissé dans la zone « Dépose ta vidéo » : la zone s'allume, puis le fichier tombe
+      const DROP = (name) => J_(`(async () => { const D = document.getElementById('rvDrop'); if (!D) return; D.classList.add('ov'); if (!fast) await new Promise((r) => setTimeout(r, 900));
+        const dt = new DataTransfer(); dt.items.add(new File(['x'], ${JSON.stringify(name)}, { type: 'video/quicktime' }));
+        D.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); })();`);
       // Le vocal de Camille : le bouton passe en enregistrement et compte jusqu'à 0:18
       const REC_ASK = J_(`(async () => { const b = document.getElementById('rvAsk'); if (!b) return; b.classList.add('on');
         for (let s = fast ? 18 : 1; s <= 18; s += 1) { b.innerHTML = ico.stop + 'Enregistrement · 0:' + String(s).padStart(2, '0'); if (!fast) await new Promise((r) => setTimeout(r, 110)); } })();`);
       // Le toast de notification disparaît quand Camille touche son écran
       const NO_TOAST = J_("document.getElementById('toast').classList.remove('on');");
-      return { id: 'review', t: 'La review de séance', d: 'Timeline, Loom, envoi, le coaché regarde', who: 'Camille', dur: '≈ 2 min 30',
+      return { id: 'review', t: 'La review de séance', d: 'Vidéo déposée, note, envoi, le coaché regarde', who: 'Camille', dur: '≈ 2 min 30',
         init: {
           l: [J_(`${M1_SOLO} ltab = 'today'; openId = null; renderCoach(); scrollTo(0, 0);`)],
           c: [J_(`${M1_SOLO} cWho = 'camille'; rvWait = true; rvScr = 'home'; rvCtx = 'now'; renderClient();`)],
@@ -2662,29 +2652,24 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         steps: [
           { w: 'l', cap: 'Mercredi 9 déc. Camille a envoyé sa séance B : 3 vidéos, 1 vocal, 2 photos de repas. L’appli propose déjà 5 modules.',
             acts: [O_('rev-camille'), L_('.td[data-id="rev-camille"] .rvinb'), L_('[data-rev="camille"]')] },
-          { w: 'l', cap: 'La review guidée s’ouvre sur le module 1 : sa traction australienne. Il survole la timeline pour revoir ses 41 secondes.',
-            acts: [C_('[data-rev="camille"]'), W_(600), L_('#rvWz .wzt'), L_('#rvWz [data-pl="0"]'), SCRUB('#rvWz [data-pl="0"]'), W_(2000)] },
-          { w: 'l', cap: 'Il ajoute sa démo depuis ses exercices : 30 secondes, juste après sa vidéo. La comparaison est prête.',
-            acts: [C_('#plAdd'), C_('[data-lbs="lib"]'), { t: 'type', sel: '#lbQ', v: 'australienne' }, W_(300), C_('#lbL [data-bra]'), W_(400), C_('#plAdd'), L_('#rvWz [data-pl="1"]')] },
-          { w: 'l', cap: 'Il lance Loom sur cet écran et parle par-dessus. Loom filme sa tête, sa voix et sa souris : 1 min 25.',
-            acts: [L_('#rvWz .wzt span:nth-child(2)'), LOOM_ON, W_(600), SCRUB('#rvWz [data-pl="0"]'), W_(2200), SCRUB('#rvWz [data-pl="1"]'), W_(2200)] },
-          { w: 'l', cap: 'Loom donne un lien. Il le colle ici : son Loom de 1 min 25 entre dans le module.',
-            acts: [{ t: 'type', sel: '#wzL', v: LOOM1 }, W_(300), { t: 'key', key: 'Enter' }, W_(500), L_('#rvWz .wzlm')] },
-          { w: 'l', cap: 'Titre, mot et 2 ressources sont déjà proposés. Il ajuste le texte et ajoute la leçon « Le tempo lent ».',
+          { w: 'l', cap: 'La review s’ouvre sur 1 écran. À gauche, les 5 modules. À droite, ce que Camille a envoyé : sa traction australienne, 41 s.',
+            acts: [C_('[data-rev="camille"]'), W_(700), L_('#rvWz .rv2l'), L_('#rvWz .rv2her'), W_(800)] },
+          { w: 'l', cap: 'Il a filmé son retour avec QuickTime, comme d’habitude : 1 min 25. Il glisse le fichier dans le module.',
+            acts: [L_('#rvDrop'), DROP('camille-rowing.mov'), W_(700), L_('#rvWz .rv2ok')] },
+          { w: 'l', cap: 'Titre, note du coach et 2 liens sont déjà proposés. Il ajuste sa note et lie la leçon « Le tempo lent ».',
             acts: [{ t: 'type', sel: '#wzT', v: T1 }, { t: 'type', sel: '#wzC', v: K1 }, C_('#wzAdd'), { t: 'type', sel: '#wzQ', v: 'tempo' }, W_(300),
               C_('[data-wzra="les|train-2"]'), L_('#rvWz .wzrl .wzres:last-child')] },
-          { w: 'l', cap: 'Module 2 : sa 1re traction sans élastique. Même chemin : sa vidéo, un Loom de 1 min 10, le lien, 1 phrase.',
-            acts: [C_('#wzN'), W_(500), SCRUB('#rvWz [data-pl="0"]'), W_(1200), { t: 'type', sel: '#wzL', v: LOOM2 }, { t: 'key', key: 'Enter' }, W_(400),
-              { t: 'type', sel: '#wzC', v: K2 }] },
-          { w: 'l', cap: 'Il fait pareil pour les 3 autres modules : pike push-up, repas, bilan. Total : 12 minutes pour toute la review.',
-            acts: [J_(DONE_REST), C_('#rvWz [data-wzend]'), W_(500), L_('#rvWz .wzd'), L_('#rvWz .wzlist')] },
-          { w: 'l', cap: 'Il relit les 5 modules, 5 min 55 de vidéo, et son mot. 1 clic : Camille reçoit tout dans l’appli.',
-            acts: [L_('#rvWz .wzr:first-child'), L_('#rvMsg'), C_('#rvGo'), W_(600)], sync: [{ s: 'c', a: J_(SENT_C) }] },
+          { w: 'l', cap: 'Module 2 : sa 1re traction sans élastique. Même geste : il dépose sa vidéo de 1 min 10 et écrit 1 phrase.',
+            acts: [C_('#rvNext'), W_(500), L_('#rvWz .rv2her'), DROP('camille-traction.mov'), W_(500), { t: 'type', sel: '#wzC', v: K2 }] },
+          { w: 'l', cap: 'Pareil pour les 3 autres modules : pike push-up, repas, bilan. Total : 12 minutes pour toute la review.',
+            acts: [J_(DONE_REST), C_('#rvWz [data-rvm="4"]'), W_(500), L_('#rvWz .rv2l'), L_('#rvWz .rv2f')] },
+          { w: 'l', cap: '5 modules prêts sur 5. 1 clic : Camille reçoit le lien sur WhatsApp.',
+            acts: [L_('#rvGo'), C_('#rvGo'), W_(600)], sync: [{ s: 'c', a: J_(SENT_C) }] },
           { w: 'c', n: 'Camille', cap: 'Notification : sa review est là. 5 modules, 1 idée chacun, 2 minutes maximum par module.',
             acts: [W_(800), L_('.rvhd'), L_('.rvls')] },
-          { w: 'c', n: 'Camille', cap: 'Module 1. Elle lance le Loom : Livio parle sur sa vidéo, puis sur sa démo.',
+          { w: 'c', n: 'Camille', cap: 'Module 1. Elle lance la vidéo de Livio : il parle sur sa vidéo, puis sur sa démo.',
             acts: [NO_TOAST, C_('.rvls [data-rvo="0"]'), W_(400), C_('#rvPlay .rvpb'), W_(2500)] },
-          { w: 'c', n: 'Camille', cap: 'Sous la vidéo : le mot de Livio et 3 ressources. Elle ouvre la leçon « Le tempo lent », 3 min.',
+          { w: 'c', n: 'Camille', cap: 'Sous la vidéo : la note de Livio et 3 ressources. Elle ouvre la leçon « Le tempo lent », 3 min.',
             acts: [L_('.rvkeep'), L_('#scr [data-rvles="train-2"]'), C_('#scr [data-rvles="train-2"]'), W_(1200), L_('.cues'), W_(800)] },
           { w: 'c', n: 'Camille', cap: 'Une question sur le rowing ? Elle l’enregistre en vocal : 18 secondes. Livio la reçoit transcrite.',
             acts: [NO_TOAST, C_('[data-rvbk]'), W_(400), L_('#rvAsk'), REC_ASK, W_(2300), C_('#rvAsk'), J_("{ const b = document.getElementById('rvAsk'); if (b) { b.classList.remove('on'); b.innerHTML = ico.check + 'Vocal envoyé à Livio · 0:18'; } }"), W_(1600)], sync: [{ s: 'l', a: J_(ASK_L) }] },
@@ -3019,9 +3004,9 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       ['c', 'Dit comment il s’est senti'],
       ['a', 'Range la vidéo : exercice, semaine, charge'],
       ['a', 'L’ajoute dans « À faire » de Livio'],
-      ['l', 'Ouvre la bibliothèque, filme son retour avec Loom'],
-      ['l', 'Dépose le lien Loom dans le module'],
-      ['a', 'Envoie la review dans l’appli du coaché, avec une notification'],
+      ['l', 'Filme son retour avec QuickTime, comme aujourd’hui'],
+      ['l', 'Dépose sa vidéo dans le module, écrit sa note'],
+      ['a', 'Envoie le lien de la review au coaché sur WhatsApp'],
       ['c', 'Regarde ses modules et répond en vocal, dans l’appli'],
       ['a', 'Range la réponse dans sa fiche, avec la transcription'],
       ['l', 'Lit et répond depuis l’appli'],
@@ -3060,7 +3045,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       <div class="auto4">${[
         ['a', 'Automatique', ['Les messages, vocaux et vidéos WhatsApp arrivent dans l’appli', 'Les vocaux passent en texte', 'Une vidéo filmée dans l’appli connaît son exercice et sa séance', 'Les modules de la review sont proposés : 1 par vidéo, plus un bilan', 'Les photos prises dans l’appli se rangent par angle et par date', 'L’appli sait quels modules le coaché a vus']],
         ['c', 'L’IA propose, Livio vérifie', ['Le tri des messages : question, info, vidéo. 1 clic pour corriger', 'L’exercice d’une vidéo reçue sur WhatsApp. 1 clic pour confirmer', 'La phrase « À retenir » de chaque module', 'Le pré-remplissage de la fiche depuis les notes Fathom', 'La playlist YouTube découpée en extraits. Validée 1 fois, en 1 à 2 h']],
-        ['m', 'À la main, et c’est voulu', ['Filmer chaque retour avec Loom : c’est son métier', 'Choisir qui relancer, et quand', 'Écrire ses réponses']],
+        ['m', 'À la main, et c’est voulu', ['Filmer chaque retour avec QuickTime : c’est son métier', 'Choisir qui relancer, et quand', 'Écrire ses réponses']],
         ['l', 'À la main aujourd’hui, automatisable plus tard', ['Vérifier le paiement Revolut : automatique avec un compte Business', 'Coller les notes Fathom : Fathom peut les envoyer seul, à vérifier', 'Copier pour ChatGPT : ChatGPT lira les fiches directement']],
       ].map(([k, t, L]) => `<div class="card a4 ${k}"><span class="lbl">${t}</span><ul>${L.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>
       <p class="swn">La règle : une vidéo filmée dans l’appli ne demande rien à Livio. Une vidéo envoyée sur WhatsApp lui coûte 1 clic.</p>
@@ -3092,10 +3077,10 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         <div class="card good"><span class="lbl">Avec l’appli</span><b>Des modules courts, à regarder un par un.</b><p>1 module par exercice filmé, plus les repas et un bilan. Chacun a un titre, une durée, 2 min maximum, 1 phrase à retenir. Livio joint une fiche exercice ou une leçon.</p></div>
       </div>
       <div class="card flowt"><ul>${[
-        ['La bibliothèque', 'Un onglet que Livio partage dans Loom. Pour chaque module, il prépare sa playlist : vidéos du coaché par date, ses démos, YouTube, ses fichiers. En filmant, il glisse sa souris d’une vidéo à l’autre.'],
-        ['Loom', 'Livio filme comme aujourd’hui : son écran, sa tête, sa souris. Il garde ses onglets YouTube et ses fichiers.'],
-        ['La review guidée', '1 module à l’écran : la vidéo du coaché, la timeline, le champ du lien Loom. Puis « Module suivant ». À la fin, il vérifie les phrases à retenir, déjà écrites, et il envoie.'],
-        ['Le coaché', 'Il reçoit une notification, puis ouvre ses modules et les Looms dans son appli.'],
+        ['Son enregistrement', 'Livio filme comme aujourd’hui avec QuickTime : son écran, sa tête, sa voix. Il garde Final Cut, YouTube et ses fichiers.'],
+        ['La review en 1 écran', 'À gauche, les modules. À droite, pour chaque module : il dépose sa vidéo, écrit un titre et sa note de coach.'],
+        ['Les liens', 'Il lie un exercice de sa bibliothèque ou une leçon de ses cours, en 2 clics. Rien d’obligatoire.'],
+        ['Le coaché', 'Il reçoit le lien sur WhatsApp, puis regarde ses modules un par un dans l’appli.'],
       ].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></div>
       <p class="swn">Le coaché coche chaque module vu. Livio voit où il en est. Une question sur un module ? Un vocal, rangé avec ce module.</p>
       <h2 class="dh">La 1re fois d’un coaché</h2>
