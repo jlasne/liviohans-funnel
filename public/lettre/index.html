@@ -11,15 +11,16 @@
 <meta property="og:image" content="https://www.liviohans.com/lettre/media/histoire.jpg">
 <style>
 /* Test A/B de la page lien en bio. Une version par visiteur, sur un seul écran.
-   A = le mot de Livio (texte seul, comme une note écrite par lui). B = Livio raconte son histoire en vidéo. */
+   A = le mot de Livio (texte seul, comme une note écrite par lui). B = Livio raconte son histoire en vidéo.
+   Pistes à l'étude, visibles seulement avec ?v= : C = un vocal de Livio, D = une photo et une phrase, E = ses 3 erreurs. */
 :root{--paper:#FAF8F4;--ink:#22211E;--muted:#8A857C;--line:#E3DED5;--green:#2F3A2B;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);--ease:cubic-bezier(.22,.8,.24,1)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--paper);color:var(--ink);font:17px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 p{text-wrap:pretty}
 .v{display:none;height:100%}
-body[data-v=a] .v-a,body[data-v=b] .v-b{display:block}
-body[data-v=b]{background:#111}
+body[data-v=a] .v-a,body[data-v=b] .v-b,body[data-v=c] .v-c,body[data-v=d] .v-d,body[data-v=e] .v-e{display:block}
+body[data-v=b],body[data-v=d]{background:#111}
 .screen{position:relative;max-width:480px;height:100svh;margin:0 auto;overflow:hidden}
 
 /* ---------- Champ numéro (commun) ---------- */
@@ -61,6 +62,45 @@ body[data-v=b]{background:#111}
 .v-b .fine{color:rgba(255,255,255,.75)}
 .v-b .prog{position:absolute;left:16px;right:16px;top:calc(var(--st) + 6px);height:2.5px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden;z-index:2}
 .v-b .prog i{display:block;height:100%;width:0;background:#fff}
+
+/* ---------- Pages texte (A, C, E) : même cadre ---------- */
+.v-c .in,.v-e .in{height:100%;display:flex;flex-direction:column;padding:calc(var(--st) + 28px) 24px calc(var(--sb) + 22px)}
+.v-c .who,.v-e .who{display:flex;align-items:center;gap:11px}
+.v-c .who img,.v-e .who img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.v-c .who b,.v-e .who b{display:block;font-weight:600;font-size:16px;line-height:1.2}
+.v-c .who span,.v-e .who span{color:var(--muted);font-size:14px}
+.v-c .mid,.v-e .mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 0}
+
+/* ---------- C : le vocal ---------- */
+.v-c .mid p{font-size:17px}
+.v-c .mid p+p{margin-top:12px}
+.voice{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:10px 16px 10px 10px;margin:22px 0 6px}
+.voice button{flex:none;width:44px;height:44px;border-radius:50%;border:none;background:var(--green);color:#fff;display:grid;place-items:center;cursor:pointer}
+.voice button svg{width:18px;height:18px;fill:currentColor}
+.voice button .pz{display:none}.voice.play button .pz{display:block}.voice.play button .pl{display:none}
+.wave{flex:1;display:flex;align-items:center;gap:2px;height:34px}
+.wave i{flex:1;border-radius:2px;background:#CFC9BE;transition:background .2s}
+.wave i.on{background:var(--green)}
+.voice time{flex:none;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+.v-c .cap{font-size:14px;color:var(--muted)}
+
+/* ---------- D : une photo, une phrase ---------- */
+.v-d .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.v-d .bot{position:absolute;left:0;right:0;bottom:0;padding:60px 18px calc(var(--sb) + 18px);background:linear-gradient(transparent,rgba(0,0,0,.5) 28%,rgba(0,0,0,.75));color:#fff}
+.v-d .big{font-size:24px;font-weight:600;line-height:1.25;letter-spacing:-.01em;margin-bottom:16px}
+.v-d .f{border-color:transparent}
+.v-d .hint{color:#FFD2BF}
+.v-d .fine{color:rgba(255,255,255,.75)}
+.v-d .name{position:absolute;left:0;right:0;top:0;padding:calc(var(--st) + 16px) 18px 30px;color:#fff;font-weight:600;font-size:15px;background:linear-gradient(rgba(0,0,0,.3),transparent)}
+
+/* ---------- E : les 3 erreurs ---------- */
+.v-e .mid h1{font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
+.v-e ol{list-style:none;margin-top:16px;counter-reset:n}
+.v-e li{counter-increment:n;display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.v-e li:last-child{border-bottom:1px solid var(--line)}
+.v-e li::before{content:counter(n);flex:none;width:22px;color:var(--muted);font-variant-numeric:tabular-nums}
+.v-e .after{margin-top:16px}
+@media (max-height:600px){.v-c .in,.v-e .in{padding-top:calc(var(--st) + 18px)}.v-e li{padding:8px 0;font-size:15.5px}.v-e .mid h1{font-size:20px}.v-c .mid p{font-size:15.5px}.voice{margin:14px 0 4px}.v-d .big{font-size:21px}}
 
 /* ---------- Confirmation (commune) ---------- */
 .done{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(20,20,18,.4)}
@@ -116,6 +156,56 @@ body[data-v=b]{background:#111}
   </div>
 </section>
 
+<!-- C : un vocal de Livio -->
+<section class="v v-c" aria-label="Un vocal de Livio">
+  <div class="screen"><div class="in">
+    <div class="who"><img src="/livio/img/livio.jpg" alt=""><div><b>Livio Hans</b><span>@liviohans</span></div></div>
+    <div class="mid">
+      <p>Salut, c’est Livio.</p>
+      <p>Avant de t’écrire, je préfère te le dire de vive voix.</p>
+      <div class="voice"><button type="button" aria-label="Écouter le vocal"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="pz" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><div class="wave"><i style="height:64%"></i><i style="height:72%"></i><i style="height:55%"></i><i style="height:42%"></i><i style="height:35%"></i><i style="height:53%"></i><i style="height:18%"></i><i style="height:66%"></i><i style="height:32%"></i><i style="height:74%"></i><i style="height:65%"></i><i style="height:81%"></i><i style="height:52%"></i><i style="height:79%"></i><i style="height:56%"></i><i style="height:90%"></i><i style="height:45%"></i><i style="height:68%"></i><i style="height:68%"></i><i style="height:54%"></i><i style="height:60%"></i><i style="height:75%"></i><i style="height:89%"></i><i style="height:84%"></i><i style="height:86%"></i><i style="height:59%"></i><i style="height:58%"></i><i style="height:76%"></i><i style="height:68%"></i><i style="height:78%"></i><i style="height:42%"></i><i style="height:67%"></i><i style="height:52%"></i><i style="height:81%"></i><i style="height:88%"></i><i style="height:41%"></i><i style="height:100%"></i><i style="height:67%"></i><i style="height:49%"></i><i style="height:47%"></i><i style="height:76%"></i><i style="height:48%"></i><i style="height:47%"></i><i style="height:83%"></i><i style="height:47%"></i><i style="height:39%"></i></div><time>0:31</time></div>
+      <p class="cap">Chaque dimanche, je te raconte ma semaine sur WhatsApp.</p>
+    </div>
+    <form class="f" novalidate><input type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro" maxlength="24" enterkeyhint="go" aria-label="Ton numéro WhatsApp"><button class="go" type="submit">Rejoindre</button></form>
+      <p class="hint" hidden></p>
+      <p class="fine">Ton numéro sert uniquement à la communauté. Tu pars quand tu veux.</p>
+  </div></div>
+  <audio preload="none" data-src="/lettre/media/vocal.mp3"></audio>
+</section>
+
+<!-- D : une photo, une phrase -->
+<section class="v v-d" aria-label="Livio en une phrase">
+  <div class="screen">
+    <img class="ph" src="/lettre/media/plage.jpg" alt="Livio au bord de la mer">
+    <p class="name">liviohans</p>
+    <div class="bot">
+      <p class="big">J’ai mis 15 ans à trouver un rapport simple au sport. Chaque dimanche, je te raconte ce que j’apprends.</p>
+      <form class="f" novalidate><input type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro" maxlength="24" enterkeyhint="go" aria-label="Ton numéro WhatsApp"><button class="go" type="submit">Rejoindre</button></form>
+      <p class="hint" hidden></p>
+      <p class="fine">Ton numéro sert uniquement à la communauté. Tu pars quand tu veux.</p>
+    </div>
+  </div>
+</section>
+
+<!-- E : les 3 erreurs -->
+<section class="v v-e" aria-label="Les 3 erreurs de Livio">
+  <div class="screen"><div class="in">
+    <div class="who"><img src="/livio/img/livio.jpg" alt=""><div><b>Livio Hans</b><span>@liviohans</span></div></div>
+    <div class="mid">
+      <h1>15 ans d’entraînement. 3 erreurs qui m’ont coûté des années.</h1>
+      <ol>
+        <li>M’entraîner 6 fois par semaine, comme un bodybuilder.</li>
+        <li>Faire du cardio à outrance pour être plus sec.</li>
+        <li>Enchaîner les diètes restrictives, puis tout lâcher en une semaine.</li>
+      </ol>
+      <p class="after">Aujourd’hui : 3 séances, zéro calorie comptée. Chaque dimanche, je te raconte ma semaine sur WhatsApp.</p>
+    </div>
+    <form class="f" novalidate><input type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro" maxlength="24" enterkeyhint="go" aria-label="Ton numéro WhatsApp"><button class="go" type="submit">Rejoindre</button></form>
+      <p class="hint" hidden></p>
+      <p class="fine">Ton numéro sert uniquement à la communauté. Tu pars quand tu veux.</p>
+  </div></div>
+</section>
+
 <div class="done" id="done" role="dialog" aria-modal="true" aria-labelledby="doneT">
   <div class="sheet">
     <img src="/livio/img/livio.jpg" alt="">
@@ -131,13 +221,14 @@ body[data-v=b]{background:#111}
 {
   /* ---------- Choix de la version ---------- */
   // Chaque visiteur tombe au hasard sur A ou B et garde sa version. ?v=a ou #b force une version (visite de test, non comptée).
-  const VARIANTS = ['a', 'b'];
+  const VARIANTS = ['a', 'b']; // versions tirées au sort
+  const PREVIEW = ['c', 'd', 'e']; // pistes à l'étude, seulement avec ?v=
   const qs = new URLSearchParams(location.search);
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, x) => { try { localStorage.setItem(k, x); } catch {} } };
   const forced = (qs.get('v') || location.hash.slice(1)).toLowerCase();
-  let v = VARIANTS.includes(forced) ? forced : store.get('lettre_v2');
-  if (!VARIANTS.includes(v)) { v = VARIANTS[Math.floor(Math.random() * VARIANTS.length)]; store.set('lettre_v2', v); }
-  const test = VARIANTS.includes(forced);
+  let v = VARIANTS.concat(PREVIEW).includes(forced) ? forced : store.get('lettre_v2');
+  if (!VARIANTS.concat(PREVIEW).includes(v) || (PREVIEW.includes(v) && v !== forced)) { v = VARIANTS[Math.floor(Math.random() * VARIANTS.length)]; store.set('lettre_v2', v); }
+  const test = VARIANTS.concat(PREVIEW).includes(forced);
   const source = (qs.get('src') || qs.get('utm_source') || 'lien-bio').slice(0, 40);
   document.body.dataset.v = v;
   const root = document.querySelector('.v-' + v);
@@ -145,6 +236,23 @@ body[data-v=b]{background:#111}
   if (!test && !store.get('lettre_seen2')) { store.set('lettre_seen2', '1'); send({ type: 'view', variant: v, source }).catch(() => {}); }
 
   /* ---------- B : vidéo, son au tap ---------- */
+  if (v === 'c') {
+    const box = root.querySelector('.voice'), au = root.querySelector('audio'), bars = [...root.querySelectorAll('.wave i')], t = root.querySelector('.voice time');
+    const fmt = (x) => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
+    box.querySelector('button').addEventListener('click', () => {
+      if (!au.src) au.src = au.dataset.src;
+      if (au.paused) au.play().catch(() => {}); else au.pause();
+    });
+    au.addEventListener('play', () => box.classList.add('play'));
+    au.addEventListener('pause', () => box.classList.remove('play'));
+    au.addEventListener('ended', () => { box.classList.remove('play'); bars.forEach((b) => b.classList.remove('on')); t.textContent = '0:31'; });
+    au.addEventListener('timeupdate', () => {
+      if (!au.duration) return;
+      const k = au.currentTime / au.duration * bars.length;
+      bars.forEach((b, i) => b.classList.toggle('on', i < k));
+      t.textContent = fmt(au.duration - au.currentTime);
+    });
+  }
   if (v === 'b') {
     const vid = root.querySelector('video'), bar = document.getElementById('bBar'), snd = root.querySelector('.snd');
     vid.src = vid.dataset.src;
