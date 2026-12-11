@@ -4,8 +4,6 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ico = {
-    chat: '<svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>',
-    send: '<svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5v6.6l12.5 1.9L3 13.9z"/></svg>',
     wa: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg>',
     mic: '<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>',
     stop: '<svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg>',
@@ -118,7 +116,7 @@
     ['Soulevé de terre roumain', 'Charnière', 1], ['Hip thrust', 'Charnière', 0],
     ['Planche', 'Gainage', 1], ['Hollow body', 'Gainage', 1], ['Dead bug', 'Gainage', 0],
     ['Pigeon', 'Mobilité', 1], ['Suspension passive', 'Mobilité', 1], ['Chat-vache', 'Mobilité', 0], ['Rotation thoracique', 'Mobilité', 0], ['Pompes sur poignées', 'Pousser', 0], ['Rotation externe à l’élastique', 'Mobilité', 0],
-    ['Pike push-up', 'Pousser', 1], ['Développé couché', 'Pousser', 0], ['Tirage vertical à la poulie', 'Tirer', 0], ['Pelican curl aux anneaux', 'Bras', 0], ['Curl incliné sur banc', 'Bras', 0],
+    ['Pike push-up', 'Pousser', 1], ['Développé couché', 'Pousser', 0], ['Tirage vertical à la poulie', 'Tirer', 0], ['Pelican curl aux anneaux', 'Bras', 0], ['Curl incliné sur banc', 'Bras', 0], ['Hamstring curl', 'Charnière', 1],
   ].map(([n, f, v], i) => ({ id: 'e' + i, n, f, v: !!v }));
   const FAM = ['Tirer', 'Pousser', 'Jambes', 'Charnière', 'Gainage', 'Bras', 'Mobilité'];
   const CUES = {
@@ -128,6 +126,7 @@
     'Curl incliné sur banc': ['Banc à 60°, coudes derrière le buste.', 'Monte sans avancer les coudes.', 'Descends en 3 secondes, bras tendus en bas.'],
     'Traction stricte': ['Épaules basses avant de tirer.', 'Poitrine vers la barre, coudes vers les hanches.', '3 secondes pour descendre, bras tendus en bas.'],
     'Pompes': ['Mains sous les épaules, doigts écartés.', 'Coudes à 45°, la poitrine touche presque le sol.', 'Serre les fessiers du début à la fin.'],
+    'Hamstring curl': ['Bassin haut, fessiers serrés, du début à la fin.', 'Tire les talons vers les fesses.', 'Reviens en 3 secondes, jambes presque tendues.'],
     'Squat gobelet': ['Kettlebell collée à la poitrine.', 'Genoux dans l’axe des pieds.', 'Descends tant que ton dos reste droit.'],
   };
   /* École : ce que Livio transmet, une leçon courte par semaine */
@@ -226,7 +225,7 @@
   let ltab = 'today', libFam = 'Tout', libQ = '', fTab = 'msg', cTab = 'lib', openId = null;
   const PRIO = [];
   const MIN = { review: 12, msg: 2, news: 2, video: 3, point: 5, meals: 4, pay: 1, test: 8, build: 10, late: 1, end: 2 };
-  const todoIco = { news: ico.chat, video: '', point: '', meal: '' };
+  const todoIco = { news: ico.wa, video: '', point: '', meal: '' };
   function todos() {
     const L = [];
     arrList().forEach((a) => {
@@ -260,7 +259,7 @@
     $$('#coach [data-goprog]').forEach((b) => (b.onclick = () => { progP = b.dataset.goprog; progS = 0; progPh = null; progMenu = -1; ltab = 'people'; fTab = 'prog'; renderCoach(); scrollTo(0, 0); }));
     $$('#coach [data-gomsg]').forEach((b) => (b.onclick = () => { progP = b.dataset.gomsg; ltab = 'people'; fTab = 'msg'; renderCoach(); scrollTo(0, 0); }));
     $$('#coach [data-goarr]').forEach((b) => (b.onclick = () => { progP = b.dataset.goarr; ltab = 'people'; renderCoach(); scrollTo(0, 0); }));
-    $$('#coach [data-rev]').forEach((b) => (b.onclick = () => { if (!REV[b.dataset.rev].conf) { toast('Confirme d’abord l’exercice de la vidéo reçue dans Messages.'); return; } openReview(b.dataset.rev); }));
+    $$('#coach [data-rev]').forEach((b) => (b.onclick = () => { if (!REV[b.dataset.rev].conf) { toast('Confirme d’abord l’exercice de la vidéo WhatsApp.'); return; } openReview(b.dataset.rev); }));
     $$('#coach [data-rvconf]').forEach((b) => (b.onclick = () => { REV[b.dataset.rvconf].conf = true; toast('Exercice confirmé.'); renderCoach(); }));
     $$('#coach [data-rvconfs]').forEach((b) => (b.onclick = () => { const pid = b.dataset.rvconfs, r = REV[pid], x = r.inbox[+b.dataset.i];
       const sx = PG[pid].S.find((z) => 'Séance ' + z.k === r.seance) || PG[pid].S[0];
@@ -294,10 +293,10 @@
       if (t.type === 'late') return [`<span class="ti ph">${ico.photo}</span>`, `${p.name} · photos de départ en retard`, `Demandées le ${p.photosAsked} · ${p.late} jours de retard`];
       if (t.type === 'end') return [`<span class="ti arr">${ico.check}</span>`, `${p.name} · fin de l’accompagnement dans 27 jours`, 'Le dimanche 3 janvier · propose-lui la suite'];
       if (t.type === 'review') { const r = REV[p.id], c = (k) => r.inbox.filter((x) => x[0] === k).length; return [`<span class="ti vid"></span>`, `${p.name} · review de la ${r.seance}`, `${c('vid')} vidéos, ${c('voc')} vocal, ${r.inbox.find((x) => x[0] === 'meal')[2]} de repas · ${r.mods.length} modules proposés`, 'Review']; }
-      if (t.type === 'news') return [`<span class="ti news">${ico.chat}</span>`, `Prendre des nouvelles de ${p.name}`, p.sig.t, p.sig.tag];
+      if (t.type === 'news') return [`<span class="ti news">${ico.wa}</span>`, `Prendre des nouvelles de ${p.name}`, p.sig.t, p.sig.tag];
       if (t.type === 'video') return [`<span class="ti vid"></span>`, `${p.name} · ${t.v.ex}`, `${t.v.when} · ${t.v.note ? `« ${t.v.note} »` : t.v.set}`, 'Retour vidéo'];
       if (t.type === 'point') return [`<span class="ti pt">${body('Face', t.x.k[1])}</span>`, `${p.name} · Point du mois`, `${t.x.w} · 3 photos, poids, 5 mesures`];
-      if (t.type === 'msg') { const m = qOf(p.id); return [`<span class="ti news">${ico.chat}</span>`, `Répondre à ${p.name}`, m.v ? `Vocal · ${m.v} · ${m.at}` : `« ${m.x} »`, 'Question']; }
+      if (t.type === 'msg') { const m = qOf(p.id); return [`<span class="ti news">${ico.wa}</span>`, `Répondre à ${p.name}`, m.v ? `Vocal · ${m.v} · ${m.at}` : `« ${m.x} »`, catOf(m)]; }
       return [`<span class="ti ml">${plate('bowl')}</span>`, 'Les assiettes de la semaine', `${Object.keys(MW).filter((id) => !mealSent[id]).length} coaché${Object.keys(MW).filter((id) => !mealSent[id]).length > 1 ? 's' : ''} · 1 mot chacun`];
     };
     if (!L.some((t) => t.id === openId)) openId = L.length ? L[0].id : null;
@@ -333,28 +332,28 @@
     const p = t.p;
     if (t.type === 'pay') return `${stepper(p)}<p class="muted sm" data-auto="m">${p.payClaimed ? `${p.name} a appuyé sur « C’est fait, j’ai payé ». ` : ''}Compte Revolut perso : regarde ton appli Revolut. Avec un compte Business, cette case se cochera toute seule.</p>
       <div class="acts" style="margin-top:10px"><button class="btn dark" data-paid="${p.id}">${ico.check}Oui, ${p.price} reçus</button><button class="btn" data-goarr="${p.id}">Voir sa fiche</button></div>
-      ${p.payNudged ? '<p class="muted sm" style="margin-top:10px">Message envoyé aujourd’hui.</p>' : `<details class="vocal"><summary>Pas encore reçu ? Lui écrire</summary><div class="reply"><textarea class="nmsg">Hey ${p.name} ! Petit point paiement : ton paiement t’attend dans l’appli, étape 2. Dis-moi si quelque chose bloque.</textarea><button class="btn dark wa2" data-nudge="${t.id}">${ico.send}Envoyer</button></div></details>`}`;
+      ${p.payNudged ? '<p class="muted sm" style="margin-top:10px">Message envoyé aujourd’hui.</p>' : `<details class="vocal"><summary>Pas encore reçu ? Lui écrire</summary><div class="reply"><textarea class="nmsg">Hey ${p.name} ! Petit point paiement : le lien Revolut est juste au-dessus dans notre discussion. Dis-moi si quelque chose bloque.</textarea><button class="btn dark wa2" data-nudge="${t.id}">${ico.wa}Envoyer sur WhatsApp</button></div></details>`}`;
     if (t.type === 'test') { const A = p.A, pn = painOf(A); return `<dl class="kv"><dt>Objectif</dt><dd>${esc(goalTxt(A))}</dd><dt>Matériel</dt><dd>${esc(eqTxt(A))}</dd>${pn ? `<dt>À surveiller</dt><dd class="warn">${esc(pn)}</dd>` : ''}</dl>
       <button class="btn dark wide" data-goarr="${p.id}" style="margin-top:10px">Ouvrir sa séance test</button>`; }
     if (t.type === 'build') return `${backHtml(p)}<button class="btn dark wide" data-goarr="${p.id}">Ouvrir sa fiche</button>`;
     if (t.type === 'late') return `<p class="muted sm">Photos demandées le ${p.photosAsked}, avec son questionnaire. ${p.name} reçoit seulement les rappels que tu envoies.</p>
       <textarea class="nmsg">Hey ${p.name} ! Petit rappel pour tes 3 photos de départ : 2 minutes, dans l’appli. Dans 12 semaines, tu seras contente de les avoir.</textarea>
-      <div class="acts"><button class="btn dark wa2" data-nudge="${t.id}">${ico.send}Envoyer</button><button class="btn" data-skip="${t.id}">Je laisse passer</button></div>`;
+      <div class="acts"><button class="btn dark wa2" data-nudge="${t.id}">${ico.wa}Envoyer sur WhatsApp</button><button class="btn" data-skip="${t.id}">Je laisse passer</button></div>`;
     if (t.type === 'end') return `<p class="muted sm">12 semaines, du ${CT.karim[0]} au ${CT.karim[1]}. Payé le ${CT.karim[2]}</p>
       <textarea class="nmsg">Hey Karim ! On arrive au bout de tes 12 semaines le 3 janvier. Quel chemin depuis octobre. On se cale 15 minutes cette semaine pour parler de la suite ?</textarea>
-      <div class="acts"><button class="btn dark wa2" data-nudge="${t.id}">${ico.send}Envoyer</button><button class="btn" data-contract="karim">Voir son contrat</button></div>`;
+      <div class="acts"><button class="btn dark wa2" data-nudge="${t.id}">${ico.wa}Envoyer sur WhatsApp</button><button class="btn" data-contract="karim">Voir son contrat</button></div>`;
     if (t.type === 'news') return `<p class="muted">${esc(p.sig.d)}</p><p class="quote">« ${esc(p.quote)} »</p>
       <textarea class="nmsg">${esc(p.msg)}</textarea>
-      <div class="acts"><button class="btn dark wa2" data-write="${p.id}">${ico.chat}Lui écrire</button><button class="btn" data-news="${p.id}">C’est fait</button></div>
+      <div class="acts"><button class="btn dark wa2" data-write="${p.id}">${ico.wa}Écrire depuis l’appli</button><button class="btn" data-news="${p.id}">C’est fait</button></div>
       <button class="lnk" data-goprog="${p.id}">Adapter son programme</button>`;
     if (t.type === 'review') { const r = REV[p.id], ico2 = (k) => (k === 'vid' ? ico.play : k === 'voc' ? ico.mic : ico.plate);
       return `<ul class="rvinb">${r.inbox.map((x, i) => x[0] === 'vid' && x[4] === 'wa' && !r.conf
-        ? `<li class="cf" data-auto="c"><span class="rvk vid">${ico.play}</span><span class="tt"><b>${esc(x[1])} ?</b><small>Reçue dans Messages · « ${esc(x[3])} »</small></span>
+        ? `<li class="cf" data-auto="c"><span class="rvk vid">${ico.play}</span><span class="tt"><b>${esc(x[1])} ?</b><small>Reçue sur WhatsApp · « ${esc(x[3])} »</small></span>
             <button class="btn sm dark" data-rvconf="${p.id}">C’est ça</button><button class="btn sm" data-rvconfs="${p.id}" data-i="${i}">Autre exercice</button></li>`
-        : `<li data-auto="a"><span class="rvk ${x[0]}">${ico2(x[0])}</span><span class="tt"><b>${esc(x[1])}</b><small>${x[4] === 'wa' ? 'Messages' : 'Séance'} · ${esc(x[2])} · « ${esc(x[3])} »</small></span></li>`).join('')}</ul>
+        : `<li data-auto="a"><span class="rvk ${x[0]}">${ico2(x[0])}</span><span class="tt"><b>${esc(x[1])}</b><small>${x[4] === 'wa' ? 'WhatsApp' : 'Appli'} · ${esc(x[2])} · « ${esc(x[3])} »</small></span></li>`).join('')}</ul>
       <button class="btn dark wide" data-rev="${p.id}">Préparer la review · ${r.mods.length} modules</button>`; }
     if (t.type === 'video') { const v = t.v, lm = lnkOf(v); return `
-      ${lm ? `<p class="lastm" data-auto="a"><small>Son message · ${lm.v ? `vocal ${lm.v}, transcrit` : 'texte'} · ${esc(lm.at)}</small>« ${esc(lm.x)} »</p>` : ''}
+      ${lm ? `<p class="lastm" data-auto="a"><small>Son message WhatsApp · ${lm.v ? `vocal ${lm.v}, transcrit` : 'texte'} · ${esc(lm.at)}</small>« ${esc(lm.x)} »</p>` : ''}
       <div class="player"><div class="ov"><span>${p.name} · ${esc(v.ex)}</span><span>${v.dur}</span></div>
         <div class="fig">${fig}</div><span class="tempo">${esc(v.tempo)}</span><div class="tl"><i></i></div></div>
       <div class="ctx">${v.ctx.map(([a, b]) => `<span>${esc(a)} : <b>${esc(b)}</b></span>`).join('')}</div>
@@ -370,11 +369,12 @@
       <button class="btn dark wide" data-point="${x.id}">Ouvrir le point de ${p.name}</button>`; }
     if (t.type === 'msg') { const m = qOf(p.id);
       return `${p.sig ? `<div class="sig ${p.sig.tone}"><b>${esc(p.sig.t)}</b>${esc(p.sig.d)}</div>` : ''}
-      <p class="lastm" data-auto="a"><small>${m.v ? `Vocal · ${m.v} · transcrit` : 'Message'} · ${esc(m.at)}</small>« ${esc(m.x)} »</p>
+      <p class="lastm" data-auto="a"><small>${m.v ? `Vocal · ${m.v} · transcrit` : 'Message WhatsApp'} · ${esc(m.at)}</small>« ${esc(m.x)} »</p>
+      ${catChips(p.id)}
       ${m.sum ? `<p class="aisum"><b>Compris :</b> ${esc(m.sum)}</p>` : ''}
       ${p.msg && msgDraft[p.id] == null ? '<p class="muted sm">Réponse préparée depuis son programme. Relis, modifie, envoie.</p>' : ''}
       <textarea class="nmsg" placeholder="Ta réponse à ${p.name}…">${esc(msgDraft[p.id] ?? (p.msg || ''))}</textarea>
-      <div class="acts"><button class="btn dark wa2" data-reply="${p.id}">${ico.send}Envoyer</button><button class="btn" data-gomsg="${p.id}">Toute la conversation</button></div>
+      <div class="acts"><button class="btn dark wa2" data-reply="${p.id}">${ico.wa}Envoyer sur WhatsApp</button><button class="btn" data-gomsg="${p.id}">Toute la conversation</button></div>
       ${p.sig || (m && m.prog) ? `<button class="lnk" data-goprog="${p.id}">Adapter son programme</button>` : ''}
       <p class="muted sm">Tu réponds depuis ton téléphone ? La carte se ferme toute seule.</p>`; }
     return `${Object.keys(MW).map((id) => { const x = byId[id]; return mealSent[id] ? `<p class="mw sent">${ico.check}${x.name} · envoyé</p>` : `<div class="mw" data-mw="${id}">
@@ -390,11 +390,12 @@
     $$('.pr .prh').forEach((h) => (h.onclick = () => { progP = h.parentNode.dataset.p; fTab = 'suivi'; ltab = 'people'; renderCoach(); scrollTo(0, 0); }));
     $$('.td .th').forEach((h) => h.addEventListener('click', () => (openId = h.parentNode.classList.contains('open') ? h.parentNode.dataset.id : null)));
     const done = (el, msg, fn) => { el.classList.add('gone'); setTimeout(() => { fn(); answered.unshift(msg); openId = null; renderCoach(); }, 350); };
+    $$('[data-cat]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const m = qOf(b.dataset.cat); if (!m) return; m.cat = b.dataset.v; renderCoach(); toast(`Rangé dans « ${b.dataset.v} ». L’IA retient ta correction.`); }));
     $$('[data-reply]').forEach((b) => (b.onclick = () => {
       const p = byId[b.dataset.reply], x = $('.nmsg', b.closest('.td')).value.trim();
       if (!x) { toast('Écris un mot à ' + p.name + '.'); return; }
       done(b.closest('.td'), `Réponse à ${p.name}`, () => { convos[p.id].m.push({ f: 'l', x, at: 'À l’instant' }); convos[p.id].unread = false; p.newsDone = true; msgDraft[p.id] = ''; });
-      toast(`Envoyé à ${p.name}. Notif WhatsApp partie.`);
+      toast(`Envoyé sur WhatsApp à ${p.name}.`);
     }));
     $$('.td.t-meals .mw[data-mw]').forEach((el) => {
       $$('.tips button', el).forEach((b) => (b.onclick = () => b.classList.toggle('on')));
@@ -429,7 +430,7 @@
     $$('[data-nudge]').forEach((b) => (b.onclick = () => {
       const id = b.dataset.nudge, el = b.closest('.td'), x = $('.nmsg', el).value.trim(), k = id.split('-')[0], pid = id.slice(k.length + 1), w = ARR[pid] || byId[pid];
       if (!x) { toast('Écris un mot à ' + w.name + '.'); return; }
-      toast(`Envoyé à ${w.name}. Notif WhatsApp partie.`);
+      toast(`Envoyé sur WhatsApp à ${w.name}.`);
       if (k === 'pay') { w.payNudged = true; renderCoach(); return; }
       if (convos[pid]) convos[pid].m.push({ f: 'l', x, at: 'À l’instant' });
       done(el, k === 'late' ? `Rappel photos · ${w.name}` : `Fin d’accompagnement · ${w.name}`, () => { if (k === 'late') w.nudged = true; else endKarim = true; });
@@ -440,7 +441,7 @@
   }
 
   /* ---------- Bibliothèque ---------- */
-  /* Messages : la seule messagerie, dans l'appli. Les vocaux arrivent transcrits. WhatsApp sert seulement aux notifications. */
+  /* Messages : les conversations WhatsApp, rangées dans l'appli. Les vocaux arrivent transcrits. */
   const convos = {
     camille: { open: '22 h', unread: true, m: [
       { f: 'c', x: 'Garde de nuit encore ce soir. Je saute la séance de demain ?', at: 'Hier, 18 h 40' },
@@ -466,6 +467,10 @@
   // Une question = un message qui n'est ni lié à une vidéo, ni « pour info »
   const qOf = (id) => (convos[id].unread ? [...newIn(id)].reverse().find((m) => !m.lnk && !m.fyi) : null);
   const lnkOf = (v) => (convos[v.who] ? convos[v.who].m.find((m) => m.lnk === v.id) : null);
+  // Le tri de l'IA : chaque message WhatsApp du coaché reçoit une étiquette. Livio la corrige en 1 clic.
+  const CATS = ['Retour de séance', 'Question', 'Douleur', 'Repas', 'Pour info'];
+  const catOf = (m) => m.cat || (m.lnk || m.fyi === 'Séance faite' ? 'Retour de séance' : m.fyi ? 'Pour info' : /douleur|mal |tire|gêne/i.test(m.x) ? 'Douleur' : 'Question');
+  const catChips = (pid) => { const m = qOf(pid); return m ? `<div class="aitag"><small>Trié par l’IA</small>${CATS.map((c) => `<button class="${catOf(m) === c ? 'on' : ''}" data-cat="${pid}" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''; };
   const fyiList = () => people.flatMap((p) => convos[p.id].m.filter((m) => m.fyi && !m.seen).map((m) => ({ p, m })));
   const msgDraft = {};
   function coachMsg() {
@@ -477,10 +482,11 @@
     const p = byId[msgP], c = convos[msgP];
     const bub = c.m.map((m) => `<div class="bub ${m.f}${m.tpl ? ' tpl' : ''}${m.wait ? ' wait' : ''}">${m.tpl ? '<small>Message modèle · ≈ 0,03 €</small>' : ''}
       ${m.vid ? `<div class="vth"><span class="play">${ico.play}</span><span>Retour vidéo · ${m.vid}</span></div><p>${esc(m.x)}</p>` : m.v ? `<div class="vn"><span class="play">${ico.play}</span><span class="wave">${waves(18)}</span><span>${m.v}</span></div><p class="tr"><small>Transcription</small>${esc(m.x)}</p>` : `<p>${esc(m.x)}</p>`}
-      <time>${m.wait ? 'Part dès sa réponse' : esc(m.at)}</time></div>`).join('');
-    const win = `<p class="win ok"><i></i>${p.name} reçoit une notification WhatsApp : « Livio t’a répondu ». Il lit dans l’appli.</p>`;
+      <time>${m.f === 'c' ? `<em class="cat">${esc(catOf(m))}</em>` : ''}${m.wait ? 'Part dès sa réponse' : esc(m.at)}</time></div>`).join('');
+    const win = c.open ? `<p class="win ok"><i></i>Fenêtre ouverte encore ${c.open}. Tu écris librement, c’est gratuit.</p>`
+      : `<p class="win"><i></i>Dernier message de ${p.name} il y a ${c.since}. Un message modèle part d’abord, ≈ 0,03 €. Dès qu’il répond, ton mot part tout seul.</p>`;
     return `<div class="msg one">
-        <section class="th2"><header><span class="av sm" style="background:${p.col}">${p.name[0]}</span><span class="tt"><b>${p.name}</b><small>Semaine ${p.week} sur 12 · dans l’appli</small></span></header>
+        <section class="th2"><header><span class="av sm" style="background:${p.col}">${p.name[0]}</span><span class="tt"><b>${p.name}</b><small>WhatsApp · Semaine ${p.week}</small></span></header>
           <div class="bbs" id="bbs">${bub}</div>${win}
           <div class="cmp2"><textarea id="mtx" rows="2" placeholder="Écris à ${p.name}…">${esc(msgDraft[msgP] || '')}</textarea>
             <button class="tb3" id="mvid" title="Retour vidéo" aria-label="Retour vidéo">${ico.cam}</button><button class="mic" id="mmic" aria-label="Note vocale">${ico.mic}</button><button class="btn dark" id="msend">Envoyer</button></div></section></div>`;
@@ -490,8 +496,9 @@
     $$('[data-cv]').forEach((b) => (b.onclick = () => { msgDraft[msgP] = $('#mtx').value; msgP = b.dataset.cv; renderCoach(); }));
     const send = (m) => {
       const c = convos[msgP], n = byId[msgP].name;
+      if (!c.open) { if (!c.m.some((x) => x.tpl)) c.m.push({ f: 'l', tpl: true, x: `Hey ${n}, Livio t’a laissé un message. Réponds ici pour le lire.`, at: 'À l’instant' }); m.wait = true; }
       c.m.push(m); msgDraft[msgP] = ''; renderCoach();
-      toast(`Envoyé à ${n}. Notif WhatsApp partie.`);
+      toast(c.open ? `Envoyé sur WhatsApp à ${n}.` : `Message modèle envoyé. Ton mot part dès que ${n} répond.`);
     };
     $('#msend').onclick = () => { const x = $('#mtx').value.trim(); if (!x) { toast('Écris un mot ou enregistre un vocal.'); return; } send({ f: 'l', x, at: 'À l’instant' }); };
     $('#mvid').onclick = () => openLib(msgP);
@@ -806,19 +813,24 @@
     return { el, close };
   }
   function openEx(e) {
-    const others = LIB.filter((x) => x.f === e.f && x.id !== e.id).map((x) => x.n);
     const { el, close } = modal(`<header class="cmp-h"><div><small>${e.f}</small><b>${esc(e.n)}</b></div><button class="x" aria-label="Fermer">×</button></header>
       <div class="exd"><div class="pv ${e.v ? 'lv' : ''}"><div class="fig" data-a="1">${fig}</div><div class="ov"><span>${e.v ? 'Ta vidéo · 0:35' : 'Photo de la base libre'}</span></div></div>
         <div><span class="lbl">Les 3 consignes</span><ul class="cues">${cuesOf(e.n).map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
           <span class="lbl">Les erreurs fréquentes</span><ul class="errs">${errsOf(e.n).map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
-          ${twinHtml(e.n, 'data-twin')}
-          <span class="lbl">Alternatives</span><p class="alt">Plus facile : <b>${esc(others[0] || '·')}</b><br>Plus dur : <b>${esc(others[1] || '·')}</b></p>
+          <span class="lbl">Tes alternatives</span><div class="altE" id="altE"></div>
           ${e.v ? `<p class="muted sm">Dans le programme de ${people.filter((p) => PG[p.id].S.some((x) => x.rows.some((r) => r.n === e.n))).length} coachés. Ils voient ta vidéo pendant la séance.</p><button class="btn wide" id="editEx">Modifier l’exercice</button>`
             : '<p class="muted sm">Texte et photo viennent de la base libre. Ta vidéo les remplacera.</p><button class="btn dark wide" id="filmEx">Filmer ma démo</button>'}
           <button class="btn wide" id="showEx" style="margin-top:8px">Montrer à un coaché en vidéo</button></div></div>`);
     const f = $('#filmEx', el) || $('#editEx', el); f.onclick = () => { close(); setTimeout(() => openAdd(e), 320); };
     $('#showEx', el).onclick = () => { close(); setTimeout(() => pickStudio('lib', { ex: e.id }), 320); };
-    $$('[data-twin]', el).forEach((b) => (b.onclick = () => { const x = LIB.find((y) => y.n === b.dataset.twin); if (!x || x.id === e.id) return; close(); setTimeout(() => openEx(x), 320); }));
+    // Les alternatives : Livio les écrit lui-même. Le coaché les voit dans la fiche de l'exercice.
+    const altDraw = () => { const A = altsOf(e.n), box = $('#altE', el);
+      box.innerHTML = `${A.map(([t, d], i) => `<div class="altr"><span class="tt"><b>${esc(t)}</b><small>${esc(d)}</small></span><button class="x" data-altx="${i}" aria-label="Retirer">×</button></div>`).join('') || '<p class="muted sm">Aucune pour l’instant.</p>'}
+        <div class="altadd"><input id="altT" placeholder="Ex. : sur une Swiss ball"><input id="altD" placeholder="Quand l’utiliser (optionnel)"><button class="btn sm" id="altGo">Ajouter</button></div>`;
+      $$('[data-altx]', box).forEach((b) => (b.onclick = () => { A.splice(+b.dataset.altx, 1); altDraw(); }));
+      const go = () => { const t = $('#altT', box).value.trim(); if (!t) return $('#altT', box).focus(); A.push([t, $('#altD', box).value.trim()]); altDraw(); toast(`Alternative ajoutée. Tes coachés la voient dans la fiche.`); };
+      $('#altGo', box).onclick = go; $$('input', box).forEach((i) => (i.onkeydown = (ev) => ev.key === 'Enter' && go())); };
+    altDraw();
   }
   function openAdd(base, cb) {
     const opts = LIB.map((x) => `<option>${esc(x.n)}</option>`).join('');
@@ -896,9 +908,10 @@
     $$('.tips button', el).forEach((b) => (b.onclick = () => { const t = $('#ptxt', el); t.value = (t.value ? t.value.trim() + ' ' : '') + b.textContent + '.'; }));
     $('#psend', el).onclick = () => {
       const said = $('#ptxt', el).value.trim();
-      const msg = `Livio a regardé ton point du mois. Ouvre l’appli pour lire son retour.`;
+      const msg = `Hey ${p.name} ! J’ai regardé ton point du mois, mon retour est dans l’appli : https://liviohans.com/c/${p.id}-point`;
       $('#pside', el).innerHTML = `<div class="okc">${ico.check}</div><h3>C’est dans l’appli de ${p.name}.</h3>
-        <div class="wa-prev"><small>Notification WhatsApp, envoyée toute seule</small><p>${esc(msg)}</p></div>
+        <div class="wa-prev"><small>Message WhatsApp prêt</small><p>${esc(msg)}</p></div>
+        <a class="btn dark wide wa2" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ico.wa}Prévenir ${p.name} sur WhatsApp</a>
         <button class="lnk x" style="margin-top:12px">Fermer</button>`;
       x.done = true; answered.unshift(`Point du mois · ${p.name}`);
       $$('.x', el).forEach((b) => (b.onclick = () => { close(); renderCoach(); }));
@@ -1178,7 +1191,7 @@ Accord : accompagnement 12 semaines, 390 €, démarrage lundi 21 décembre.`,
     const { el } = modal(`<header class="cmp-h"><div><small>Contrat · PDF</small><b>Accompagnement de ${n}</b></div><button class="x" aria-label="Fermer">×</button></header>
       <div class="ctdoc"><p>Entre <b>Livio</b>, coach, et <b>${n}</b>.</p>
         <dl class="kv"><dt>Formule</dt><dd>${c.plan}</dd><dt>Durée</dt><dd>Du ${c.start} au ${c.end}</dd><dt>Prix</dt><dd>${c.price}, payé en une fois par Revolut</dd>
-          <dt>Comprend</dt><dd>Programme sur mesure, retours vidéo, messages dans l’appli, point du mois</dd><dt>Accepté le</dt><dd>${c.ok}</dd></dl>
+          <dt>Comprend</dt><dd>Programme sur mesure, retours vidéo, échanges sur WhatsApp, point du mois</dd><dt>Accepté le</dt><dd>${c.ok}</dd></dl>
         <p class="muted sm">Rédigé par ChatGPT à partir des notes Fathom du closing, sur le modèle de Livio.</p>
         <div class="acts"><button class="btn dark" id="ctDl">Télécharger le PDF</button></div></div>`, 'ctm');
     $('#ctDl', el).onclick = () => toast('Le PDF se télécharge (maquette).');
@@ -1245,7 +1258,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       else if (step === 'check') B.innerHTML = `${steps()}
         <p class="nwp">Vérifie. Ce qui vient de Fathom est en vert. Tout arrive pré-rempli dans son questionnaire : ${esc(F.name || 'le coaché')} confirme au lieu de réécrire.</p>
         <div class="nwg">
-          <section><span class="lbl">La personne</span>${inp('name', 'Prénom')}${inp('age', 'Âge')}${inp('job', 'Métier et ville')}${inp('phone', 'Numéro WhatsApp · pour ses notifications', '+33 6 …')}</section>
+          <section><span class="lbl">La personne</span>${inp('name', 'Prénom')}${inp('age', 'Âge')}${inp('job', 'Métier et ville')}${inp('phone', 'Numéro WhatsApp', '+33 6 …')}</section>
           <section><span class="lbl">L’accompagnement</span>${inp('weeks', 'Semaines')}${inp('price', 'Prix', '390 €')}${inp('start', 'Début', 'lundi 14 décembre')}
             <div class="nwf${ctFile ? ' fill' : ''}"><span>Contrat · rédigé par ChatGPT</span>${ctFile ? `<p class="vok">${ico.check}${esc(ctFile)}</p>` : `<button class="btn sm" id="fCt">Déposer le PDF du contrat</button>`}</div></section>
         </div>
@@ -1260,7 +1273,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         <p class="nwp">Envoie-lui son lien. Il contient son contrat, le paiement Revolut et son questionnaire déjà pré-rempli.</p>
         <textarea id="fMsg" class="nwt sm">Hey ${F.name} ! Trop content de t’avoir avec nous. Voici ton lien pour démarrer : ton contrat, le paiement et ton questionnaire. 12 minutes en tout. On va bien s’amuser !</textarea>
         <p class="lnkp">${ico.copy}Son lien personnel est ajouté à la fin du message.</p>
-        <div class="acts nwa"><button class="btn dark wa2" id="fSend">${ico.wa}Envoyer le lien sur WhatsApp</button><button class="btn" id="fLater">Plus tard</button></div>`;
+        <div class="acts nwa"><button class="btn dark wa2" id="fSend">${ico.wa}Envoyer sur WhatsApp</button><button class="btn" id="fLater">Plus tard</button></div>`;
       bind();
     }
     function create() {
@@ -1291,39 +1304,42 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     draw();
   }
 
-  /* ---------- Bibliothèque : versions calisthénie et salle ---------- */
-  const SALLE = new Set(['Rowing haltère', 'Développé militaire', 'Curl incliné sur banc', 'Tirage vertical à la poulie', 'Développé couché', 'Soulevé de terre roumain', 'Hip thrust', 'Squat gobelet', 'Fente bulgare', 'Rotation externe à l’élastique']);
-  const styleOf = (n) => (SALLE.has(n) ? 'Salle' : 'Calisthénie');
-  // Pour chaque exercice : sa version calisthénie et sa version salle
-  const TWINS = [
-    ['Pelican curl aux anneaux', 'Curl incliné sur banc', 'Biceps · coudes derrière le buste'],
-    ['Traction stricte', 'Tirage vertical à la poulie', 'Dos · tirer vers le bas'],
-    ['Traction australienne', 'Rowing haltère', 'Dos · tirer vers soi'],
-    ['Pompes', 'Développé couché', 'Pectoraux · pousser devant soi'],
-    ['Pike push-up', 'Développé militaire', 'Épaules · pousser au-dessus de la tête'],
-    ['Pistol squat assisté', 'Fente bulgare', 'Cuisses · une jambe à la fois'],
-  ];
-  const twinOf = (n) => TWINS.find((t) => t[0] === n || t[1] === n);
-  const twinHtml = (n, attr = 'data-bex') => { const t = twinOf(n); if (!t) return '';
-    return `<div class="twin"><span class="lbl">Les 2 versions · ${t[2]}</span><div class="twg">${[['Calisthénie', t[0]], ['Salle', t[1]]].map(([k, x]) => `<button class="${x === n ? 'on' : ''}" ${attr}="${esc(x)}"><em class="stl ${k === 'Salle' ? 's' : 'c'}">${k}</em><b>${esc(x)}</b></button>`).join('')}</div></div>`; };
+  /* ---------- Bibliothèque : les alternatives de Livio ----------
+     Livio écrit lui-même les variantes d'un exercice, selon le matériel du coaché. */
+  const ALTS = {
+    'Hamstring curl': [['Sur une Swiss ball', 'Le ballon roule sous tes talons.'], ['Sur une surface qui glisse', 'Une serviette sur du carrelage, ou des patins.'], ['Sur un rameur', 'Les talons sur le chariot, le dos au sol.']],
+    'Traction stricte': [['Avec un élastique', 'Sous les genoux : il t’aide à monter.'], ['En négatif', 'Tu sautes en haut, tu descends en 5 s.']],
+    'Traction australienne': [['Sous une table solide', 'Pas de barre basse ? Une table fait le job.'], ['Aux anneaux', 'Plus dur : ton corps doit se stabiliser.']],
+    'Pompes': [['Mains sur un banc', 'Plus facile.'], ['Pieds surélevés', 'Plus dur.']],
+    'Pike push-up': [['Pieds sur une chaise', 'Plus dur : plus de poids sur les épaules.']],
+    'Dips': [['Entre 2 chaises', 'Pas de barres ? 2 chaises dos à dos.'], ['Pieds au sol', 'Plus facile.']],
+    'Squat gobelet': [['Avec un sac à dos chargé', 'Pas de kettlebell ? Remplis un sac.'], ['Pause de 2 s en bas', 'Plus dur, sans ajouter de poids.']],
+    'Pistol squat assisté': [['Tenu à un poteau', 'Plus facile.'], ['Jusqu’à une box', 'Tu t’assois en bas, tu remontes.']],
+    'Soulevé de terre roumain': [['Sur une jambe', 'Pas de charge ? Une jambe suffit.'], ['Avec un sac à dos chargé', 'Pas d’haltères ? Remplis un sac.']],
+    'Pelican curl aux anneaux': [['Avec une serviette sur une barre', 'Pas d’anneaux ? 2 serviettes font l’affaire.']],
+    'Hip thrust': [['Sur une jambe', 'Pas de charge ? Une jambe suffit.']],
+  };
+  const altsOf = (n) => (ALTS[n] = ALTS[n] || []);
+  const altHtml = (n) => { const A = altsOf(n); if (!A.length) return '';
+    return `<div class="card"><span class="lbl">Les alternatives de Livio</span><ul class="alts">${A.map(([t, d]) => `<li><b>${esc(t)}</b><small>${esc(d)}</small></li>`).join('')}</ul></div>`; };
 
   // Fiche exercice côté coaché : la démo de Livio, ses conseils, les 2 versions
   function exSheet(n, back) {
     const e = LIB.find((x) => x.n === n) || { n, f: '', v: false };
-    return `<div class="top2"><button class="back" data-${back[0]}="${back[1]}" aria-label="Retour">${ico.back}</button><div><b>${esc(n)}</b><small>${e.f ? e.f + ' · ' : ''}${styleOf(n)}</small></div></div>
+    return `<div class="top2"><button class="back" data-${back[0]}="${back[1]}" aria-label="Retour">${ico.back}</button><div><b>${esc(n)}</b><small>${e.f}</small></div></div>
       <div class="dplay"><div class="fig">${fig}</div><span class="dl1">${e.v ? 'Démo de Livio · 0:35' : 'Démo de Livio · à venir'}</span><i class="dbar"></i></div>
       <div class="card"><span class="lbl">Les 3 clés d’exécution</span><ul class="cues">${cuesOf(n).map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>
       <div class="card"><span class="lbl">Les erreurs fréquentes</span><ul class="errs">${errsOf(n).map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>
-      ${twinHtml(n)}`;
+      ${altHtml(n)}`;
   }
   // Par défaut : les exercices de la séance du jour. « Tout » ouvre toute la bibliothèque.
   const bankSel = { thomas: 0, camille: 1 };
-  const bkRow = (n, sub) => `<button class="bkr" data-bex="${esc(n)}"><span class="bkt">${fig}</span><span class="tt"><b>${esc(n)}</b><small>${sub} · <em class="stl ${styleOf(n) === 'Salle' ? 's' : 'c'}">${styleOf(n)}</em></small></span>${ico.chev}</button>`;
+  const bkRow = (n, sub) => `<button class="bkr" data-bex="${esc(n)}"><span class="bkt">${fig}</span><span class="tt"><b>${esc(n)}</b><small>${sub}</small></span>${ico.chev}</button>`;
   const bankRows = (q, pid) => {
     const k = q.trim().toLowerCase(), sel = bankSel[pid] ?? 'all', hit = (n, f = '') => !k || n.toLowerCase().includes(k) || f.toLowerCase().includes(k);
     if (sel !== 'all') { const sx = PG[pid].S[sel], R = sx.rows.filter((r) => hit(r.n));
       return R.length ? R.map((r) => bkRow(r.n, `${r.sets} × ${r.ph[0].reps} rép.`)).join('') + `<p class="muted sm bkm">Ta séance ${sx.k} : ${sx.rows.length} exercices, dans l’ordre.</p>` : `<p class="muted sm bkm">Rien à ce nom dans ta séance ${sx.k}. Essaie « Tout ».</p>`; }
-    const L = LIB.filter((x) => hit(x.n, x.f + ' ' + styleOf(x.n)));
+    const L = LIB.filter((x) => hit(x.n, x.f));
     return L.length ? L.slice(0, k ? 25 : 6).map((x) => bkRow(x.n, x.f)).join('') + (k ? '' : `<p class="muted sm bkm">${LIB.length} exercices. Tape un nom pour chercher.</p>`)
       : '<p class="muted sm bkm">Aucun exercice à ce nom. Demande à Livio, il l’ajoute.</p>'; };
   const bankChips = (pid) => { const sel = bankSel[pid] ?? 'all'; return PG[pid].S.map((sx, k) => `<button class="${sel === k ? 'on' : ''}" data-bkf="${k}">Séance ${sx.k}</button>`).join('') + `<button class="${sel === 'all' ? 'on' : ''}" data-bkf="all">Tout · ${LIB.length}</button>`; };
@@ -1380,7 +1396,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   ] };
   const lesOf = (k) => { const [mid, i] = k.split('-'), m = SCHOOL.find((x) => x.id === mid); return m && m.L[+i] ? { m, l: m.L[+i] } : null; };
   const attName = ([k, v]) => (k === 'ex' ? v : (lesOf(v) || { l: [v] }).l[0]);
-  const attLbl = ([k, v]) => (k === 'ex' ? `Exercice · ${styleOf(v)}` : `Leçon · ${(lesOf(v) || { l: ['', ''] }).l[1]}`);
+  const attLbl = ([k, v]) => (k === 'ex' ? `Exercice · ${(LIB.find((x) => x.n === v) || { f: '' }).f}` : `Leçon · ${(lesOf(v) || { l: ['', ''] }).l[1]}`);
   const modDur = (m) => m.rec || m.est;
   const KIND = { ex: 'Exercice', meal: 'Alimentation', bilan: 'Bilan', free: 'Libre' };
   // Ce que voit le coaché : la review envoyée, sinon un exemple rempli
@@ -1430,7 +1446,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     const herAll = () => (CAMV[pid] || vdbOf(pid).filter((c) => !c.wa).map((c, i) => ({ t: c.ex, dt: String(90 - i), dl: c.w, sx: c.d, dur: '0:30' })));
     function brList() {
       if (L.src === 'her') return herAll().filter((v) => hit(v.t)).sort((a, b) => b.dt.localeCompare(a.dt)).map((v) => ({ s: 'her', t: v.t, d: v.dl, g: v.dl, gx: v.sx, sub: v.dur || '0:30' }));
-      if (L.src === 'lib') return LIB.filter((x) => (L.fam === 'Tout' || x.f === L.fam) && hit(x.n)).map((x) => ({ s: 'you', t: x.n, d: 'Démo de Livio', sub: `${x.f} · ${styleOf(x.n)}` }));
+      if (L.src === 'lib') return LIB.filter((x) => (L.fam === 'Tout' || x.f === L.fam) && hit(x.n)).map((x) => ({ s: 'you', t: x.n, d: 'Démo de Livio', sub: x.f }));
       if (L.src === 'yt') { const q = L.q.trim() || (mod && (mod.ex || mod.title)) || 'traction';
         if (/^https?:/.test(q)) return [{ s: 'yt', t: 'Vidéo YouTube collée', d: 'YouTube', sub: q.replace(/^https?:\/\//, '').slice(0, 34) }];
         return [[`${q} : les 3 erreurs`, 'Street Workout Lab · 8:12'], [`${q}, tuto débutant`, 'Calisthenics Coach · 5:40'], [`${q} : la progression`, 'Bodyweight Basics · 11:03']].map(([t, sub]) => ({ s: 'yt', t, d: 'YouTube', sub })); }
@@ -1521,83 +1537,65 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
 
   /* Livio : la review, guidée. 1 module à l'écran : sa vidéo, la timeline, Loom par-dessus, le lien. Puis le suivant. */
   function openReview(pid) {
+    /* Review simple : 1 écran. Pour chaque module, Livio dépose sa vidéo (son enregistrement QuickTime),
+       écrit sa note et lie des exercices ou des leçons. Puis il envoie. */
     const r = REV[pid], p = byId[pid];
-    let cur = Math.max(0, r.mods.findIndex((m) => !m.rec)), end = false, lib = null, stage = 'tl', pick = false, pq = '';
-    const el = document.createElement('div'); el.className = 'cmp-ov lbx-ov wz'; el.id = 'rvWz';
+    let cur = Math.max(0, r.mods.findIndex((m) => !m.rec)), pick = false, pq = '';
+    const el = document.createElement('div'); el.className = 'cmp-ov lbx-ov rv2'; el.id = 'rvWz';
     document.body.appendChild(el); document.body.style.overflow = 'hidden'; requestAnimationFrame(() => el.classList.add('on'));
-    const total = () => r.mods.reduce((n, m) => n + modDur(m), 0);
     const ready = () => r.mods.filter((m) => m.rec).length;
-    const close = () => { if (lib) lib.destroy(); el.classList.remove('on'); document.body.style.overflow = ''; setTimeout(() => el.remove(), 300); renderCoach(); };
-    const dots = () => `<nav class="wzd">${r.mods.map((m, i) => `<button class="${m.rec ? 'ok' : ''} ${!end && i === cur ? 'on' : ''}" data-wzi="${i}" title="${esc(m.title)}">${m.rec ? ico.check : i + 1}</button>`).join('')}
-      <button class="${end ? 'on' : ''} wzfin" data-wzend title="Vérifier et envoyer">${ico.check}</button></nav>`;
-    const head = () => { const m = r.mods[cur];
-      return `<header class="cmp-h wzh"><div><small>Review de ${p.name} · module ${cur + 1} sur ${r.mods.length}</small><b>${esc(m.title || KIND[m.kind])}</b></div>${dots()}<button class="x" aria-label="Fermer">×</button></header>`; };
-    const STEPS = ['Regarde sa vidéo', 'Lance Loom, parle par-dessus', 'Dépose ton lien', 'Complète le module'];
-    const steps = () => { const m = r.mods[cur], on = stage === 'fin' ? 3 : m.rec ? 3 : 0;
-      return `<p class="wzt">${STEPS.map((s, i) => `<span class="${stage === 'fin' && i < 3 ? 'dn' : ''} ${i === on || (stage === 'tl' && !m.rec && i < 3) ? 'on' : ''}"><b>${stage === 'fin' && i < 3 ? ico.check : i + 1}</b>${s}</span>`).join('')}</p>`; };
-    const foot = () => { const m = r.mods[cur], last = cur === r.mods.length - 1;
-      if (stage === 'fin') return `<footer class="wzf">${steps()}<span class="wzl"></span><button class="btn dark" id="wzN">${last ? 'Vérifier et envoyer' : 'Module suivant'}</button></footer>`;
-      return `<footer class="wzf">${steps()}
-        <span class="wzl ${m.rec ? 'ok' : ''}">${m.rec ? `${ico.check}<b>Loom ajouté</b><button class="lnk" id="wzRe">Changer</button>` : `<input id="wzL" type="url" placeholder="Dépose ton lien Loom ici" autocomplete="off">`}</span>
-        <button class="btn dark" id="wzN" ${m.rec ? '' : 'disabled'}>Compléter le module</button></footer>`; };
-    const go = (i) => { if (lib) lib.destroy(); lib = null; end = i === 'end'; pick = false; pq = ''; if (!end) { cur = i; stage = r.mods[i].rec ? 'fin' : 'tl'; } draw(); };
-    const setLoom = (v) => { const m = r.mods[cur]; v = (v || '').trim(); if (!v || m.rec) return;
-      if (!/loom\.com\//.test(v)) { toast('Dépose un lien loom.com.'); return; }
-      m.loom = v.replace(/^https?:\/\/(www\.)?/, ''); m.rec = m.est; if (lib) lib.destroy(); lib = null; stage = 'fin'; draw(); };
-    const bindNav = () => { $('.x', el).onclick = close;
-      $$('[data-wzi]', el).forEach((b) => (b.onclick = () => go(+b.dataset.wzi)));
-      const e = $('[data-wzend]', el); if (e) e.onclick = () => go('end'); };
-    function bindMod() { bindNav();
-      const L = $('#wzL', el); if (L) { L.onpaste = (e) => { const v = e.clipboardData ? e.clipboardData.getData('text') : ''; if (v) { e.preventDefault(); setLoom(v); } };
-        L.onkeydown = (e) => { if (e.key === 'Enter') setLoom(L.value); }; L.onchange = () => setLoom(L.value);
-        const F = $('.wzf', el); F.ondragover = (e) => { e.preventDefault(); F.classList.add('ov'); }; F.ondragleave = () => F.classList.remove('ov');
-        F.ondrop = (e) => { e.preventDefault(); F.classList.remove('ov'); setLoom(e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain')); }; }
-      const re = $('#wzRe', el); if (re) re.onclick = () => { r.mods[cur].rec = 0; lib = null; draw(); };
-      const n = $('#wzN', el); if (n) n.onclick = () => { if (lib) lib.destroy(); lib = null; stage = 'fin'; draw(); }; }
-    // Étape 4 : le module complet (titre, commentaire, ressources), tout est prérempli, tout est modifiable
+    const close = () => { el.classList.remove('on'); document.body.style.overflow = ''; setTimeout(() => el.remove(), 300); renderCoach(); };
     const RES = () => [...LIB.map((x) => ['ex', x.n]), ...SCHOOL.flatMap((s) => s.L.map((l, i) => ['les', s.id + '-' + i]))];
     const resRow = (a, i) => `<div class="wzres"><span class="bkt ${a[0]}">${a[0] === 'ex' ? fig : ico.play}</span><span class="tt"><b>${esc(attName(a))}</b><small>${attLbl(a)}</small></span><button class="x" data-wzrx="${i}" aria-label="Retirer">×</button></div>`;
     const pickList = (m) => { const q = pq.trim().toLowerCase(), has = new Set(m.att.map((a) => a.join('|')));
       const L = RES().filter((a) => !has.has(a.join('|')) && (!q || attName(a).toLowerCase().includes(q))).slice(0, 30);
       return L.length ? L.map((a) => `<button class="wzpi" data-wzra="${esc(a.join('|'))}"><span class="bkt ${a[0]}">${a[0] === 'ex' ? fig : ico.play}</span><span class="tt"><b>${esc(attName(a))}</b><small>${attLbl(a)}</small></span><em>+</em></button>`).join('') : '<p class="muted sm">Rien trouvé.</p>'; };
-    function finView() { const m = r.mods[cur];
-      if (!m.done4) { m.done4 = true; if (!m.keep) m.keep = m.ai; if (!m.att.length) m.att = m.sug.map((a) => a.slice()); }
-      el.innerHTML = `<div class="cmp lbx wzc">${head()}<div class="wzcb">
-        <aside class="wzlm"><div class="wzth vw">${modMedia(m, p, true)}<span class="lmk lmb">Loom</span><i class="wzpl">${ico.play}</i></div>
-          <p><b>${ico.check} Ton Loom</b><span>${fmtD(m.rec)} · ${esc(m.loom || 'loom.com')}</span></p>
-          <div class="wzla"><button class="lnk" id="wzRe">Changer le lien</button><button class="lnk" id="wzTl">Revoir la timeline</button></div></aside>
-        <section class="wzfm">
-          <label class="wzlb"><span>Titre du module</span><input id="wzT" value="${esc(m.title)}" placeholder="${KIND[m.kind]}"></label>
-          <label class="wzlb"><span>Ton commentaire <small>· optionnel</small></span><textarea id="wzC" rows="3" placeholder="1 ou 2 phrases que ${p.name} lit sous ta vidéo">${esc(m.keep)}</textarea></label>
-          <div class="wzlb"><span>Ressources <small>· optionnel, ${p.name} les ouvre sous ta vidéo</small></span>
-            <div class="wzrl">${m.att.map(resRow).join('') || `<p class="muted sm">Aucune ressource.</p>`}</div>
-            ${pick ? `<div class="wzpk"><input id="wzQ" placeholder="Cherche un exercice ou une leçon" value="${esc(pq)}" autocomplete="off"><div class="wzpls">${pickList(m)}</div></div>`
-              : `<button class="pladd wzadd" id="wzAdd">+ Ajouter un exercice ou une leçon</button>`}</div>
-        </section></div>${foot()}</div>`;
-      bindNav();
-      $('#wzT', el).oninput = (e) => { m.title = e.target.value; const b = $('.wzh b', el); if (b) b.textContent = m.title || KIND[m.kind]; };
-      $('#wzC', el).oninput = (e) => (m.keep = e.target.value);
-      $('#wzRe', el).onclick = () => { m.rec = 0; m.loom = ''; stage = 'tl'; draw(); };
-      $('#wzTl', el).onclick = () => { stage = 'tl'; draw(); };
-      $$('[data-wzrx]', el).forEach((b) => (b.onclick = () => { m.att.splice(+b.dataset.wzrx, 1); draw(); }));
-      const add = $('#wzAdd', el); if (add) add.onclick = () => { pick = true; draw(); const q = $('#wzQ', el); if (q) q.focus(); };
+    // Ce que le coaché a envoyé pour ce module : le rappel, en petit
+    const herOf = (m) => { initClips(m); const c = m.clips[0]; return c; };
+    const setVid = (m, name) => { if (!m.done4) { m.done4 = true; if (!m.keep) m.keep = m.ai; if (!m.att.length) m.att = m.sug.map((a) => a.slice()); }
+      m.file = (name || 'review.mov').trim(); m.loom = m.file; m.rec = m.est; draw(); };
+    function draw() {
+      const m = r.mods[cur], n = ready(), all = n === r.mods.length, last = cur === r.mods.length - 1, her = herOf(m);
+      if (m.rec && !m.done4) { m.done4 = true; if (!m.keep) m.keep = m.ai; if (!m.att.length) m.att = m.sug.map((a) => a.slice()); }
+      el.innerHTML = `<div class="cmp lbx rv2c">
+        <header class="cmp-h"><div><small>Review de ${p.name} · ${esc(r.seance)}</small><b>${n} module${n > 1 ? 's' : ''} prêt${n > 1 ? 's' : ''} sur ${r.mods.length}</b></div><span class="rvsp"></span><button class="x" aria-label="Fermer">×</button></header>
+        <div class="rv2b">
+          <nav class="rv2l">${r.mods.map((x, i) => `<button class="rv2m ${i === cur ? 'on' : ''} ${x.rec ? 'ok' : ''}" data-rvm="${i}"><i>${x.rec ? ico.check : i + 1}</i><span class="tt"><b>${esc(x.title || KIND[x.kind])}</b><small>${x.rec ? `Vidéo ${fmtD(x.rec)}${x.att.length ? ` · ${x.att.length} lien${x.att.length > 1 ? 's' : ''}` : ''}` : 'Vidéo à déposer'}</small></span></button>`).join('')}</nav>
+          <section class="rv2e">
+            <div class="rv2her"><div class="rv2hv">${clipPane(Object.assign({ d: '' }, her), p, false)}</div><div><span class="lbl">Ce que ${p.name} a envoyé</span><b>${esc(her.t)}</b><small>${esc(her.d || '')}${m.vid && m.vid[1] ? ' · ' + esc(m.vid[1]) : ''}</small></div></div>
+            <div class="wzlb"><span>Ta vidéo</span>
+              ${m.rec ? `<div class="rv2ok"><div class="rv2th">${modMedia(m, p, true)}<i class="wzpl">${ico.play}</i></div><div><b>${ico.check}${esc(m.file || 'Ta vidéo')}</b><small>${fmtD(m.rec)} · ${p.name} la regarde dans son appli</small><button class="lnk" id="rvRe">Changer la vidéo</button></div></div>`
+                : `<label class="rv2drop" id="rvDrop"><input type="file" accept="video/*" id="rvF"><span class="rv2di">${ico.cam}</span><b>Dépose ta vidéo</b><small>Ton enregistrement QuickTime. Glisse le fichier ici, ou clique.</small></label>`}</div>
+            <label class="wzlb"><span>Titre du module</span><input id="wzT" value="${esc(m.title)}" placeholder="${KIND[m.kind]}"></label>
+            <label class="wzlb"><span>La note du coach <small>· ${p.name} la lit sous ta vidéo</small></span><textarea id="wzC" rows="3" placeholder="1 ou 2 phrases à retenir">${esc(m.keep || m.ai || '')}</textarea></label>
+            <div class="wzlb"><span>Exercices et leçons liés <small>· optionnel</small></span>
+              <div class="wzrl">${(m.done4 ? m.att : m.sug).map(resRow).join('') || '<p class="muted sm">Aucun lien.</p>'}</div>
+              ${pick ? `<div class="wzpk"><input id="wzQ" placeholder="Cherche un exercice ou une leçon" value="${esc(pq)}" autocomplete="off"><div class="wzpls">${pickList(m)}</div></div>`
+                : '<button class="pladd wzadd" id="wzAdd">+ Lier un exercice ou une leçon</button>'}</div>
+          </section></div>
+        <footer class="wzf rv2f"><span class="muted sm">${all ? `Tout est prêt. ${p.name} reçoit le lien sur WhatsApp.` : `${r.mods.length - n} vidéo${r.mods.length - n > 1 ? 's' : ''} à déposer.`}</span><span class="rvsp"></span>
+          ${all ? '' : `<button class="btn" id="rvNext">${last ? 'Module 1' : 'Module suivant'}</button>`}<button class="btn dark" id="rvGo" ${all ? '' : 'disabled'}>Envoyer à ${p.name}</button></footer></div>`;
+      bind();
+    }
+    function bind() {
+      const m = r.mods[cur];
+      // Avant la 1re vidéo, les liens proposés s'affichent : on les copie dès qu'il touche à quelque chose
+      const own = () => { if (!m.done4) { m.done4 = true; if (!m.keep) m.keep = m.ai; if (!m.att.length) m.att = m.sug.map((a) => a.slice()); } };
+      $('.x', el).onclick = close;
+      $$('[data-rvm]', el).forEach((b) => (b.onclick = () => { cur = +b.dataset.rvm; pick = false; pq = ''; draw(); }));
+      const f = $('#rvF', el); if (f) f.onchange = () => { const x = f.files[0]; if (x) setVid(m, x.name); };
+      const D = $('#rvDrop', el); if (D) { D.ondragover = (e) => { e.preventDefault(); D.classList.add('ov'); }; D.ondragleave = () => D.classList.remove('ov');
+        D.ondrop = (e) => { e.preventDefault(); D.classList.remove('ov'); const x = e.dataTransfer.files && e.dataTransfer.files[0]; setVid(m, x ? x.name : 'review.mov'); }; }
+      const re = $('#rvRe', el); if (re) re.onclick = () => { m.rec = 0; m.file = ''; draw(); };
+      $('#wzT', el).oninput = (e) => { own(); m.title = e.target.value; };
+      $('#wzC', el).oninput = (e) => { own(); m.keep = e.target.value; };
+      $$('[data-wzrx]', el).forEach((b) => (b.onclick = () => { own(); m.att.splice(+b.dataset.wzrx, 1); draw(); }));
+      const add = $('#wzAdd', el); if (add) add.onclick = () => { own(); pick = true; draw(); const q = $('#wzQ', el); if (q) q.focus(); };
       const bindPick = () => $$('[data-wzra]', el).forEach((b) => (b.onclick = () => { m.att.push(b.dataset.wzra.split('|')); pick = false; pq = ''; draw(); }));
       const q = $('#wzQ', el); if (q) { q.oninput = () => { pq = q.value; $('.wzpls', el).innerHTML = pickList(m); bindPick(); }; q.onkeydown = (e) => { if (e.key === 'Escape') { pick = false; pq = ''; draw(); } }; }
       bindPick();
-      $('#wzN', el).onclick = () => go(cur < r.mods.length - 1 ? cur + 1 : 'end');
-    }
-    function draw() {
-      if (!end && stage === 'fin' && r.mods[cur].rec) { finView(); return; }
-      if (!end) { if (lib) lib.destroy(); lib = openLib(pid, null, r.mods[cur], null, { el, head, foot, bind: bindMod }); return; }
-      const left = r.mods.length - ready();
-      el.innerHTML = `<div class="cmp lbx wze"><header class="cmp-h wzh"><div><small>Review de ${p.name} · ${r.seance}</small><b>Vérifie et envoie</b></div>${dots()}<button class="x" aria-label="Fermer">×</button></header>
-        <div class="wzb"><div class="wzlist">${r.mods.map((m, i) => `<div class="wzr ${m.rec ? 'ok' : ''}"><i>${m.rec ? ico.check : i + 1}</i><div class="tt"><b>${esc(m.title || KIND[m.kind])}</b>
-            ${m.rec ? `<small>${m.keep ? esc(m.keep) : 'Sans commentaire'}</small><small class="wzmeta">Loom ${fmtD(m.rec)}${m.att.length ? ` · ${m.att.length} ressource${m.att.length > 1 ? 's' : ''}` : ''}</small>` : `<small>Loom à déposer</small>`}</div><button class="lnk" data-wzi="${i}">${m.rec ? 'Modifier' : 'Compléter'}</button></div>`).join('')}</div>
-          <span class="lbl">Ton mot</span><textarea class="nmsg" id="rvMsg">Hey ${p.name} ! Ta review de la ${r.seance} est prête : ${r.mods.length} modules, ${fmtT(total())}. Regarde-les un par un, quand tu as 2 minutes.</textarea>
-          <div class="acts">${left ? `<button class="btn dark" data-wzi="${r.mods.findIndex((m) => !m.rec)}">${left} Loom${left > 1 ? 's' : ''} à déposer</button>` : `<button class="btn dark" id="rvGo">Envoyer à ${p.name}</button>`}</div>
-          <p class="lnkp">${ico.check}${p.name} reçoit une notification et ouvre sa review dans l’appli.</p></div></div>`;
-      bindNav();
-      const g = $('#rvGo', el); if (g) g.onclick = () => { r.sent = '9 déc.'; r.seen = {}; answered.unshift(`Review envoyée · ${p.name}`); close(); toast(`Review envoyée à ${p.name}, dans son appli.`); };
+      const nx = $('#rvNext', el); if (nx) nx.onclick = () => { const i = r.mods.findIndex((x, j) => j > cur && !x.rec); cur = i >= 0 ? i : Math.max(0, r.mods.findIndex((x) => !x.rec)); pick = false; draw(); };
+      const g = $('#rvGo', el); if (g) g.onclick = () => { if (g.disabled) return; r.sent = '9 déc.'; r.seen = {}; answered.unshift(`Review envoyée · ${p.name}`); close(); toast(`Review envoyée. ${p.name} reçoit le lien sur WhatsApp.`); };
     }
     draw();
   }
@@ -1765,8 +1763,8 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   function oContract() {
     const a = ARR.sofia;
     return `<div class="top2"><button class="back" data-o="home" aria-label="Retour">${ico.back}</button><div><b>Ton contrat</b><small>2 minutes</small></div></div>
-      <div class="card"><span class="lbl">L’essentiel</span><dl class="kv"><dt>Formule</dt><dd>${a.plan}</dd><dt>Durée</dt><dd>Du ${a.start} au ${a.end}</dd><dt>Prix</dt><dd>${a.price}, en une fois</dd><dt>Comprend</dt><dd>Programme sur mesure, retours vidéo de Livio, messages dans l’appli, point du mois</dd></dl></div>
-      <details class="card ctfull"><summary>Lire le contrat complet</summary><p>Livio prépare ton programme à partir de ton questionnaire et d’une 1re séance test. Il l’ajuste toutes les semaines selon tes retours.</p><p>Tu lui écris dans l’appli, onglet Messages. Il répond sous 24 h, du lundi au samedi. Tu reçois une notification WhatsApp à chaque réponse.</p><p>Tes photos, mesures et vidéos restent privées. Elles servent seulement à ton suivi.</p></details>
+      <div class="card"><span class="lbl">L’essentiel</span><dl class="kv"><dt>Formule</dt><dd>${a.plan}</dd><dt>Durée</dt><dd>Du ${a.start} au ${a.end}</dd><dt>Prix</dt><dd>${a.price}, en une fois</dd><dt>Comprend</dt><dd>Programme sur mesure, retours vidéo de Livio, échanges sur WhatsApp, point du mois</dd></dl></div>
+      <details class="card ctfull"><summary>Lire le contrat complet</summary><p>Livio prépare ton programme à partir de ton questionnaire et d’une 1re séance test. Il l’ajuste toutes les semaines selon tes retours.</p><p>Tu peux lui écrire sur WhatsApp. Il répond sous 24 h, du lundi au samedi.</p><p>Tes photos, mesures et vidéos restent privées. Elles servent seulement à ton suivi.</p></details>
       ${a.steps.contract ? `<p class="okline">${ico.check}Accepté le ${a.steps.contract}</p><button class="btn dark wide" data-o="pay">Continuer : ton paiement</button>` : '<button class="btn dark wide" id="oAccept">J’ai lu et j’accepte</button>'}`;
   }
   function oPay() {
@@ -1904,30 +1902,23 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
 
   /* ---------- Vue coaché ---------- */
   let screen = 'today';
-  /* Messages du coaché : sa discussion avec Livio, dans l'appli (onglet Messages).
-     waWho : le coaché affiché (Thomas par défaut ; les films montrent Léa, Julien, Karim, Sofia avec waOn). */
+  /* WhatsApp du coaché : sa discussion avec Livio, telle qu'il la voit sur son téléphone.
+     Écran caché : il sert aux films (waOn), le coaché garde son vrai WhatsApp. */
   let waOn = false, waWho = 'lea', waAt = 'À l’instant', waVoc = { v: '0:12', x: '' };
-  const waBub = (m) => `<div class="wa-m ${m.f === 'c' ? 'me' : ''}">${m.vd ? `<div class="wa-vd"><span class="play">${ico.play}</span><span>Vidéo · ${m.vd}</span></div>${m.x ? `<p>${esc(m.x)}</p>` : ''}` : m.vid ? `<div class="wa-vd"><span class="play">${ico.play}</span><span>Retour vidéo · ${m.vid}</span></div><p>${esc(m.x)}</p>` : m.v ? `<div class="wa-vn"><span class="play">${ico.play}</span><span class="wave">${waves(22)}</span><span>${m.v}</span></div>` : `<p>${esc(m.x)}</p>`}<time>${esc(String(m.at).split(' · ')[0])}</time></div>`;
+  const waBub = (m) => `<div class="wa-m ${m.f === 'c' ? 'me' : ''}">${m.v ? `<div class="wa-vn"><span class="play">${ico.play}</span><span class="wave">${waves(22)}</span><span>${m.v}</span></div>` : `<p>${esc(m.x)}</p>`}<time>${esc(String(m.at).split(' · ')[0])}</time></div>`;
   function renderWa() {
     const c = convos[waWho];
-    $('#client').innerHTML = `<div class="stagec">${whoSw('mob')}
-      <div class="aside-note">${whoSw()}<h2>L’onglet Messages.</h2><p>La seule messagerie entre Livio et ses coachés : texte, vocal, vidéo.</p>
-        <ul><li><b>Le coaché écrit ici</b>, plus sur WhatsApp.</li><li><b>WhatsApp le prévient</b> à chaque réponse de Livio : « Livio t’a répondu, ouvre l’appli ».</li></ul></div>
-      <div class="phone has-tabs"><div class="notch"></div><div class="wa">
-      <header class="wa-h"><span class="wa-av"><img src="/livio/img/livio.jpg" alt=""></span><span class="tt"><b>Livio</b><small>Ton coach · répond sous 24 h</small></span></header>
+    $('#client').innerHTML = `<div class="stagec"><div class="phone"><div class="notch"></div><div class="wa">
+      <header class="wa-h"><span class="wa-av"><img src="/livio/img/livio.jpg" alt=""></span><span class="tt"><b>Livio · WhatsApp</b><small>Coach · en ligne</small></span></header>
       <div class="wa-b" id="waB">${c.m.map((m, i) => (i === c.m.findIndex((x) => !/^(Hier|Lundi|Mardi|Vendredi|Il y a)/.test(x.at)) ? '<span class="wa-d">Aujourd’hui</span>' : '') + waBub(m)).join('')}</div>
-      <div class="wa-c"><button class="wa-at" id="waVid" aria-label="Envoyer une vidéo">${ico.cam}</button><div class="wa-in"><input id="waT" placeholder="Écris à Livio…" autocomplete="off"><span class="wa-rec"><i></i><b id="waS">0:00</b></span></div>
-        <button class="wa-go" id="waSend" aria-label="Envoyer">${ico.send}</button><button class="wa-go" id="waMic" aria-label="Note vocale">${ico.mic}</button></div></div>
-      <nav class="tabs">${tabbar('msgs')}</nav></div></div>`;
+      <div class="wa-c"><div class="wa-in"><input id="waT" placeholder="Message" autocomplete="off"><span class="wa-rec"><i></i><b id="waS">0:00</b></span></div>
+        <button class="wa-go" id="waSend" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5v6.6l12.5 1.9L3 13.9z"/></svg></button><button class="wa-go" id="waMic" aria-label="Note vocale">${ico.mic}</button></div></div></div></div>`;
     const b = $('#waB'), t = $('#waT'), cp = $('.wa-c'), mic = $('#waMic');
     b.scrollTop = b.scrollHeight;
-    const push = (m) => { c.m.push({ f: 'c', at: waAt, ...m }); c.unread = true; renderWa(); };
+    const push = (m) => { c.m.push({ f: 'c', at: waAt, ...m }); renderWa(); };
     t.oninput = () => cp.classList.toggle('txt', !!t.value.trim());
     t.onkeydown = (e) => { if (e.key === 'Enter') $('#waSend').click(); };
     $('#waSend').onclick = () => { const x = t.value.trim(); if (x) push({ x }); };
-    $('#waVid').onclick = () => push({ vd: '0:18', x: '' });
-    $$('#client nav.tabs [data-go]').forEach((g) => (g.onclick = () => { waOn = false; screen = g.dataset.go; renderClient(); }));
-    $$('#client [data-who]').forEach((g) => (g.onclick = () => { waOn = false; screen = 'today'; cWho = g.dataset.who; renderClient(); }));
     let k = null, s = 0; const end = +waVoc.v.split(':')[1] || 12;
     mic.onclick = () => {
       if (k) { clearInterval(k); k = null; push({ v: waVoc.v, x: waVoc.x }); return; }
@@ -1935,21 +1926,11 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       k = setInterval(() => { s = Math.min(s + 1, end); $('#waS').textContent = `0:${String(s).padStart(2, '0')}`; }, 120);
     };
   }
-  /* Notification WhatsApp sur le téléphone du coaché : un appui ouvre l'onglet Messages */
-  function notifWa(txt, open) {
-    const old = $('#nwa'); if (old) old.outerHTML = '';
-    const n = document.createElement('button'); n.id = 'nwa'; n.className = 'nwa-b';
-    n.innerHTML = `<span class="nwa-i">${ico.wa}</span><span><b>WhatsApp · Livio Coaching</b><span>${esc(txt || 'Livio t’a répondu. Ouvre l’appli pour lire.')}</span></span>`;
-    ($('#client .phone') || document.body).appendChild(n); requestAnimationFrame(() => requestAnimationFrame(() => n.classList.add('on')));
-    n.onclick = () => { n.classList.remove('on'); setTimeout(() => (n.outerHTML = ''), 300); if (open !== false) { waOn = true; renderClient(); } };
-  }
   const SCREENS = () => ({ today: cToday, session: cSession, feedback: cFeedback, fin: cFin, meals: cMeals, progress: cProgress, point: cPoint, learn: cLearn, lesson: cLesson, demo: cDemo, bex: () => exSheet(st.bex, ['go', 'learn']) });
   const TABS = [['today', 'Aujourd’hui', '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'], ['meals', 'Assiettes', '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5"/>'],
-    ['progress', 'Progrès', '<path d="M4 18h3v-6H4zm6.5 0h3V8h-3zM17 18h3V4h-3z"/>'], ['learn', 'Apprendre', '<path d="M12 4 2 9l10 5 8-4v6h2V9zM6 13v4l6 3 6-3v-4l-6 3z"/>'],
-    ['msgs', 'Messages', '<path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/>']];
-  const tabbar = (cur = screen) => TABS.map(([k, l, svg]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}"><svg viewBox="0 0 24 24">${svg}</svg>${l}</button>`).join('');
+    ['progress', 'Progrès', '<path d="M4 18h3v-6H4zm6.5 0h3V8h-3zM17 18h3V4h-3z"/>'], ['learn', 'Apprendre', '<path d="M12 4 2 9l10 5 8-4v6h2V9zM6 13v4l6 3 6-3v-4l-6 3z"/>']];
+  const tabbar = () => TABS.map(([k, l, svg]) => `<button class="${screen === k ? 'on' : ''}" data-go="${k}"><svg viewBox="0 0 24 24">${svg}</svg>${l}</button>`).join('');
   function renderClient() {
-    if (screen === 'msgs' && !waOn && cWho !== 'sofia' && cWho !== 'camille') { waWho = cWho; renderWa(); return; }
     if (waOn) { renderWa(); return; }
     if (cWho === 'sofia') { renderOnb(); return; }
     if (cWho === 'camille') { renderRev(); return; }
@@ -1957,8 +1938,8 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     const tabs = TABS.some(([k]) => k === screen);
     $('#client').innerHTML = `<div class="stagec">${whoSw('mob')}
       <div class="aside-note">${whoSw()}<h2>Ce que voit Thomas sur son téléphone.</h2>
-        <p>5 onglets, une seule chose à faire à la fois.</p>
-        <ul><li><b>Aujourd’hui</b> : la séance, le dernier mot de Livio.</li><li><b>Assiettes</b> : une photo, Livio répond.</li><li><b>Progrès</b> : le point du mois, photos, poids, mesures.</li><li><b>Apprendre</b> : l’école de Livio, 1 leçon par semaine.</li><li><b>Messages</b> : texte, vocal, vidéo avec Livio. Une notif WhatsApp à chaque réponse.</li></ul></div>
+        <p>4 onglets, une seule chose à faire à la fois.</p>
+        <ul><li><b>Aujourd’hui</b> : la séance, le dernier mot de Livio.</li><li><b>Assiettes</b> : une photo, Livio répond.</li><li><b>Progrès</b> : le point du mois, photos, poids, mesures.</li><li><b>Apprendre</b> : l’école de Livio, 1 leçon par semaine.</li></ul></div>
       <div class="phone ${tabs ? 'has-tabs' : ''}"><div class="notch"></div><div class="scr slide" id="scr">${body}</div>${tabs ? `<nav class="tabs">${tabbar()}</nav>` : ''}</div></div>`;
     bindClient();
   }
@@ -2244,7 +2225,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       v.hist.forEach(([w, d, a], i) => L.push({ id: pid + '-h' + i, ex: v.ex, w, d, a }));
     }
     (EXTRA[pid] || []).forEach(([ex, w, d], i) => L.push({ id: pid + '-x' + i, ex, w, d, a: 1 }));
-    (UNSORTED[pid] || []).forEach(([at, dur], i) => L.push({ id: pid + '-u' + i, ex: null, w: 'Reçue dans Messages', d: `${at} · ${dur}`, a: 1, wa: true }));
+    (UNSORTED[pid] || []).forEach(([at, dur], i) => L.push({ id: pid + '-u' + i, ex: null, w: 'Reçue sur WhatsApp', d: `${at} · ${dur}`, a: 1, wa: true }));
     return (VDB[pid] = L);
   }
   const wkN = (w) => +(String(w).match(/\d+/) || [0])[0];
@@ -2305,14 +2286,14 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       if (!cmp.vex) cmp.vex = exs[0] || (wa.length ? '~' : null);
       L.innerHTML = `${v ? `<p class="s2-note">${n} : « ${esc(v.note)} »</p>` : ''}
         <label class="s2-exsel"><span>Exercice</span><select id="s2Ex">${exs.map((e) => `<option value="${esc(e)}" ${e === cmp.vex ? 'selected' : ''}>${esc(e)} · ${db.filter((c) => c.ex === e).length} vidéo${db.filter((c) => c.ex === e).length > 1 ? 's' : ''}</option>`).join('')}
-          ${wa.length ? `<option value="~" ${cmp.vex === '~' ? 'selected' : ''}>À ranger · ${wa.length} reçue${wa.length > 1 ? 's' : ''} dans Messages</option>` : ''}</select></label>
+          ${wa.length ? `<option value="~" ${cmp.vex === '~' ? 'selected' : ''}>À ranger · ${wa.length} reçue${wa.length > 1 ? 's' : ''} sur WhatsApp</option>` : ''}</select></label>
         ${cmp.vex === '~' ? wa.map((c) => `<div class="s2-c s2-wa"><button class="s2-show" data-show="vid:${c.id}">${th(false)}<span class="tt"><b>${esc(c.w)}</b><small>${esc(c.d)}</small></span></button>
             <select data-sort="${c.id}" aria-label="Ranger dans"><option value="">Ranger dans…</option>${LIB.map((e) => `<option>${esc(e.n)}</option>`).join('')}</select></div>`).join('')
             + '<p class="muted sm">Filmée hors de l’appli, la vidéo arrive sans exercice. Choisis-le une fois, elle est rangée pour de bon.</p>'
           : clipsFor(cmp.who, cmp.vex).map((c) => it('vid', c.id, c.demo, c.demo ? 'Ta démo' : c.now ? `Aujourd’hui · ${c.w}` : c.w, c.demo ? 'Ta vidéo de démonstration' : c.d, true)).join('')
             + '<p class="muted sm">Clique pour montrer. « À côté » pour comparer 2 vidéos.</p>'}`;
       $('#s2Ex').onchange = (e) => { cmp.vex = e.target.value; renderList(); };
-      $$('[data-sort]', L).forEach((sl) => (sl.onchange = () => { const c = db.find((x) => x.id === sl.dataset.sort); if (!sl.value) return; c.ex = sl.value; c.w = 'Reçue dans Messages'; toast(`Vidéo rangée dans ${sl.value}.`); if (!db.some((x) => !x.ex)) cmp.vex = sl.value; renderList(); renderStage(); }));
+      $$('[data-sort]', L).forEach((sl) => (sl.onchange = () => { const c = db.find((x) => x.id === sl.dataset.sort); if (!sl.value) return; c.ex = sl.value; c.w = 'Reçue sur WhatsApp'; toast(`Vidéo rangée dans ${sl.value}.`); if (!db.some((x) => !x.ex)) cmp.vex = sl.value; renderList(); renderStage(); }));
     } else if (cmp.tab === 'lib') {
       const q = cmp.q.toLowerCase(), list = LIB.filter((e) => (cmp.fam === 'Tout' || e.f === cmp.fam) && e.n.toLowerCase().includes(q));
       L.innerHTML = `<input id="s2Q" type="search" placeholder="Chercher un exercice" value="${esc(cmp.q)}">
@@ -2380,8 +2361,9 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
   function renderSide() {
     const n = toName(), all = cmp.who === 'all', st = $('#stage');
     if (cmp.stage === 'sent') {
+      const closed = targets().filter((id) => !convos[id].open).map((id) => byId[id].name);
       const nx = queue.find((x) => x !== cmp.v);
-      $('#side').innerHTML = `<div class="s2-sent"><span class="okc">${ico.check}</span><div><b>Envoyé à ${n}.</b><small>Dans ${all ? 'leur' : 'son'} appli. ${all ? 'Chacun reçoit' : 'Une'} notification WhatsApp${all ? '' : ' le prévient'}.</small></div>
+      $('#side').innerHTML = `<div class="s2-sent"><span class="okc">${ico.check}</span><div><b>Envoyé à ${n}.</b><small>Dans ${all ? 'leur' : 'son'} appli et sur WhatsApp, depuis ton numéro.${closed.length ? ` ${closed.join(', ')} : la vidéo part dès sa réponse au message modèle.` : ''}</small></div>
         ${nx && cmp.shown.has('vid') ? `<button class="btn dark" id="s2Next">Suivant : ${byId[nx.who].name} · ${esc(nx.ex)} →</button>` : ''}<button class="btn" id="cmpDone">Fermer</button></div>`;
       $('#cmpDone').onclick = () => finish();
       const nb = $('#s2Next'); if (nb) nb.onclick = () => { finish(); setTimeout(() => { const x = queue.find((q) => q.id === nx.id); if (x) openCompare(x); }, 340); };
@@ -2520,7 +2502,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       return { id: 'jour', t: 'Une journée type de Livio', d: 'De 8 h 30 à « Tout est fait »', who: 'Thomas', dur: '≈ 2 min 30',
         init: {
           l: [{ t: 'js', js: [
-            // 1 vidéo de la séance B de Camille est arrivée dans Messages, sans exercice : l'appli devine
+            // 1 vidéo de la séance B de Camille est arrivée par WhatsApp : l'appli devine l'exercice
             "REV.camille.inbox[0][4] = 'wa'; REV.camille.conf = false;",
             // La question de Léa arrive en vocal
             "Object.assign(convos.lea.m[1], { v: '0:19', x: 'Hello Livio ! Mardi j’ai une réunion, j’aurai 40 minutes au lieu d’1 h. Je coupe quoi ?' });",
@@ -2545,7 +2527,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
               { t: 'type', sel: '.td[data-id="v3"] .reply textarea', v: 'Oui, assez bas : hanches sous les genoux. Garde ce tempo.' }, C_('.td[data-id="v3"] .send'), W_(400), TOP] },
           { w: 'l', cap: '8 h 45 · Camille dort 5 h 53 par nuit. Son message est prêt : Livio l’envoie. 2 min.',
             acts: [O_('n-camille'), L_('.td[data-id="n-camille"] .nmsg'), C_('[data-write="camille"]'), C_('#msend'), W_(600), TODAY, C_('[data-news="camille"]'), W_(400), TOP] },
-          { w: 'l', cap: '8 h 47 · Camille a envoyé 1 vidéo dans Messages, sans exercice. L’appli le devine : Livio confirme en 1 clic.',
+          { w: 'l', cap: '8 h 47 · Une vidéo de Camille est arrivée par WhatsApp. L’appli devine l’exercice : Livio confirme en 1 clic.',
             acts: [O_('rev-camille'), L_('.td[data-id="rev-camille"] li.cf'), C_('[data-rvconf="camille"]'), W_(400), TOP] },
           { w: 'l', cap: '8 h 47 · Sa review guidée démarre : 5 modules, 1 idée chacun. Livio filme le 1er Loom et colle le lien.',
             acts: [O_('rev-camille'), C_('[data-rev="camille"]'), W_(500), L_('#rvWz .wzd'), L_('#rvWz .wzt'), { t: 'type', sel: '#wzL', v: 'loom.com/share/camille-b-1', change: true }, W_(500), L_('#wzT')] },
@@ -2713,18 +2695,18 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
             acts: [J_(`document.getElementById('toast').classList.remove('on'); const r = [...document.querySelectorAll('.arow')].find((e) => e.textContent.includes('Séance B'));
               if (r) { r.setAttribute('data-film', 'rev'); scrollTo({ top: r.getBoundingClientRect().top + scrollY - 110, behavior: fast ? 'auto' : 'smooth' }); }`), W_(700),
               L_('[data-film="rev"] small'), W_(600), L_('[data-film="rev"] .odots'), W_(1200)] },
-          { w: 'l', cap: 'Sa question arrive dans « Aujourd’hui », transcrite, avec une réponse proposée. Il la relit et l’envoie : 2 minutes. Camille reçoit une notif WhatsApp.',
+          { w: 'l', cap: 'Sa question arrive dans « Aujourd’hui », transcrite, avec une réponse proposée. Il la relit et l’envoie sur WhatsApp : 2 minutes.',
             acts: [O_('c-camille'), W_(400), L_('.td[data-id="c-camille"] .lastm'), W_(600), L_('.td[data-id="c-camille"] .aisum'), W_(400),
               L_('.td[data-id="c-camille"] .nmsg'), W_(1800), C_('.td[data-id="c-camille"] [data-reply="camille"]'), W_(900)] },
         ] };
     })(),
     (() => {
-      // Film « Un message » : Léa écrit et envoie un vocal dans l'appli, l'appli trie, Livio répond. WhatsApp sert seulement à la notification.
+      // Film « Un message WhatsApp » : Léa écrit et envoie un vocal sur WhatsApp, l'appli trie, Livio répond.
       const C_ = (sel) => ({ t: 'click', sel }), L_ = (sel) => ({ t: 'look', sel }), W_ = (ms) => ({ t: 'wait', ms });
       const J_ = (js) => ({ t: 'js', js });
       const O_ = (id) => ({ t: 'click', sel: `.td[data-id="${id}"] .th`, unless: `.td.open[data-id="${id}"]` });
       const S = (o) => JSON.stringify(o);
-      // La discussion de Léa avant le film : identique dans les 2 applis
+      // La discussion WhatsApp de Léa avant le film : identique dans les 2 applis
       const LEA0 = [
         { f: 'l', x: 'Hey Léa ! Semaine 2 : on garde le tempo 4-4 sur le squat gobelet. Filme ta 3e série, je regarde.', at: 'Lundi, 9 h' },
         { f: 'c', v: '0:31', x: 'Je découvre le squat, j’adore. Par contre je me demande si je descends assez bas. Tu me diras ?', at: 'Hier, 20 h 05', lnk: 'v3' },
@@ -2738,17 +2720,17 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       const PH = 'Oui, même tempo 4-4. Tiens-le à la verticale contre ta poitrine.';
       // Côté Livio : un message de Léa arrive, l'appli le range
       const IN = (m) => ({ s: 'l', a: J_(`convos.lea.m.push(${S(m)}); convos.lea.unread = true; renderCoach();`) });
-      // Côté Léa : un message de Livio arrive dans son onglet Messages
+      // Côté Léa : un message de Livio arrive dans son WhatsApp
       const OUT = (m) => J_(`convos.lea.m.push(${S({ f: 'l', ...m })}); renderClient();`);
       const LAST = L_('#waB .wa-m:last-child');
       
-      return { id: 'msg', t: 'Un message', d: 'Question, vocal, tri, réponse, notification', who: 'Léa', dur: '≈ 2 min',
+      return { id: 'msg', t: 'Un message WhatsApp', d: 'Question, vocal, tri, réponse', who: 'Léa', dur: '≈ 2 min',
         init: {
           l: [J_(`convos.lea.m = ${S(LEA0)}; convos.lea.unread = true; byId.lea.msg = ${S(PREP)}; ltab = 'today'; openId = null; renderCoach(); scrollTo(0, 0);`)],
           c: [J_(`convos.lea.m = ${S(LEA0)}; waOn = true; waWho = 'lea'; renderClient();`)],
         },
         steps: [
-          { w: 'c', cap: '18 h 05 · Séance A finie. Léa l’écrit à Livio dans l’appli, onglet Messages.',
+          { w: 'c', cap: '18 h 05 · Séance A finie. Léa l’écrit à Livio sur WhatsApp, comme d’habitude.',
             acts: [J_("waAt = '18 h 05';"), { t: 'type', sel: '#waT', v: M1 }, C_('#waSend'), W_(500)],
             sync: [IN({ f: 'c', x: M1, at: '18 h 05', fyi: 'Séance faite' })] },
           { w: 'l', cap: '18 h 06 · « Séance faite » va dans « Lu pour toi ». 0 carte, 0 minute pour Livio.',
@@ -2762,24 +2744,24 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
             acts: [O_('c-lea'), W_(300), L_('.td[data-id="c-lea"] .lastm'), W_(900), L_('.td[data-id="c-lea"] .aisum'), W_(900)] },
           { w: 'l', cap: 'Sa réponse est déjà prête, tirée du programme de Léa. Il la relit et ajoute 1 phrase.',
             acts: [L_('.td[data-id="c-lea"] .nmsg'), W_(600), { t: 'type', sel: '.td[data-id="c-lea"] .nmsg', v: ADD, add: true }, W_(900)] },
-          { w: 'l', cap: '18 h 24 · 1 clic sur « Envoyer ». La réponse part dans l’appli de Léa, la carte passe dans « Fait aujourd’hui ».',
+          { w: 'l', cap: '18 h 24 · 1 clic sur « Envoyer sur WhatsApp ». La réponse part, la carte passe dans « Fait aujourd’hui ».',
             acts: [L_('[data-reply="lea"]'), W_(300), C_('[data-reply="lea"]'), W_(300), L_('.done-d summary'), W_(900)],
             sync: [{ s: 'c', a: OUT({ x: PREP + ADD, at: '18 h 24' }) }] },
-          { w: 'c', cap: '18 h 24 · Notif WhatsApp : « Livio t’a répondu ». Léa ouvre l’appli et lit, 4 min après son vocal. Elle dit merci.',
-            acts: [J_("notifWa()"), W_(1500), C_('#nwa'), W_(500), LAST, W_(1200), J_("waAt = '18 h 26';"), { t: 'type', sel: '#waT', v: M2 }, C_('#waSend'), W_(500)],
+          { w: 'c', cap: '18 h 24 · La réponse arrive sur son WhatsApp, 4 min après son vocal. Elle dit merci.',
+            acts: [LAST, W_(1200), J_("waAt = '18 h 26';"), { t: 'type', sel: '#waT', v: M2 }, C_('#waSend'), W_(500)],
             sync: [{ s: 'l', a: J_("convos.lea.m.forEach((m) => { if (m.at === 'À l’instant') m.at = '18 h 24'; });") }, IN({ f: 'c', x: M2, at: '18 h 26', fyi: 'Merci' })] },
           { w: 'c', cap: '21 h 10 · Nouvelle question, par écrit cette fois : jeudi, elle sera en déplacement.',
             acts: [J_("waAt = '21 h 10';"), { t: 'type', sel: '#waT', v: Q2 }, C_('#waSend'), W_(600)],
             sync: [IN({ f: 'c', x: Q2, at: '21 h 10', sum: 'Haltère de 8 kg à la place du kettlebell, jeudi' }), { s: 'l', a: J_("convos.lea.open = '23 h';") }] },
           { w: 'l', cap: '21 h 10 · Sa question écrite crée une nouvelle carte « Répondre à Léa ». Temps estimé : 2 min.',
             acts: [J_('scrollTo(0, 0);'), L_('.td[data-id="c-lea"] .th b'), W_(500), L_('.td[data-id="c-lea"] .th small'), W_(600), L_('.td[data-id="c-lea"] .th .mn'), W_(700)] },
-          { w: 'c', cap: '21 h 12 · Livio répond depuis l’appli sur son téléphone. Léa reçoit la notif, 2 min après sa question.',
-            acts: [W_(400), OUT({ x: PH, at: '21 h 12' }), W_(200), J_("notifWa()"), W_(1500), C_('#nwa'), W_(500), LAST, W_(1200)] },
+          { w: 'c', cap: '21 h 12 · Livio répond direct dans WhatsApp, depuis son téléphone. Réponse 2 min après sa question.',
+            acts: [W_(400), OUT({ x: PH, at: '21 h 12' }), W_(300), LAST, W_(1200)] },
           { w: 'l', cap: '21 h 12 · L’appli voit sa réponse et ferme la carte toute seule. 0 clic pour Livio.',
             acts: [L_('.td[data-id="c-lea"] .th b'), W_(500),
               J_(`convos.lea.m.push(${S({ f: 'l', x: PH, at: '21 h 12 · depuis ton téléphone' })}); convos.lea.unread = false;
                 { const el = $('.td[data-id="c-lea"]'); if (el) el.classList.add('gone'); }
-                toast('Réponse envoyée depuis ton téléphone. Carte de Léa fermée.');
+                toast('Réponse vue sur WhatsApp. Carte de Léa fermée.');
                 setTimeout(() => { answered.unshift('Réponse à Léa · depuis ton téléphone'); openId = null; renderCoach(); }, fast ? 0 : 450);`),
               W_(700), J_("{ const d = $('.done-d'); if (d) d.open = true; }"), L_('.done-list li:first-child'), W_(1100)] },
           { w: 'l', cap: 'Fiche de Léa, onglet Échanges : les 8 messages du fil, vocaux transcrits. Prêts pour sa prochaine review.',
@@ -2807,6 +2789,8 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         PHK.thomas.push(${K4}); PHW.thomas.push(81.6); PHT.thomas.push(90);
         byId.thomas.ph = { k: 'ok', v: 'Point du mois reçu', d: 'Ce matin, 7 h' };
         renderCoach();`;
+      // Le bouton WhatsApp ouvre wa.me dans un nouvel onglet : dans le film, on montre l'effet sans quitter l'appli
+      const WA_FAKE = { t: 'js', js: "(() => { const a = document.querySelector('#pside a.wa2'); if (a) a.addEventListener('click', (e) => { e.preventDefault(); setTimeout(() => { a.innerHTML = ico.check + 'Envoyé à Thomas sur WhatsApp'; }, fast ? 0 : 500); }, { once: true }); })();" };
       return { id: 'photos', t: 'Les photos du mois', d: 'Rappel, photos, transformation', who: 'Thomas', dur: '≈ 2 min',
         init: {
           c: [{ t: 'js', js: "cWho = 'thomas'; byId.thomas.week = 4; st.ptAsk = true; screen = 'today'; renderClient();" }],
@@ -2833,11 +2817,10 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
           { w: 'l', cap: 'Il répond en 2 phrases, avec les chiffres. Le retour arrive dans l’appli de Thomas.',
             acts: [{ t: 'type', sel: '#ptxt', v: REPLY }, W_(400), C_('#psend'), W_(600), L_('#pside h3'), W_(400)],
             sync: [{ s: 'c', a: { t: 'js', js: `thomasPoint.reply = ${JSON.stringify(REPLY)};` } }] },
-          { w: 'l', cap: 'Rien d’autre à faire : Thomas reçoit une notif WhatsApp qui l’envoie vers son retour, dans l’appli.',
-            acts: [L_('#pside .wa-prev'), W_(1400)],
-            sync: [{ s: 'c', a: { t: 'js', js: "screen = 'today'; renderClient(); notifWa('Livio a regardé ton point du mois. Ouvre l’appli pour lire son retour.', false);" } }] },
-          { w: 'c', cap: 'Midi. Thomas touche la notif : l’appli s’ouvre sur « Progrès », le retour de Livio en haut.',
-            acts: [C_('#nwa'), W_(300), { t: 'js', js: "screen = 'today'; renderClient(); document.querySelector('#scr') && (document.querySelector('#scr').scrollTop = 0);" }, W_(400), C_('nav.tabs [data-go="progress"]'), W_(500), L_('#scr .lvr'), W_(1000)] },
+          { w: 'l', cap: 'Le message WhatsApp est déjà écrit. 1 clic pour l’envoyer : Thomas reçoit le lien vers son retour.',
+            acts: [L_('#pside .wa-prev'), W_(500), WA_FAKE, C_('#pside a.wa2'), W_(900)] },
+          { w: 'c', cap: 'Midi. Le lien WhatsApp ouvre « Progrès » : le retour de Livio est en haut, au-dessus de ses photos.',
+            acts: [{ t: 'js', js: "screen = 'today'; renderClient(); document.querySelector('#scr') && (document.querySelector('#scr').scrollTop = 0);" }, W_(400), C_('nav.tabs [data-go="progress"]'), W_(500), L_('#scr .lvr'), W_(1000)] },
           { w: 'l', cap: '« Transformations » : 5 coachés sur 1 écran, départ et dernière photo. Julien est en retard sur ses photos.',
             acts: [C_('#pside .lnk.x'), W_(300), C_('[data-lt="people"]'), W_(300), C_('[data-trf]'), W_(500), L_('.trc[data-trp="thomas"]'), W_(400), L_('.trc[data-trp="julien"]'), W_(500)] },
           { w: 'l', cap: 'La fiche de Thomas : l’avant/après se glisse, angle par angle. Toutes ses photos sont rangées par semaine.',
@@ -2846,7 +2829,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     })(),
     (() => {
       // Film « Les relances » : l'appli prévient, Livio décide. Paiement (Sofia), photos (Nora), silence (Julien), fin d'accompagnement (Karim).
-      // Utilise l'onglet Messages du coaché (waOn, waWho, waAt). WhatsApp sert seulement aux notifications (notifWa).
+      // Utilise l'écran WhatsApp du coaché (waOn, waWho, waAt), ajouté pour le film « Un message WhatsApp ».
       const C_ = (sel) => ({ t: 'click', sel }), L_ = (sel) => ({ t: 'look', sel }), W_ = (ms) => ({ t: 'wait', ms });
       const J_ = (js) => ({ t: 'js', js });
       const O_ = (id) => ({ t: 'click', sel: `.td[data-id="${id}"] .th`, unless: `.td.open[data-id="${id}"]` });
@@ -2855,15 +2838,16 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       const LAST = L_('#waB .wa-m:last-child');
       const HIDE = "document.querySelector('.cicur').classList.remove('on');";
       
-      // Les messages de Sofia avant le film (côté coachée)
+      // Le fil WhatsApp de Sofia avant le film (côté coachée)
       const SOFIA0 = [
-        { f: 'l', x: 'Bienvenue Sofia ! Tout est dans l’appli : ton contrat, ton paiement Revolut et ton questionnaire.', at: 'Il y a 2 jours' },
+        { f: 'l', x: 'Bienvenue Sofia ! Voici ton lien : ton contrat, ton paiement Revolut et ton questionnaire. livio.coach/sofia', at: 'Il y a 2 jours' },
         { f: 'c', x: 'Merci Livio ! Je regarde ça ce week-end 🙌', at: 'Il y a 2 jours' },
       ];
-      const PAY_NUDGE = 'Hey Sofia ! Petit point paiement : ton paiement t’attend dans l’appli, étape 2. Dis-moi si quelque chose bloque.';
+      const PAY_NUDGE = 'Hey Sofia ! Petit point paiement : le lien Revolut est juste au-dessus dans notre discussion. Dis-moi si quelque chose bloque.';
       const SOFIA_R = 'Oups, j’avais zappé ! Je paie tout de suite 🙏';
       const JUL_ADD = ' Je t’ai préparé une semaine à 2 séances de 40 min.';
       const JUL_MSG = 'Hey Julien ! Ça fait une semaine, comment tu vas ? Dis-moi juste où tu en es, on adapte la semaine ensemble. Même 2 séances, c’est top.' + JUL_ADD;
+      const TPL = 'Hey Julien, Livio t’a laissé un message. Réponds ici pour le lire.';
       const JUL_R1 = 'Hello Livio ! Désolé, grosse période au boulot.';
       const JUL_R2 = '2 séances de 40 min, ça me va. Je reprends jeudi 💪';
       const KARIM_KEEP = 'Hey Karim ! On arrive au bout de tes 12 semaines le 3 janvier. Quel chemin depuis octobre.';
@@ -2881,7 +2865,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
             ARR.nora.steps.testSent = '6 déc.';
             PRIO.splice(0, PRIO.length, 'sofia', 'nora', 'julien', 'karim');
             ltab = 'today'; openId = null; renderCoach(); scrollTo(0, 0);`)],
-          // Sofia : ses messages, avec le mot de bienvenue d’il y a 2 jours
+          // Sofia : son WhatsApp, avec le lien reçu il y a 2 jours
           c: [J_(`convos.sofia = { open: '22 h', m: ${S(SOFIA0)} }; waOn = true; waWho = 'sofia'; renderClient();`)],
         },
         steps: [
@@ -2891,8 +2875,8 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
             acts: [TOP, O_('pay-sofia'), L_('.td[data-id="pay-sofia"] .th small'), W_(500), C_('.td[data-id="pay-sofia"] details.vocal summary'), L_('.td[data-id="pay-sofia"] .nmsg'), W_(700),
               C_('[data-nudge="pay-sofia"]'), W_(500)],
             sync: [{ s: 'c', a: J_(`convos.sofia.m.push(${S({ f: 'l', x: PAY_NUDGE, at: '8 h 31' })}); renderClient(); ${HIDE}`) }] },
-          { w: 'c', n: 'Sofia', cap: '8 h 31 · Notif WhatsApp : « Livio t’a écrit ». Sofia ouvre l’appli et répond dans la minute.',
-            acts: [J_("notifWa('Livio t’a écrit. Ouvre l’appli pour lire.')"), W_(1500), C_('#nwa'), W_(500), LAST, W_(1200), J_("waAt = '8 h 32';"), { t: 'type', sel: '#waT', v: SOFIA_R }, C_('#waSend'), W_(600)] },
+          { w: 'c', n: 'Sofia', cap: '8 h 31 · Le rappel arrive sur son WhatsApp. Sofia répond dans la minute.',
+            acts: [LAST, W_(1200), J_("waAt = '8 h 32';"), { t: 'type', sel: '#waT', v: SOFIA_R }, C_('#waSend'), W_(600)] },
           { w: 'c', n: 'Sofia', cap: 'Elle rouvre son lien, paie 390 € avec Revolut, puis appuie sur « J’ai payé ».',
             acts: [J_("waOn = false; cWho = 'sofia'; oScreen = 'home'; renderClient();"), W_(400), C_('[data-o="pay"]'), C_('#oRev'), W_(400), C_('#oPaid'), W_(600)],
             sync: [{ s: 'l', a: { t: 'set', who: 'sofia', v: { payClaimed: true } } }] },
@@ -2904,22 +2888,24 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
           { w: 'l', cap: 'Julien : 8 jours de silence, 1 séance en 14 jours. Livio ajoute 1 phrase au message prêt, puis ouvre sa fiche.',
             acts: [TOP, O_('n-julien'), L_('.td[data-id="n-julien"] .th small'), L_('.td[data-id="n-julien"] p.muted'), W_(500),
               { t: 'type', sel: '.td[data-id="n-julien"] .nmsg', v: JUL_ADD, add: true }, W_(500), C_('[data-write="julien"]'), W_(500), L_('#mtx'), W_(400)] },
-          { w: 'l', cap: '8 h 37 · Envoyé dans l’appli de Julien. Une notif WhatsApp le prévient : « Livio t’a écrit ».',
+          { w: 'l', cap: '8 h 37 · Envoyé. Après 8 jours, WhatsApp passe d’abord un court message, ≈ 0,03 €. Son mot suit dès que Julien répond.',
             acts: [C_('#msend'), W_(500), L_('#bbs .bub:last-child'), L_('.win'), W_(1200), C_('[data-gotodo="n-julien"]'), W_(500), C_('[data-news="julien"]'), W_(600)],
-            sync: [{ s: 'c', a: J_(`waOn = true; waWho = 'julien'; convos.julien.m.push(${S({ f: 'l', x: JUL_MSG, at: '8 h 37' })}); renderClient(); notifWa('Livio t’a écrit. Ouvre l’appli pour lire.'); ${HIDE}`) }] },
+            sync: [{ s: 'c', a: J_(`waOn = true; waWho = 'julien'; convos.julien.m.push(${S({ f: 'l', x: TPL, at: '8 h 37' })}); renderClient(); ${HIDE}`) }] },
           { w: 'l', cap: 'Karim finit ses 12 semaines dans 27 jours. Avant de proposer la suite, Livio relit son contrat.',
             acts: [TOP, O_('end-karim'), L_('.td[data-id="end-karim"] .th small'), W_(500), C_('[data-contract="karim"]'), W_(400), L_('.ctdoc .kv'), W_(1200)] },
           { w: 'l', cap: '8 h 39 · Il remplace la fin du message par son offre : 12 semaines de plus, objectif muscle-up. Liste finie : 4 sur 4.',
             acts: [C_('.ctm .x'), W_(400), L_('.td[data-id="end-karim"] .nmsg'), J_(`{ const t = document.querySelector('.td[data-id="end-karim"] .nmsg'); t.value = ${S(KARIM_KEEP)}; t.dispatchEvent(new Event('input', { bubbles: true })); }`), W_(300),
               { t: 'type', sel: '.td[data-id="end-karim"] .nmsg', v: KARIM_ADD, add: true }, W_(500), C_('[data-nudge="end-karim"]'), W_(700), L_('.hello b'), W_(600)],
             sync: [{ s: 'c', a: J_(`convos.karim.m.push(${S({ f: 'l', x: KARIM_MSG, at: '8 h 39' })});`) }] },
-          { w: 'c', n: 'Julien', cap: '9 h 25 · Julien touche la notif et lit le mot de Livio dans l’appli. Il répond : il reprend jeudi.',
-            acts: [C_('#nwa'), W_(300), LAST, W_(1200), J_("waAt = '9 h 25';"), { t: 'type', sel: '#waT', v: JUL_R1 }, C_('#waSend'), W_(700),
+          { w: 'c', n: 'Julien', cap: '9 h 25 · Julien répond au court message. Le mot de Livio s’affiche aussitôt, Julien reprend jeudi.',
+            acts: [LAST, W_(900), J_("waAt = '9 h 25';"), { t: 'type', sel: '#waT', v: JUL_R1 }, C_('#waSend'), W_(700),
+              J_(`convos.julien.m.push(${S({ f: 'l', x: JUL_MSG, at: '9 h 25' })}); renderClient();`), LAST, W_(1500),
               J_("waAt = '9 h 27';"), { t: 'type', sel: '#waT', v: JUL_R2 }, C_('#waSend'), W_(600)],
-            // Côté Livio : ses 2 réponses arrivent, la 2e rangée « pour info »
-            sync: [{ s: 'l', a: J_(`{ const c = convos.julien; c.m.forEach((m) => { if (m.at === 'À l’instant') m.at = '8 h 37'; });
-                c.m.push(${S({ f: 'c', x: JUL_R1, at: '9 h 25' })}, ${S({ f: 'c', x: JUL_R2, at: '9 h 27', fyi: 'Reprend jeudi' })}); c.unread = false; byId.julien.sig = null; renderCoach(); }`) }] },
-          { w: 'c', n: 'Karim', cap: '9 h 40 · Notif reçue à 8 h 39 : Karim lit la proposition dans l’appli. Il dit oui et propose jeudi 18 h.',
+            // Côté Livio, même ordre que sur le téléphone : message court, réponse de Julien, mot de Livio parti à ce moment-là, 2e réponse rangée « pour info »
+            sync: [{ s: 'l', a: J_(`{ const c = convos.julien, i = c.m.findIndex((m) => m.wait), w = c.m.splice(i, 1)[0]; w.wait = false; w.at = '9 h 25';
+                c.m.forEach((m) => { if (m.at === 'À l’instant') m.at = '8 h 37'; });
+                c.m.push(${S({ f: 'c', x: JUL_R1, at: '9 h 25' })}, w, ${S({ f: 'c', x: JUL_R2, at: '9 h 27', fyi: 'Reprend jeudi' })}); c.open = '24 h'; c.unread = false; byId.julien.sig = null; renderCoach(); }`) }] },
+          { w: 'c', n: 'Karim', cap: '9 h 40 · Karim lit la proposition reçue à 8 h 39. Il dit oui et propose jeudi 18 h.',
             acts: [J_("waOn = true; waWho = 'karim'; renderClient();"), LAST, W_(1500), J_("waAt = '9 h 40';"), { t: 'type', sel: '#waT', v: KARIM_R }, C_('#waSend'), W_(600)],
             sync: [{ s: 'l', a: J_(`convos.karim.m.forEach((m) => { if (m.at === 'À l’instant') m.at = '8 h 39'; }); convos.karim.m.push(${S({ f: 'c', x: KARIM_R, at: '9 h 40' })}); convos.karim.unread = true;
                 byId.karim.msg = 'Top, jeudi 18 h c’est calé ! Je t’envoie le nouveau contrat avant.'; openId = null; renderCoach(); scrollTo(0, 0);`) }] },
@@ -3041,8 +3027,9 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       ['l', 'Lit et répond depuis l’appli'],
     ];
     const pre = [
-      ['Livio', 'Créer un compte Meta Business', 'Gratuit. Il sert à envoyer les notifications WhatsApp au nom de « Livio Coaching ».'],
-      ['Nous', 'Brancher les notifications WhatsApp', '1 message type validé par Meta : « Livio t’a répondu, ouvre l’appli ». ≈ 0,03 € par notification.'],
+      ['Livio', 'Passer son numéro sur WhatsApp Business', 'Gratuit. Il garde ses conversations.'],
+      ['Livio', 'Créer un compte Meta Business', 'Gratuit. Il sert à brancher WhatsApp à l’appli.'],
+      ['Nous', 'Brancher WhatsApp à l’appli', 'Vérifier que la France permet d’utiliser le même numéro sur le téléphone et dans l’appli.'],
       ['Livio', 'Partager sa playlist YouTube', 'Le lien suffit. Elle remplit la bibliothèque d’exercices.'],
       ['Nous', 'Récupérer et découper la playlist', 'Chaque vidéo devient 1 extrait par exercice, avec ses consignes. ≈ 0,40 € par heure de vidéo, une seule fois.'],
       ['Livio', 'Filmer les exercices clés absents de sa playlist', 'Ceux de ses séances A, B et C. 40 secondes chacun.'],
@@ -3056,7 +3043,7 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     const arrSteps = [
       ['l', 'Livio', 'Fait le closing en visio', 'Fathom prend les notes de l’appel.'],
       ['g', 'ChatGPT', 'Rédige le contrat', 'À partir des notes Fathom et du modèle de Livio.'],
-      ['l', 'Livio', 'Crée la fiche, colle les notes Fathom', 'L’appli pré-remplit la fiche et le questionnaire. Puis 1 seul lien sur WhatsApp, le seul message hors de l’appli : contrat, paiement, questionnaire.'],
+      ['l', 'Livio', 'Crée la fiche, colle les notes Fathom', 'L’appli pré-remplit la fiche et le questionnaire. Puis 1 seul lien sur WhatsApp : contrat, paiement, questionnaire.'],
       ['c', 'Coaché', 'Accepte, paie, répond', '≈ 10 min. Ce qui a été dit à l’appel est déjà rempli : il confirme.'],
       ['l', 'Livio', 'Coche « Payé »', 'Revolut perso : 1 clic. Revolut Business : automatique.'],
       ['a', 'Appli', 'Prépare le résumé et la séance test', 'Avec son matériel, son niveau et ses douleurs.'],
@@ -3066,17 +3053,17 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
     ];
     $('#doc').innerHTML = `<div class="wrap doc">
       <section class="hello"><h1>Comment ça marche.</h1>
-        <p>Un seul outil. Le coaché s’entraîne et écrit dans l’appli, l’appli range, Livio répond. WhatsApp sert seulement aux notifications.</p></section>
+        <p>Un seul outil. Le coaché s’entraîne, l’appli range, Livio répond. WhatsApp reste le fil de discussion.</p></section>
       ${CINE ? '' : `<h2 class="dh">Le coaching en film</h2><p class="swn" style="margin:-4px 0 12px">Les 2 applis tournent pour de vrai, côte à côte. Le côté qui agit s’allume. Mets sur pause quand tu veux.</p>${filmHtml()}`}
       <h2 class="dh">Ce qui est automatique, et ce qui ne l’est pas</h2>
       <p class="swn" style="margin:-4px 0 12px">Comme si l’outil tournait demain. En haut de l’écran, « Automatique ou à la main ? » montre chaque cas dans la maquette.</p>
       <div class="auto4">${[
-        ['a', 'Automatique', ['Chaque message de Livio déclenche une notification WhatsApp chez le coaché', 'Les vocaux passent en texte', 'Une vidéo filmée dans l’appli connaît son exercice et sa séance', 'Les modules de la review sont proposés : 1 par vidéo, plus un bilan', 'Les photos prises dans l’appli se rangent par angle et par date', 'L’appli sait quels modules le coaché a vus']],
-        ['c', 'L’IA propose, Livio vérifie', ['Le tri des messages : question, info, vidéo. 1 clic pour corriger', 'L’exercice d’une vidéo envoyée dans Messages. 1 clic pour confirmer', 'La phrase « À retenir » de chaque module', 'Le pré-remplissage de la fiche depuis les notes Fathom', 'La playlist YouTube découpée en extraits. Validée 1 fois, en 1 à 2 h']],
+        ['a', 'Automatique', ['Les messages, vocaux et vidéos WhatsApp arrivent dans l’appli', 'Les vocaux passent en texte', 'Une vidéo filmée dans l’appli connaît son exercice et sa séance', 'Les modules de la review sont proposés : 1 par vidéo, plus un bilan', 'Les photos prises dans l’appli se rangent par angle et par date', 'L’appli sait quels modules le coaché a vus']],
+        ['c', 'L’IA propose, Livio vérifie', ['Le tri des messages : question, info, vidéo. 1 clic pour corriger', 'L’exercice d’une vidéo reçue sur WhatsApp. 1 clic pour confirmer', 'La phrase « À retenir » de chaque module', 'Le pré-remplissage de la fiche depuis les notes Fathom', 'La playlist YouTube découpée en extraits. Validée 1 fois, en 1 à 2 h']],
         ['m', 'À la main, et c’est voulu', ['Filmer chaque retour avec Loom : c’est son métier', 'Choisir qui relancer, et quand', 'Écrire ses réponses']],
         ['l', 'À la main aujourd’hui, automatisable plus tard', ['Vérifier le paiement Revolut : automatique avec un compte Business', 'Coller les notes Fathom : Fathom peut les envoyer seul, à vérifier', 'Copier pour ChatGPT : ChatGPT lira les fiches directement']],
       ].map(([k, t, L]) => `<div class="card a4 ${k}"><span class="lbl">${t}</span><ul>${L.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>
-      <p class="swn">La règle : une vidéo filmée pendant la séance ne demande rien à Livio. Une vidéo envoyée dans Messages lui coûte 1 clic.</p>
+      <p class="swn">La règle : une vidéo filmée dans l’appli ne demande rien à Livio. Une vidéo envoyée sur WhatsApp lui coûte 1 clic.</p>
       <h2 class="dh">L’arrivée d’un coaché</h2>
       <ol class="arrs">${arrSteps.map(([k, w, t, d], i) => `<li><i>${i + 1}</i><span class="by ${k}">${w}</span><b>${t}</b><p>${d}</p></li>`).join('')}</ol>
       <p class="swn">Dans la fiche du nouveau coaché, une barre montre les 5 étapes : contrat, paiement, questionnaire, séance test, programme. Livio voit seulement la prochaine action.</p>
@@ -3085,19 +3072,19 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
         <div class="sw-h">${Object.entries(LANES).map(([k, t]) => `<span class="${k}">${t}</span>`).join('')}</div>
         <ol>${steps.map(([k, t], i) => `<li class="${k}"><em>${LANES[k]}</em><i>${i + 1}</i><b>${t}</b></li>`).join('')}</ol>
       </div>
-      <p class="swn">Filmée pendant la séance, la vidéo connaît son exercice. Envoyée dans Messages, l’appli propose l’exercice du jour : Livio confirme en 1 clic.</p>
+      <p class="swn">Filmée depuis l’appli, la vidéo connaît son exercice. Reçue sur WhatsApp, l’appli propose l’exercice du jour : Livio confirme en 1 clic.</p>
       <h2 class="dh">Ce qui arrive dans « Aujourd’hui »</h2>
-      <p class="swn" style="margin:-4px 0 12px">Le coaché écrit dans l’appli, onglet Messages : texte, vocal, vidéo. L’appli lit chaque message, transcrit les vocaux et range. Livio décide : rien ne part sans lui.</p>
+      <p class="swn" style="margin:-4px 0 12px">Le coaché écrit sur WhatsApp, comme aujourd’hui. L’appli lit chaque message, transcrit les vocaux et range. Livio décide : rien ne part sans lui.</p>
       <div class="card flowt"><ul>${[
         ['Une séance avec plusieurs vidéos', '1 carte « Review de séance ». Livio répond en modules : 1 idée chacun.'],
         ['Une vidéo filmée dans l’appli', 'Carte « Retour vidéo ». L’exercice, la série et l’historique sont déjà là.'],
-        ['Une vidéo envoyée dans Messages', 'L’appli propose l’exercice de la séance du jour. Livio confirme en 1 clic, puis même carte.'],
+        ['Une vidéo envoyée sur WhatsApp', 'L’appli propose l’exercice de la séance du jour. Livio confirme en 1 clic, puis même carte.'],
         ['Une vidéo et son message', '1 seule carte : la vidéo, avec le message à côté.'],
         ['Une question, en texte ou en vocal', 'Carte « Répondre ». Le vocal est transcrit, la question résumée en 1 ligne.'],
         ['Le ressenti d’après séance', '4 questions en 30 s : plaisir, bons muscles, difficulté, douleur. Livio les voit en haut de chaque module de review.'],
         ['Une douleur, un sommeil court, 7 jours de silence', 'Carte « Prendre des nouvelles », en haut de la liste. Le message est prêt.'],
         ['Un merci, un pouce, « séance faite »', 'Rangé dans « Lu pour toi ». Aucune carte. Livio le lit s’il veut.'],
-        ['Livio répond depuis son téléphone', 'Dans l’appli, sur son téléphone. La carte se ferme toute seule. Le coaché reçoit une notification WhatsApp.'],
+        ['Livio répond depuis son téléphone', 'L’appli voit la réponse. La carte se ferme toute seule.'],
       ].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></div>
       <h2 class="dh">Les reviews de séance : 1 module = 1 idée</h2>
       <div class="vs">
@@ -3129,13 +3116,13 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
       <p class="swn">Le coaché reçoit seulement les messages de Livio. C’est Livio qui choisit qui relancer, et quand.</p>
       <h2 class="dh">ChatGPT reste l’assistant de Livio</h2>
       <div class="vs">
-        <div class="card"><span class="lbl">Aujourd’hui</span><b>Livio glisse tout à la main.</b><p>1 chat par coaché. Chaque vocal, texte et vidéo reçu sur WhatsApp y est déposé un par un.</p></div>
+        <div class="card"><span class="lbl">Aujourd’hui</span><b>Livio glisse tout à la main.</b><p>1 chat par coaché. Chaque vocal, texte et vidéo WhatsApp y est déposé un par un.</p></div>
         <div class="card good"><span class="lbl">Avec l’appli</span><b>Le dossier se remplit tout seul.</b><p>Messages, vocaux transcrits, vidéos par exercice, questionnaire, contrat. « Copier pour ChatGPT » donne ce qui est nouveau, en 1 geste. Plus tard, ChatGPT lira le dossier directement : abonnement à vérifier.</p></div>
       </div>
-      <h2 class="dh">Une seule messagerie : l’appli</h2>
+      <h2 class="dh">Les vidéos envoyées sur WhatsApp</h2>
       <div class="vs">
-        <div class="card"><span class="lbl">Aujourd’hui</span><b>Tout passe par WhatsApp.</b><p>Messages, vocaux, vidéos et photos dans le même fil. Livio télécharge chaque vidéo et la range à la main.</p></div>
-        <div class="card good"><span class="lbl">Avec l’appli</span><b>Tout arrive dans l’appli, déjà rangé.</b><p>Le coaché écrit, envoie ses vocaux et ses vidéos dans l’onglet Messages. WhatsApp sert seulement à le prévenir : « Livio t’a répondu, ouvre l’appli ». 1 seule exception : le lien d’arrivée, juste après le closing.</p></div>
+        <div class="card"><span class="lbl">Dès aujourd’hui</span><b>1 fichier au lieu de 20 téléchargements.</b><p>Sur le téléphone, dans la discussion : « Exporter la discussion », avec les médias. Toutes les vidéos arrivent d’un coup. À tester sur son téléphone.</p></div>
+        <div class="card good"><span class="lbl">Avec l’appli</span><b>Les vidéos arrivent rangées.</b><p>En fin de séance, « Ajouter mes vidéos » : le coaché choisit l’exercice de chacune. Celles envoyées sur WhatsApp : l’appli devine l’exercice, Livio confirme en 1 clic.</p></div>
       </div>
       <h2 class="dh">Ce que ça coûte</h2>
       <div class="card cost"><span class="lbl">5 coachés · par mois</span>
@@ -3143,11 +3130,11 @@ Prochaines étapes : Livio envoie le contrat, le lien de paiement et le question
           ['L’appli', 'Les pages que Livio et les coachés ouvrent', '0 €'],
           ['La base de données', 'Comptes, programmes, messages, photos', '0 à 20 €'],
           ['Les vidéos', 'Stockage et lecture, en Europe', '≈ 5 €'],
-          ['Les notifications WhatsApp', '≈ 0,03 € chacune, environ 100 par mois', '≈ 3 €'],
+          ['WhatsApp', 'Messages reçus et réponses sous 24 h : gratuits', '≈ 0 €'],
           ['La lecture des notes Fathom', 'Par une IA, quelques centimes par closing', '≈ 0 €'],
           ['Les vocaux en texte et le tri des messages', 'Environ 3 h de vocaux et 600 messages par mois', '≈ 2 €'],
         ].map(([t, d, p]) => `<li><span><b>${t}</b><small>${d}</small></span><em>${p}</em></li>`).join('')}
-          <li class="tot"><span><b>Total</b><small>Soit 2 à 6 € par coaché</small></span><em>9 à 29 €</em></li></ul>
+          <li class="tot"><span><b>Total</b><small>Soit 1 à 5 € par coaché</small></span><em>6 à 26 €</em></li></ul>
         <p class="muted sm">À 50 coachés : environ 85 € par mois. Le prix monte avec les vidéos, le reste bouge peu.</p></div>
       <h2 class="dh">Pour lancer l’outil</h2>
       <ul class="pre">${pre.map(([w, t, d]) => `<li><span class="by ${w === 'Livio' ? 'l' : 'n'}">${w}</span><b>${t}</b><p>${d}</p></li>`).join('')}</ul>
