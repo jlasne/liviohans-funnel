@@ -1,4 +1,4 @@
-// Page /lettre : enregistre une visite ou une inscription dans la base Convex.
+// Page /lettre : enregistre une visite, une inscription (numéro WhatsApp) ou un clic « Rejoindre » dans la base Convex.
 // Variable attendue dans Vercel : CONVEX_DEPLOY_KEY (l'adresse de la base en est déduite),
 // ou CONVEX_URL (ex. https://xxx.convex.cloud).
 const convexUrl = () => {
@@ -15,13 +15,13 @@ export default async function handler(req, res) {
   if (!url) return res.status(503).json({ error: 'no convex url' });
   const b = req.body || {};
   let path, args;
-  if (b.type === 'view') {
-    path = 'subscribers:view';
+  if (b.type === 'view' || b.type === 'join') {
+    path = b.type === 'view' ? 'subscribers:view' : 'subscribers:join';
     args = { variant: str(b.variant, 4) || '', source: str(b.source, 40) };
   } else {
-    if (typeof b.email !== 'string' || b.email.length > 120) return res.status(400).json({ error: 'bad email' });
+    if (typeof b.phone !== 'string' || !/^\+[1-9]\d{7,14}$/.test(b.phone)) return res.status(400).json({ error: 'bad phone' });
     path = 'subscribers:add';
-    args = { email: b.email, variant: str(b.variant, 4), source: str(b.source, 40), test: b.test === true ? true : undefined };
+    args = { phone: b.phone, variant: str(b.variant, 4), source: str(b.source, 40), test: b.test === true ? true : undefined };
   }
   try {
     const r = await fetch(url + '/api/mutation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path, format: 'json', args }) });
