@@ -1,7 +1,7 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 
-const VARIANTS = ["c", "f", "i"];
+const VARIANTS = ["a", "b"];
 const clean = (s: string | undefined, max: number) => (s || "").slice(0, max);
 const PHONE = /^\+[1-9]\d{7,14}$/;
 

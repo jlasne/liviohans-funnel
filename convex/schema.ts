@@ -7,7 +7,7 @@ export default defineSchema({
   subscribers: defineTable({
     phone: v.optional(v.string()), // format international, ex. +33612345678
     email: v.optional(v.string()), // plus tard, via l'application
-    variant: v.optional(v.string()), // c | f | i : version de la page vue à l'inscription
+    variant: v.optional(v.string()), // a | b : version de la page vue à l'inscription
     source: v.string(), // ex. "lien-bio"
     test: v.optional(v.boolean()), // inscription faite depuis une version forcée (?v=)
     createdAt: v.number(),

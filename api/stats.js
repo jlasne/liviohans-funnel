@@ -1,4 +1,4 @@
-// Page /lettre/resultats : chiffres du test A/B/C (visites, inscrits, taux, clics « Rejoindre »).
+// Page /lettre/resultats : chiffres du test A/B (visites, inscrits, taux, clics « Rejoindre »).
 // Aucun numéro de téléphone ne passe ici, seulement des totaux par version.
 const convexUrl = () => {
   const u = (process.env.CONVEX_URL || '').trim();

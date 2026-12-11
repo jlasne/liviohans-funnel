@@ -24,7 +24,7 @@ h1 em{color:var(--accent)}
 .verdict span{display:block;margin-top:6px;color:rgba(243,240,234,.72);font-size:14px}
 .bar{height:6px;border-radius:3px;background:rgba(243,240,234,.18);margin-top:14px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--lime);border-radius:3px;transition:width .6s}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 @media (max-width:560px){.grid{grid-template-columns:1fr}}
 .c{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px}
 .c.lead{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
@@ -56,7 +56,7 @@ dt{color:var(--muted)}dd{text-align:right;font-variant-numeric:tabular-nums;font
 </main>
 <script>
 {
-const NAMES = { c: ['C', 'Dimanche 8:00'], f: ['F', 'La story'], i: ['I', 'Les 3 vidéos'] };
+const NAMES = { a: ['A', 'Le mot'], b: ['B', 'La vidéo'] };
 const GOAL = 300; // visites par version avant de conclure
 const out = document.getElementById('out'), sub = document.getElementById('sub');
 const demo = new URLSearchParams(location.search).has('demo');
@@ -114,7 +114,7 @@ const fail = (txt) => {
 };
 
 const load = async () => {
-  if (demo) return render({ c: { views: 214, signups: 19, joins: 14 }, f: { views: 209, signups: 27, joins: 22 }, i: { views: 221, signups: 15, joins: 11 } }, Date.now());
+  if (demo) return render({ a: { views: 214, signups: 19, joins: 14 }, b: { views: 209, signups: 27, joins: 22 } }, Date.now());
   try {
     const r = await fetch('/api/stats', { cache: 'no-store' });
     if (r.status === 503) return fail('La base Convex n’est pas encore branchée.');
