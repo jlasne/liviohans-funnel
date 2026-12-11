@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F3F0EA">
+<title>Résultats du test, lettre de Livio</title>
+<style>
+/* Résultats du test A/B/C de la page /lettre. Se met à jour toutes les 30 secondes.
+   ?demo affiche des chiffres fictifs pour voir la mise en page. */
+@font-face{font-family:"Instrument";src:url(/livio/fonts/instrument.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument";src:url(/livio/fonts/instrument-italic.woff2) format("woff2");font-style:italic;font-display:swap}
+@font-face{font-family:"Bricolage";src:url(/livio/fonts/bricolage.woff2) format("woff2");font-weight:400 600;font-display:swap}
+:root{--bg:#F3F0EA;--card:#FBFAF7;--ink:#2E2C28;--muted:#8C867D;--line:#E4DFD6;--accent:#6B7A63;--deep:#2E3B2C;--lime:#D9E7C2;--serif:"Instrument",Georgia,serif;--sans:"Bricolage",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;padding:calc(env(safe-area-inset-top) + 28px) 18px calc(env(safe-area-inset-bottom) + 32px)}
+main{max-width:720px;margin:0 auto}
+h1{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.05}
+h1 em{color:var(--accent)}
+.sub{color:var(--muted);margin-top:6px;font-size:14px}
+.verdict{margin-top:22px;background:var(--deep);color:#F3F0EA;border-radius:18px;padding:18px 20px}
+.verdict b{display:block;font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.15}
+.verdict span{display:block;margin-top:6px;color:rgba(243,240,234,.72);font-size:14px}
+.bar{height:6px;border-radius:3px;background:rgba(243,240,234,.18);margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lime);border-radius:3px;transition:width .6s}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+.c{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px}
+.c.lead{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.c h2{font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.c h2 small{font-weight:400;color:var(--muted)}
+.tag{font-size:11.5px;font-weight:600;background:var(--lime);color:var(--deep);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.rate{font-family:var(--serif);font-size:46px;line-height:1;margin-top:12px;font-variant-numeric:tabular-nums}
+.rate small{font-family:var(--sans);font-size:13px;color:var(--muted);margin-left:4px}
+.meter{height:5px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .6s}
+dl{display:grid;grid-template-columns:1fr auto;row-gap:6px;margin-top:14px;font-size:14px}
+dt{color:var(--muted)}dd{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.foot{margin-top:18px;color:var(--muted);font-size:13px;line-height:1.5}
+.foot p+p{margin-top:6px}
+.err{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.err b{display:block;font-weight:600}
+.err span{display:block;color:var(--muted);margin-top:4px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Test de la page <em>lien en bio</em></h1>
+  <p class="sub" id="sub">Chargement…</p>
+  <div id="out"></div>
+  <div class="foot">
+    <p><b>Inscription</b> : numéro WhatsApp laissé. <b>Rejoindre</b> : clic sur « Rejoindre la communauté » juste après.</p>
+    <p>Tes visites de test (liens avec ?v=) ne comptent pas. Les numéros se consultent et s’exportent dans Convex.</p>
+  </div>
+</main>
+<script>
+{
+const NAMES = { c: ['C', 'Dimanche 8:00'], f: ['F', 'La story'], i: ['I', 'Les 3 vidéos'] };
+const GOAL = 300; // visites par version avant de conclure
+const out = document.getElementById('out'), sub = document.getElementById('sub');
+const demo = new URLSearchParams(location.search).has('demo');
+const pct = (x) => (Math.round(x * 10) / 10).toLocaleString('fr-FR') + ' %';
+const n = (x) => x.toLocaleString('fr-FR');
+
+// Écart entre le 1er et le 2e : test de deux proportions. |z| > 1,96 = écart fiable à 95 %.
+const z = (a, b) => {
+  const p1 = a.signups / a.views, p2 = b.signups / b.views, p = (a.signups + b.signups) / (a.views + b.views);
+  const se = Math.sqrt(p * (1 - p) * (1 / a.views + 1 / b.views));
+  return se ? (p1 - p2) / se : 0;
+};
+
+const render = (stats, at) => {
+  const rows = Object.keys(NAMES).map((k) => ({ k, ...(stats[k] || { views: 0, signups: 0, rate: 0, joins: 0 }) }));
+  rows.forEach((r) => { r.rate = r.views ? (r.signups / r.views) * 100 : 0; });
+  const sorted = [...rows].sort((a, b) => b.rate - a.rate);
+  const [first, second] = sorted;
+  const minViews = Math.min(...rows.map((r) => r.views));
+  const total = rows.reduce((s, r) => s + r.views, 0);
+  const progress = Math.min(1, minViews / GOAL);
+  let head, line;
+  if (!total) { head = 'Pas encore de visite.'; line = 'Les chiffres apparaissent dès la première visite sur /lettre.'; }
+  else if (minViews < GOAL) {
+    head = first.signups ? `${NAMES[first.k][1]} mène pour l’instant.` : 'Pas encore d’inscription.';
+    line = `Trop tôt pour conclure : ${n(minViews)} visites sur ${GOAL} pour la version la moins vue.`;
+  } else if (Math.abs(z(first, second)) > 1.96) {
+    head = `${NAMES[first.k][1]} gagne.`;
+    line = `Écart fiable avec ${NAMES[second.k][1]} (${pct(first.rate)} contre ${pct(second.rate)}). Tu peux passer cette version à 100 %.`;
+  } else {
+    head = 'Égalité pour l’instant.';
+    line = `${pct(first.rate)} contre ${pct(second.rate)} : l’écart reste dans le hasard. On laisse tourner.`;
+  }
+  const max = Math.max(1, ...rows.map((r) => r.rate));
+  out.innerHTML = `
+    <div class="verdict"><b>${head}</b><span>${line}</span><div class="bar"><i style="width:${progress * 100}%"></i></div></div>
+    <div class="grid">${rows.map((r) => `
+      <section class="c${r === first && r.signups ? ' lead' : ''}">
+        <h2><span>${NAMES[r.k][0]}. ${NAMES[r.k][1]}</span>${r === first && r.signups ? '<span class="tag">En tête</span>' : ''}</h2>
+        <p class="rate">${pct(r.rate)}<small>inscrits</small></p>
+        <div class="meter"><i style="width:${(r.rate / max) * 100}%"></i></div>
+        <dl>
+          <dt>Visites</dt><dd>${n(r.views)}</dd>
+          <dt>Inscriptions</dt><dd>${n(r.signups)}</dd>
+          <dt>Rejoindre</dt><dd>${n(r.joins || 0)}${r.signups ? ` <small style="color:var(--muted);font-weight:400">(${pct(((r.joins || 0) / r.signups) * 100)})</small>` : ''}</dd>
+        </dl>
+      </section>`).join('')}
+    </div>`;
+  sub.textContent = `${n(total)} visites au total. Mis à jour à ${new Date(at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}${demo ? ' (chiffres fictifs)' : ''}.`;
+};
+
+const fail = (txt) => {
+  sub.textContent = '';
+  out.innerHTML = `<div class="err"><b>Résultats indisponibles.</b><span>${txt}</span></div>`;
+};
+
+const load = async () => {
+  if (demo) return render({ c: { views: 214, signups: 19, joins: 14 }, f: { views: 209, signups: 27, joins: 22 }, i: { views: 221, signups: 15, joins: 11 } }, Date.now());
+  try {
+    const r = await fetch('/api/stats', { cache: 'no-store' });
+    if (r.status === 503) return fail('La base Convex n’est pas encore branchée.');
+    const d = await r.json();
+    if (!d.ok) throw new Error();
+    render(d.stats, d.at);
+  } catch { fail('Petit souci de connexion. La page réessaie dans 30 secondes.'); }
+};
+load();
+setInterval(load, 30000);
+}
+</script>
+</body>
+</html>

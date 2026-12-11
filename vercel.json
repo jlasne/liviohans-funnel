@@ -38,6 +38,10 @@
     {
       "source": "/lettre",
       "destination": "/lettre/index.html"
+    },
+    {
+      "source": "/lettre/resultats",
+      "destination": "/lettre/resultats/index.html"
     }
   ]
 }
