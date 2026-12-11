@@ -12,14 +12,14 @@
 <style>
 /* Test A/B de la page lien en bio. Une version par visiteur, sur un seul écran.
    A = le mot de Livio (texte seul, comme une note écrite par lui). B = Livio raconte son histoire en vidéo.
-   Pistes à l'étude, visibles seulement avec ?v= : C = un vocal de Livio, D = une photo et une phrase, E = ses 3 erreurs, F = le plus brut : une phrase et le champ. */
+   Pistes à l'étude, visibles seulement avec ?v= : C = un vocal de Livio, D = une photo et une phrase, F = le plus brut : une phrase et le champ. */
 :root{--paper:#FAF8F4;--ink:#22211E;--muted:#8A857C;--line:#E3DED5;--green:#2F3A2B;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);--ease:cubic-bezier(.22,.8,.24,1)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--paper);color:var(--ink);font:17px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 p{text-wrap:pretty}
 .v{display:none;height:100%}
-body[data-v=a] .v-a,body[data-v=b] .v-b,body[data-v=c] .v-c,body[data-v=d] .v-d,body[data-v=e] .v-e,body[data-v=f] .v-f{display:block}
+body[data-v=a] .v-a,body[data-v=b] .v-b,body[data-v=c] .v-c,body[data-v=d] .v-d,body[data-v=f] .v-f{display:block}
 body[data-v=b],body[data-v=d]{background:#111}
 .screen{position:relative;max-width:480px;height:100svh;margin:0 auto;overflow:hidden}
 
@@ -63,13 +63,13 @@ body[data-v=b],body[data-v=d]{background:#111}
 .v-b .prog{position:absolute;left:16px;right:16px;top:calc(var(--st) + 6px);height:2.5px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden;z-index:2}
 .v-b .prog i{display:block;height:100%;width:0;background:#fff}
 
-/* ---------- Pages texte (A, C, E) : même cadre ---------- */
-.v-c .in,.v-e .in{height:100%;display:flex;flex-direction:column;padding:calc(var(--st) + 28px) 24px calc(var(--sb) + 22px)}
-.v-c .who,.v-e .who{display:flex;align-items:center;gap:11px}
-.v-c .who img,.v-e .who img{width:44px;height:44px;border-radius:50%;object-fit:cover}
-.v-c .who b,.v-e .who b{display:block;font-weight:600;font-size:16px;line-height:1.2}
-.v-c .who span,.v-e .who span{color:var(--muted);font-size:14px}
-.v-c .mid,.v-e .mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 0}
+/* ---------- Page texte C : même cadre que A ---------- */
+.v-c .in{height:100%;display:flex;flex-direction:column;padding:calc(var(--st) + 28px) 24px calc(var(--sb) + 22px)}
+.v-c .whodisplay:flex;align-items:center;gap:11px}
+.v-c .who img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.v-c .who b{display:block;font-weight:600;font-size:16px;line-height:1.2}
+.v-c .who span{color:var(--muted);font-size:14px}
+.v-c .mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 0}
 
 /* ---------- C : le vocal ---------- */
 .v-c .mid p{font-size:17px}
@@ -93,14 +93,7 @@ body[data-v=b],body[data-v=d]{background:#111}
 .v-d .fine{color:rgba(255,255,255,.75)}
 .v-d .name{position:absolute;left:0;right:0;top:0;padding:calc(var(--st) + 16px) 18px 30px;color:#fff;font-weight:600;font-size:15px;background:linear-gradient(rgba(0,0,0,.3),transparent)}
 
-/* ---------- E : les 3 erreurs ---------- */
-.v-e .mid h1{font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
-.v-e ol{list-style:none;margin-top:16px;counter-reset:n}
-.v-e li{counter-increment:n;display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
-.v-e li:last-child{border-bottom:1px solid var(--line)}
-.v-e li::before{content:counter(n);flex:none;width:22px;color:var(--muted);font-variant-numeric:tabular-nums}
-.v-e .after{margin-top:16px}
-@media (max-height:600px){.v-c .in,.v-e .in{padding-top:calc(var(--st) + 18px)}.v-e li{padding:8px 0;font-size:15.5px}.v-e .mid h1{font-size:20px}.v-c .mid p{font-size:15.5px}.voice{margin:14px 0 4px}.v-d .big{font-size:21px}}
+@media (max-height:600px){.v-c .in{padding-top:calc(var(--st) + 18px)}.v-c .mid p{font-size:15.5px}.voice{margin:14px 0 4px}.v-d .big{font-size:21px}}
 
 /* ---------- F : le plus brut ---------- */
 .v-f .in{height:100%;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--st) + 24px) 24px calc(var(--sb) + 24px)}
@@ -192,25 +185,6 @@ body[data-v=b],body[data-v=d]{background:#111}
   </div>
 </section>
 
-<!-- E : les 3 erreurs -->
-<section class="v v-e" aria-label="Les 3 erreurs de Livio">
-  <div class="screen"><div class="in">
-    <div class="who"><img src="/livio/img/livio.jpg" alt=""><div><b>Livio Hans</b><span>@liviohans</span></div></div>
-    <div class="mid">
-      <h1>15 ans d’entraînement. 3 erreurs qui m’ont coûté des années.</h1>
-      <ol>
-        <li>M’entraîner 6 fois par semaine, comme un bodybuilder.</li>
-        <li>Faire du cardio à outrance pour être plus sec.</li>
-        <li>Enchaîner les diètes restrictives, puis tout lâcher en une semaine.</li>
-      </ol>
-      <p class="after">Aujourd’hui : 3 séances, zéro calorie comptée. Chaque dimanche, je te raconte ma semaine sur WhatsApp.</p>
-    </div>
-    <form class="f" novalidate><input type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro" maxlength="24" enterkeyhint="go" aria-label="Ton numéro WhatsApp"><button class="go" type="submit">Rejoindre</button></form>
-      <p class="hint" hidden></p>
-      <p class="fine">Ton numéro sert uniquement à la communauté. Tu pars quand tu veux.</p>
-  </div></div>
-</section>
-
 <!-- F : le plus brut -->
 <section class="v v-f" aria-label="Rejoins ma communauté">
   <div class="screen"><div class="in">
@@ -238,7 +212,7 @@ body[data-v=b],body[data-v=d]{background:#111}
   /* ---------- Choix de la version ---------- */
   // Chaque visiteur tombe au hasard sur A ou B et garde sa version. ?v=a ou #b force une version (visite de test, non comptée).
   const VARIANTS = ['a', 'b']; // versions tirées au sort
-  const PREVIEW = ['c', 'd', 'e', 'f']; // pistes à l'étude, seulement avec ?v=
+  const PREVIEW = ['c', 'd', 'f']; // pistes à l'étude, seulement avec ?v=
   const qs = new URLSearchParams(location.search);
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, x) => { try { localStorage.setItem(k, x); } catch {} } };
   const forced = (qs.get('v') || location.hash.slice(1)).toLowerCase();
