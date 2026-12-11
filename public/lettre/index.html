@@ -12,8 +12,7 @@
 <style>
 /* Test A/B de la page lien en bio. Une version par visiteur, sur un seul écran.
    A = le mot de Livio (texte seul, comme une note écrite par lui). B = Livio raconte son histoire en vidéo. */
-@font-face{font-family:"Instrument";src:url(/livio/fonts/instrument-italic.woff2) format("woff2");font-style:italic;font-display:swap}
-:root{--paper:#FAF8F4;--ink:#22211E;--muted:#8A857C;--line:#E3DED5;--green:#2F3A2B;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;--hand:"Instrument",Georgia,serif;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);--ease:cubic-bezier(.22,.8,.24,1)}
+:root{--paper:#FAF8F4;--ink:#22211E;--muted:#8A857C;--line:#E3DED5;--green:#2F3A2B;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);--ease:cubic-bezier(.22,.8,.24,1)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--paper);color:var(--ink);font:17px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
@@ -43,8 +42,8 @@ body[data-v=b]{background:#111}
 .v-a .who span{color:var(--muted);font-size:14px}
 .v-a .txt{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 0}
 .v-a .txt p+p{margin-top:14px}
-.v-a .sig{font-family:var(--hand);font-style:italic;font-size:38px;line-height:1;margin-top:18px;color:var(--ink)}
-@media (max-height:600px){.v-a .in{padding-top:calc(var(--st) + 18px)}.v-a .txt{font-size:15.5px}.v-a .txt p+p{margin-top:9px}.v-a .sig{font-size:32px;margin-top:10px}}
+.v-a .sig{margin-top:18px;font-weight:600}
+@media (max-height:600px){.v-a .in{padding-top:calc(var(--st) + 18px)}.v-a .txt{font-size:15.5px}.v-a .txt p+p{margin-top:9px}.v-a .sig{margin-top:10px}}
 
 /* ---------- B : la vidéo ---------- */
 .v-b video,.v-b .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
