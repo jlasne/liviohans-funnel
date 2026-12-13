@@ -36,24 +36,20 @@
       "destination": "/map/index.html"
     },
     {
-      "source": "/coaching",
-      "destination": "/coaching/index.html"
-    },
-    {
-      "source": "/app",
-      "destination": "/coaching/index.html"
-    },
-    {
-      "source": "/app/",
-      "destination": "/coaching/index.html"
-    },
-    {
       "source": "/livio",
       "destination": "/livio/index.html"
     },
     {
       "source": "/resultats",
       "destination": "/lettre/resultats/index.html"
+    },
+    {
+      "source": "/coaching",
+      "destination": "/coaching/index.html"
+    },
+    {
+      "source": "/coaching/:path*",
+      "destination": "/coaching/index.html"
     }
   ],
   "redirects": [
@@ -70,6 +66,16 @@
     {
       "source": "/lettre/resultats",
       "destination": "/resultats",
+      "permanent": false
+    },
+    {
+      "source": "/app",
+      "destination": "/coaching",
+      "permanent": false
+    },
+    {
+      "source": "/app/",
+      "destination": "/coaching",
       "permanent": false
     }
   ]
