@@ -50,6 +50,14 @@
     {
       "source": "/coaching/:path*",
       "destination": "/coaching/index.html"
+    },
+    {
+      "source": "/coaching-demo",
+      "destination": "/coaching-demo/index.html"
+    },
+    {
+      "source": "/coaching-demo/:path*",
+      "destination": "/coaching-demo/index.html"
     }
   ],
   "redirects": [
