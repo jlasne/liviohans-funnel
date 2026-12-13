@@ -29,7 +29,7 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "/livio/index.html"
+      "destination": "/lettre/index.html"
     },
     {
       "source": "/map",
@@ -54,6 +54,10 @@
     {
       "source": "/lettre/resultats",
       "destination": "/lettre/resultats/index.html"
+    },
+    {
+      "source": "/livio",
+      "destination": "/livio/index.html"
     }
   ]
 }
