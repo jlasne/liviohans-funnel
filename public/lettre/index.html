@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FAF8F4">
-<title>La lettre de Livio</title>
-<meta name="description" content="Chaque dimanche, Livio raconte sa semaine sur WhatsApp : ce qui a marché, ce qui a coincé, ce qu'il en retient.">
-<meta property="og:title" content="La lettre de Livio">
-<meta property="og:description" content="Chaque dimanche, Livio raconte sa semaine sur WhatsApp : ce qui a marché, ce qui a coincé, ce qu'il en retient.">
-<meta property="og:image" content="https://www.liviohans.com/lettre/media/histoire.jpg">
+<title>Livio Hans, la communauté</title>
+<meta name="description" content="La philosophie de Livio sur l'entraînement, l'alimentation, la récupération et le bien-être, partagée sur WhatsApp.">
+<meta property="og:title" content="Livio Hans, la communauté">
+<meta property="og:description" content="La philosophie de Livio sur l'entraînement, l'alimentation, la récupération et le bien-être, partagée sur WhatsApp.">
+<meta property="og:image" content="https://www.liviohans.com/livio/img/livio.jpg">
 <style>
-/* Test A/B de la page lien en bio. Une version par visiteur, sur un seul écran.
-   A = le mot de Livio (texte seul, comme une note écrite par lui). B = Livio raconte son histoire en vidéo. */
+/* Page lien en bio : le mot de Livio, puis le numéro pour rejoindre la communauté WhatsApp.
+   A = le mot de Livio (texte seul, comme une note écrite par lui). */
 :root{--paper:#FAF8F4;--ink:#22211E;--muted:#8A857C;--line:#E3DED5;--green:#2F3A2B;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);--ease:cubic-bezier(.22,.8,.24,1)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--paper);color:var(--ink);font:17px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 p{text-wrap:pretty}
 .v{display:none;height:100%}
-body[data-v=a] .v-a,body[data-v=b] .v-b{display:block}
+body[data-v=a] .v-a{display:block}
 body[data-v=b]{background:#111}
 .screen{position:relative;max-width:480px;height:100svh;margin:0 auto;overflow:hidden}
 
@@ -40,27 +40,11 @@ body[data-v=b]{background:#111}
 .v-a .who img{width:44px;height:44px;border-radius:50%;object-fit:cover}
 .v-a .who b{display:block;font-weight:600;font-size:16px;line-height:1.2}
 .v-a .who span{color:var(--muted);font-size:14px}
-.v-a .txt{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 0}
-.v-a .txt p+p{margin-top:14px}
+.v-a .tw{flex:1;min-height:0;position:relative;display:flex;margin-bottom:8px}.v-a .txt{flex:1;min-height:0;scrollbar-width:none;overflow-y:auto;padding:16px 0;font-size:16px;line-height:1.45}.v-a .txt>:first-child{margin-top:auto}.v-a .txt>:last-child{margin-bottom:auto}.v-a .txt{display:flex;flex-direction:column}
+.v-a .txt p+p{margin-top:11px}.v-a .txt{-webkit-mask-image:linear-gradient(#000 calc(100% - 64px),transparent);mask-image:linear-gradient(#000 calc(100% - 64px),transparent);padding-bottom:12px}
+.v-a .txt::-webkit-scrollbar{display:none}.v-a .more{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:32px;height:24px;border:none;background:none;color:var(--muted);cursor:pointer;transition:opacity .3s;animation:nudge 2.4s ease-in-out infinite}.v-a .more svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.v-a .more.gone{opacity:0;pointer-events:none}@keyframes nudge{0%,100%{translate:0 0}50%{translate:0 3px}}
 .v-a .sig{margin-top:18px;font-weight:600}
 @media (max-height:600px){.v-a .in{padding-top:calc(var(--st) + 18px)}.v-a .txt{font-size:15.5px}.v-a .txt p+p{margin-top:9px}.v-a .sig{margin-top:10px}}
-
-/* ---------- B : la vidéo ---------- */
-.v-b video,.v-b .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.v-b .top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:calc(var(--st) + 14px) 16px 30px;background:linear-gradient(rgba(0,0,0,.35),transparent);color:#fff}
-.v-b .who{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px}
-.v-b .who img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.8)}
-.v-b .snd{display:flex;align-items:center;gap:7px;border:none;border-radius:99px;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:14px;font-weight:500;padding:8px 13px;cursor:pointer}
-.v-b .snd svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.v-b .snd .on{display:none}
-.v-b .snd.on .on{display:block}.v-b .snd.on .off{display:none}
-.v-b .bot{position:absolute;left:0;right:0;bottom:0;padding:44px 16px calc(var(--sb) + 18px);background:linear-gradient(transparent,rgba(0,0,0,.55) 30%,rgba(0,0,0,.78));color:#fff}
-.v-b .bot .line{font-size:17px;font-weight:600;line-height:1.3;margin-bottom:12px;text-shadow:0 1px 8px rgba(0,0,0,.35)}
-.v-b .f{border-color:transparent}
-.v-b .hint{color:#FFD2BF}
-.v-b .fine{color:rgba(255,255,255,.75)}
-.v-b .prog{position:absolute;left:16px;right:16px;top:calc(var(--st) + 6px);height:2.5px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden;z-index:2}
-.v-b .prog i{display:block;height:100%;width:0;background:#fff}
 
 /* ---------- Confirmation (commune) ---------- */
 .done{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(20,20,18,.4)}
@@ -83,38 +67,22 @@ body[data-v=b]{background:#111}
 <section class="v v-a" aria-label="Le mot de Livio">
   <div class="screen"><div class="in">
     <div class="who"><img src="/livio/img/livio.jpg" alt=""><div><b>Livio Hans</b><span>@liviohans</span></div></div>
-    <div class="txt">
-      <p>Salut, moi c’est Livio.</p>
-      <p>Depuis mes 15 ans, je veux être sec et musclé.</p>
-      <p>J’ai tout essayé : 6 séances par semaine, le cardio à outrance, des diètes que je lâchais au bout de 7 jours.</p>
-      <p>J’ai eu le physique. Et j’étais cramé.</p>
-      <p>Aujourd’hui : 3 séances, zéro calorie comptée, et je kiffe.</p>
-      <p>Ici, je partage ce que j’ai appris. Sans bullshit. Si ça t’évite 15 ans d’erreurs, j’en serai ravi.</p>
+    <div class="tw"><div class="txt">
+      <p>Ça fait plus de 15 ans que je rêve d’être sec et musclé.</p>
+      <p>J’ai commencé par des pompes et tractions dans ma chambre, puis salle de muscu pour au final faire de la calisthénie car plus fun et plus complet.</p>
+      <p>Il y a un an, j’ai enfin atteint le physique que je voulais. Ça a tenu deux semaines.</p>
+      <p>Entraînements 6 fois par semaine, interdiction de manger du sucre, un repas par jour… Ça prenait toute la place dans ma vie.</p>
+      <p>Pour au final m’écrouler, manger tout ce que je m’interdisais dans des quantités déraisonnables et remettre ma vie en question.</p>
+      <p>Aujourd’hui, j’ai toujours envie d’un bon physique. Mais je veux que ça soit la conséquence d’un lifestyle, d’un entraînement et d’une manière de m’alimenter que je kiffe.</p>
+      <p>Si c’était fun, ça serait comment ? Si c’était simple et efficace, ça serait comment ?</p>
+      <p>L’idée c’est que je te partage ma philosophie autour du sport : entraînement, alimentation, récupération, bien-être.</p>
+      <p>Pour construire un physique qui te plaît, sans passer ta vie à la salle, et prendre plaisir à t’entraîner.</p>
       <p class="sig">Livio</p>
-    </div>
+    </div><button class="more" type="button" aria-label="Lire la suite"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>
     <form class="f" novalidate><input type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro" maxlength="24" enterkeyhint="go" aria-label="Ton numéro WhatsApp"><button class="go" type="submit">Rejoindre</button></form>
     <p class="hint" hidden></p>
     <p class="fine">Uniquement pour la communauté.</p>
   </div></div>
-</section>
-
-<!-- B : Livio raconte son histoire en vidéo -->
-<section class="v v-b" aria-label="Livio en vidéo">
-  <div class="screen">
-    <img class="poster" src="/lettre/media/histoire.jpg" alt="">
-    <video muted loop playsinline preload="none" poster="/lettre/media/histoire.jpg" data-src="/lettre/media/histoire.mp4"></video>
-    <div class="prog"><i id="bBar"></i></div>
-    <div class="top">
-      <div class="who"><img src="/livio/img/livio.jpg" alt="">liviohans</div>
-      <button class="snd" type="button" aria-label="Activer le son"><svg class="off" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6m0-6-5 6"/></svg><svg class="on" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></svg><span>Le son</span></button>
-    </div>
-    <div class="bot">
-      <p class="line">Ce que 15 ans d’erreurs m’ont appris, partagé chaque semaine sur WhatsApp.</p>
-      <form class="f" novalidate><input type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro" maxlength="24" enterkeyhint="go" aria-label="Ton numéro WhatsApp"><button class="go" type="submit">Rejoindre</button></form>
-      <p class="hint" hidden></p>
-      <p class="fine">Uniquement pour la communauté.</p>
-    </div>
-  </div>
 </section>
 
 <div class="done" id="done" role="dialog" aria-modal="true" aria-labelledby="doneT">
@@ -131,8 +99,8 @@ body[data-v=b]{background:#111}
 <script>
 {
   /* ---------- Choix de la version ---------- */
-  // Chaque visiteur tombe au hasard sur A ou B et garde sa version. ?v=a ou #b force une version (visite de test, non comptée).
-  const VARIANTS = ['a', 'b'];
+  // Une seule version (A). ?v=a ou #a marque une visite de test, non comptée.
+  const VARIANTS = ['a'];
   const qs = new URLSearchParams(location.search);
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, x) => { try { localStorage.setItem(k, x); } catch {} } };
   const forced = (qs.get('v') || location.hash.slice(1)).toLowerCase();
@@ -145,21 +113,6 @@ body[data-v=b]{background:#111}
   const send = (body) => fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true });
   if (!test && !store.get('lettre_seen2')) { store.set('lettre_seen2', '1'); send({ type: 'view', variant: v, source }).catch(() => {}); }
 
-  /* ---------- B : vidéo, son au tap ---------- */
-  if (v === 'b') {
-    const vid = root.querySelector('video'), bar = document.getElementById('bBar'), snd = root.querySelector('.snd');
-    vid.src = vid.dataset.src;
-    vid.play().catch(() => {});
-    const loop = () => { if (vid.duration) bar.style.width = (vid.currentTime / vid.duration * 100) + '%'; requestAnimationFrame(loop); };
-    requestAnimationFrame(loop);
-    snd.addEventListener('click', () => {
-      const on = vid.muted;
-      if (on) vid.currentTime = 0;
-      vid.muted = !on; vid.play().catch(() => {});
-      snd.classList.toggle('on', on);
-      snd.setAttribute('aria-label', on ? 'Couper le son' : 'Activer le son');
-    });
-  }
 
   /* ---------- Formulaire commun ---------- */
   const form = root.querySelector('form'), input = form.querySelector('input');
@@ -193,5 +146,6 @@ body[data-v=b]{background:#111}
   document.getElementById('join').addEventListener('click', () => { if (!test) send({ type: 'join', variant: v, source }).catch(() => {}); });
 }
 </script>
+<script>{const x=document.querySelector('.v-a .txt'),m=document.querySelector('.v-a .more'),f=()=>{const end=x.scrollTop+x.clientHeight>=x.scrollHeight-8;m.classList.toggle('gone',end);const top=x.scrollTop>4,g='linear-gradient('+(top?'transparent,#000 20px,':'')+'#000 '+(end?'100%':'calc(100% - 64px)')+(end?'':',transparent')+')';x.style.webkitMaskImage=x.style.maskImage=g};x.addEventListener('scroll',f,{passive:true});addEventListener('resize',f);m.addEventListener('click',()=>x.scrollBy({top:x.clientHeight*.8,behavior:'smooth'}));f();}</script>
 </body>
 </html>
