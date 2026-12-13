@@ -1,4 +1,5 @@
 {
+  "buildCommand": "if [ -n \"$CONVEX_DEPLOY_KEY\" ]; then npx convex deploy; fi",
   "outputDirectory": "public",
   "headers": [
     {
@@ -45,6 +46,14 @@
     {
       "source": "/app/",
       "destination": "/coaching/index.html"
+    },
+    {
+      "source": "/lettre",
+      "destination": "/lettre/index.html"
+    },
+    {
+      "source": "/lettre/resultats",
+      "destination": "/lettre/resultats/index.html"
     }
   ]
 }

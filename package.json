@@ -1,5 +1,8 @@
 {
   "name": "liviohans-funnel",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "convex": "^1.17.0"
+  }
 }
