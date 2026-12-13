@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     args = { phone: b.phone, variant: str(b.variant, 4), source: str(b.source, 40), test: b.test === true ? true : undefined };
   }
   try {
-    const r = await fetch(url + '/api/mutation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path, format: 'json', args }) });
+    const r = await fetch(url + '/api/mutation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path, args }) });
     const data = await r.json().catch(() => ({}));
     if (!r.ok || data.status !== 'success') return res.status(502).json({ error: 'convex' });
     return res.json({ ok: true });

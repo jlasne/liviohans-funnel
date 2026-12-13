@@ -2,7 +2,8 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 // Inscrits à la communauté WhatsApp de Livio (numéro gardé chez nous, exportable),
-// visites de la page lien en bio et clics « Rejoindre » pour le test A/B/C.
+// visites de la page lien en bio et clics « Rejoindre le groupe ».
+// Cette base est partagée avec l'espace de travail de Livio : chaque mise en ligne envoie toutes les fonctions ci-dessous.
 export default defineSchema({
   subscribers: defineTable({
     phone: v.optional(v.string()), // format international, ex. +33612345678
@@ -25,4 +26,9 @@ export default defineSchema({
     source: v.string(),
     at: v.number(),
   }).index("by_variant", ["variant"]),
+  // Espace de travail de Livio (creator.app/livio) : même base, ne pas retirer.
+  kv: defineTable({ area: v.string(), key: v.string(), value: v.string() }).index("by_area", ["area"]).index("by_key", ["key"]),
+  folders: defineTable({ name: v.string() }),
+  files: defineTable({ storageId: v.id("_storage"), name: v.string(), type: v.string(), size: v.number(), folder: v.optional(v.id("folders")), bin: v.boolean() }),
+  versions: defineTable({ sheet: v.string(), n: v.number(), at: v.number(), value: v.string(), filled: v.number(), total: v.number() }).index("by_sheet", ["sheet", "n"]),
 });
