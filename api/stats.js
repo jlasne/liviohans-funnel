@@ -4,7 +4,7 @@ const convexUrl = () => {
   const u = (process.env.CONVEX_URL || '').trim();
   if (u) return u.replace(/\/$/, '');
   const m = (process.env.CONVEX_DEPLOY_KEY || '').match(/^(?:prod|dev):([a-z0-9-]+)\|/);
-  return m ? `https://${m[1]}.convex.cloud` : '';
+  return m ? `https://${m[1]}.eu-west-1.convex.cloud` : ''; // projet livio-numero (Europe)
 };
 
 export default async function handler(req, res) {
