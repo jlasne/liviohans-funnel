@@ -48,16 +48,29 @@
       "destination": "/coaching/index.html"
     },
     {
+      "source": "/livio",
+      "destination": "/livio/index.html"
+    },
+    {
+      "source": "/resultats",
+      "destination": "/lettre/resultats/index.html"
+    }
+  ],
+  "redirects": [
+    {
       "source": "/lettre",
-      "destination": "/lettre/index.html"
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/lettre/",
+      "destination": "/",
+      "permanent": false
     },
     {
       "source": "/lettre/resultats",
-      "destination": "/lettre/resultats/index.html"
-    },
-    {
-      "source": "/livio",
-      "destination": "/livio/index.html"
+      "destination": "/resultats",
+      "permanent": false
     }
   ]
 }
