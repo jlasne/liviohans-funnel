@@ -4,7 +4,6 @@
   "description": "Tes séances, tes démos et tes retours de Livio, même sans réseau.",
   "lang": "fr",
   "id": "./",
-  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
