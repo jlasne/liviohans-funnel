@@ -6,8 +6,8 @@
 // 3. /hors-ligne/videos/* : les démos du programme, depuis le cache « videos-v1 », en 200, 206 ou 416.
 //    Safari exige les réponses 206 pour <video>, et toutes les avances rapides en dépendent.
 //    Une nouvelle version de l'appli ne touche jamais à ce cache.
-const VERSION = "57f107927a65";
-const PRECACHE = ["/coaching-demo/","/coaching-demo/assets/Espace-DWhpO0CY.css","/coaching-demo/assets/Espace-Dwaz5gsV.js","/coaching-demo/assets/api-BIgyQFlQ.js","/coaching-demo/assets/cadrage-CEcMqp_o.js","/coaching-demo/assets/cadrage-CXRTdPry.css","/coaching-demo/assets/coache-BaW53sfh.js","/coaching-demo/assets/coache-CatzHR6q.css","/coaching-demo/assets/ideesRegles-Cz1GoD18.js","/coaching-demo/assets/index-Brvsi2vO.js","/coaching-demo/assets/index-Csov5Ive.css","/coaching-demo/fonts/bricolage.woff2","/coaching-demo/fonts/instrument-italic.woff2","/coaching-demo/fonts/instrument.woff2","/coaching-demo/icones/icone-180.png","/coaching-demo/icones/icone-192.png","/coaching-demo/icones/icone-512.png","/coaching-demo/index.html","/coaching-demo/livio.jpg","/coaching-demo/manifest.webmanifest"];
+const VERSION = "3b2b8b471c76";
+const PRECACHE = ["/coaching-demo/","/coaching-demo/assets/Espace-DWhpO0CY.css","/coaching-demo/assets/Espace-IjBR-Wos.js","/coaching-demo/assets/api-BIgyQFlQ.js","/coaching-demo/assets/cadrage-CXRTdPry.css","/coaching-demo/assets/cadrage-Cp6ilANe.js","/coaching-demo/assets/coache-CdySrPzw.js","/coaching-demo/assets/coache-DO0fcSzd.css","/coaching-demo/assets/ideesRegles-nzMLKzLV.js","/coaching-demo/assets/index-BOYzlZCR.js","/coaching-demo/assets/index-Csov5Ive.css","/coaching-demo/fonts/bricolage.woff2","/coaching-demo/fonts/instrument-italic.woff2","/coaching-demo/fonts/instrument.woff2","/coaching-demo/icones/icone-180.png","/coaching-demo/icones/icone-192.png","/coaching-demo/icones/icone-512.png","/coaching-demo/index.html","/coaching-demo/livio.jpg","/coaching-demo/manifest.webmanifest"];
 const CACHE_APPLI = `appli-${VERSION}`;
 const CACHE_VIDEOS = 'videos-v1';
 const DELAI_NAVIGATION = 3000;
