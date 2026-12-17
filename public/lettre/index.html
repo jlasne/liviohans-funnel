@@ -60,6 +60,10 @@ body[data-v=b]{background:#111}
 .sheet a.back{background:none;color:var(--muted);margin-top:6px;padding:10px;font-weight:400;font-size:15px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script>
+/* PostHog (projet liviohans.com, Europe). Aucun cookie : mémoire de la page seulement. Le numéro n'est jamais envoyé. */
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister identify reset get_distinct_id set_config opt_in_capturing opt_out_capturing has_opted_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+</script>
 </head>
 <body>
 
@@ -110,6 +114,10 @@ body[data-v=b]{background:#111}
   const source = (qs.get('src') || qs.get('utm_source') || 'lien-bio').slice(0, 40);
   document.body.dataset.v = v;
   const root = document.querySelector('.v-' + v);
+  // Visites de test (?v=a) : rien n'est envoyé à PostHog.
+  const ph = (e, props) => { if (!test && window.posthog) posthog.capture(e, Object.assign({ source }, props || {})); };
+  if (!test) posthog.init('phc_vVmCM3fBcGTjcKBN7UEjmJ9tJnpkKV6HiJ5hqEFWVxaL', { api_host: 'https://eu.i.posthog.com', persistence: 'memory', person_profiles: 'identified_only', capture_pageview: true, capture_pageleave: true, autocapture: false, disable_session_recording: true });
+  window.lettreTrack = ph;
   const send = (body) => fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true });
   if (!test && !store.get('lettre_seen2')) { store.set('lettre_seen2', '1'); send({ type: 'view', variant: v, source }).catch(() => {}); }
 
@@ -131,7 +139,7 @@ body[data-v=b]{background:#111}
     e.preventDefault();
     const val = norm(input.value);
     hint.hidden = true;
-    if (!val) { say(/^\s*0/.test(input.value) ? 'Ce numéro a l’air incomplet. Tu peux vérifier ?' : 'Ajoute l’indicatif de ton pays, par exemple +33 ou +41.'); flag(); input.focus(); return; }
+    if (!val) { ph('numero_refuse'); say(/^\s*0/.test(input.value) ? 'Ce numéro a l’air incomplet. Tu peux vérifier ?' : 'Ajoute l’indicatif de ton pays, par exemple +33 ou +41.'); flag(); input.focus(); return; }
     form.classList.add('sending');
     try {
       const r = await send({ type: 'signup', phone: val, variant: v, source, test });
@@ -141,11 +149,12 @@ body[data-v=b]{background:#111}
     }
     form.classList.remove('sending');
     input.blur();
+    ph('numero_laisse');
     document.getElementById('done').classList.add('on');
   });
-  document.getElementById('join').addEventListener('click', () => { if (!test) send({ type: 'join', variant: v, source }).catch(() => {}); });
+  document.getElementById('join').addEventListener('click', () => { ph('communaute_rejointe'); if (!test) send({ type: 'join', variant: v, source }).catch(() => {}); });
 }
 </script>
-<script>{const x=document.querySelector('.v-a .txt'),m=document.querySelector('.v-a .more'),f=()=>{const end=x.scrollTop+x.clientHeight>=x.scrollHeight-8;m.classList.toggle('gone',end);const top=x.scrollTop>4,g='linear-gradient('+(top?'transparent,#000 20px,':'')+'#000 '+(end?'100%':'calc(100% - 64px)')+(end?'':',transparent')+')';x.style.webkitMaskImage=x.style.maskImage=g};x.addEventListener('scroll',f,{passive:true});addEventListener('resize',f);m.addEventListener('click',()=>x.scrollBy({top:x.clientHeight*.8,behavior:'smooth'}));f();}</script>
+<script>{const x=document.querySelector('.v-a .txt'),m=document.querySelector('.v-a .more'),f=()=>{const end=x.scrollTop+x.clientHeight>=x.scrollHeight-8;m.classList.toggle('gone',end);if(end&&!x.dataset.lu&&x.scrollTop>4){x.dataset.lu=1;window.lettreTrack&&lettreTrack('texte_lu_en_entier')}const top=x.scrollTop>4,g='linear-gradient('+(top?'transparent,#000 20px,':'')+'#000 '+(end?'100%':'calc(100% - 64px)')+(end?'':',transparent')+')';x.style.webkitMaskImage=x.style.maskImage=g};x.addEventListener('scroll',f,{passive:true});addEventListener('resize',f);m.addEventListener('click',()=>x.scrollBy({top:x.clientHeight*.8,behavior:'smooth'}));f();}</script>
 </body>
 </html>
