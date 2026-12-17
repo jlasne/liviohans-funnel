@@ -27,6 +27,7 @@ body[data-v=b]{background:#111}
 .f:focus-within{border-color:#B9B3A8;box-shadow:0 0 0 3px rgba(34,33,30,.06)}
 .f input{flex:1;min-width:0;border:none;background:none;outline:none;font-size:16px;padding:11px 0;color:var(--ink)}
 .f input::placeholder{color:#A39E95}
+.f{padding-left:4px}.cc{flex:none;appearance:none;-webkit-appearance:none;border:none;background:#F3F0EA;border-radius:10px;font-size:15px;color:var(--ink);padding:0 22px 0 9px;min-height:44px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%238A857C%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Cpath d=%27m7 10 5 5 5-5%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 5px center;background-size:14px;outline:none}.cc:focus-visible{box-shadow:0 0 0 2px #B9B3A8}.f input{padding-left:4px}@media (max-width:359px){.go{padding:0 12px}.cc{padding:0 17px 0 7px;font-size:14px;background-position:right 3px center;background-size:12px}.f{gap:4px}}
 .go{flex:none;border:none;border-radius:11px;background:var(--green);color:#fff;font-weight:600;font-size:15px;min-height:44px;padding:0 16px;cursor:pointer;transition:opacity .2s,transform .15s}
 .go:active{transform:scale(.97)}
 .f.sending .go{opacity:.5;pointer-events:none}
@@ -83,7 +84,7 @@ body[data-v=b]{background:#111}
       <p>Pour construire un physique qui te plaît, sans passer ta vie à la salle, et prendre plaisir à t’entraîner.</p>
       <p class="sig">Livio</p>
     </div><button class="more" type="button" aria-label="Lire la suite"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>
-    <form class="f" novalidate><input type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro" maxlength="24" enterkeyhint="go" aria-label="Ton numéro WhatsApp"><button class="go" type="submit">Rejoindre</button></form>
+    <form class="f" novalidate><select class="cc" aria-label="Indicatif du pays"></select><input type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro" maxlength="24" enterkeyhint="go" aria-label="Ton numéro WhatsApp"><button class="go" type="submit">Rejoindre</button></form>
     <p class="hint" hidden></p>
     <p class="fine">Accès privilégié à ma communauté.</p>
   </div></div>
@@ -126,11 +127,35 @@ body[data-v=b]{background:#111}
   const form = root.querySelector('form'), input = form.querySelector('input');
   const hint = form.parentElement.querySelector('.hint');
   // "06 12 34 56 78" devient +33612345678. Les autres pays passent avec leur indicatif (+41…, 0041…).
+  // Indicatif choisi dans la liste (pré-rempli selon la langue et le fuseau du téléphone).
+  const COUNTRIES = [['FR','🇫🇷','33'],['BE','🇧🇪','32'],['CH','🇨🇭','41'],['LU','🇱🇺','352'],['CA','🇨🇦','1'],['MA','🇲🇦','212'],['DZ','🇩🇿','213'],['TN','🇹🇳','216'],['SN','🇸🇳','221'],['CI','🇨🇮','225'],['ES','🇪🇸','34'],['PT','🇵🇹','351'],['IT','🇮🇹','39'],['DE','🇩🇪','49'],['NL','🇳🇱','31'],['GB','🇬🇧','44'],['US','🇺🇸','1'],['RE','🇷🇪','262'],['GP','🇬🇵','590'],['MQ','🇲🇶','596']];
+  const cc = form.querySelector('.cc');
+  cc.innerHTML = COUNTRIES.map(([iso, flag, dial]) => `<option value="${iso}">${flag} +${dial}</option>`).join('');
+  const guess = () => {
+    const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || ''), lang = (navigator.language || '').toUpperCase();
+    const byTz = { 'Europe/Brussels': 'BE', 'Europe/Zurich': 'CH', 'Europe/Luxembourg': 'LU', 'Africa/Casablanca': 'MA', 'Africa/Algiers': 'DZ', 'Africa/Tunis': 'TN', 'Africa/Dakar': 'SN', 'Africa/Abidjan': 'CI', 'Indian/Reunion': 'RE', 'America/Guadeloupe': 'GP', 'America/Martinique': 'MQ', 'Europe/Madrid': 'ES', 'Europe/Lisbon': 'PT', 'Europe/Rome': 'IT', 'Europe/Berlin': 'DE', 'Europe/Amsterdam': 'NL', 'Europe/London': 'GB' };
+    if (byTz[tz]) return byTz[tz];
+    if (/^America\/(Montreal|Toronto|Vancouver|Halifax|Winnipeg|Edmonton|Regina)/.test(tz) || lang === 'FR-CA') return 'CA';
+    if (/^America\//.test(tz)) return 'US';
+    const m = lang.split('-')[1];
+    return COUNTRIES.some((c) => c[0] === m) ? m : 'FR';
+  };
+  cc.value = guess();
+  if (innerWidth < 360) input.placeholder = 'Numéro'; // petits écrans : le mot entier reste visible
+  const dialOf = (iso) => (COUNTRIES.find((c) => c[0] === iso) || COUNTRIES[0])[2];
+  // Numéro saisi avec "+" ou "00" : gardé tel quel. Sinon : indicatif choisi + numéro sans le 0 du début.
   const norm = (x) => {
-    let n = x.replace(/[\s.\-()]/g, '');
+    let n = x.replace(/[\s.\-()\/]/g, '');
     if (n.startsWith('00')) n = '+' + n.slice(2);
-    if (/^0[1-9]\d{8}$/.test(n)) n = '+33' + n.slice(1);
+    if (!n.startsWith('+')) n = '+' + dialOf(cc.value) + n.replace(/^0+/, '');
     return /^\+[1-9]\d{7,14}$/.test(n) ? n : '';
+  };
+  // Pays retenu : celui de la liste, sauf si le numéro commence par un autre indicatif.
+  const countryOf = (n) => {
+    const own = '+' + dialOf(cc.value);
+    if (n.startsWith(own)) return cc.value;
+    const hit = [...COUNTRIES].sort((a, b) => b[2].length - a[2].length).find((c) => n.startsWith('+' + c[2]));
+    return hit ? hit[0] : 'autre';
   };
   const say = (txt) => { hint.textContent = txt; hint.hidden = false; };
   const flag = () => { form.classList.add('err'); setTimeout(() => form.classList.remove('err'), 1800); };
@@ -139,17 +164,18 @@ body[data-v=b]{background:#111}
     e.preventDefault();
     const val = norm(input.value);
     hint.hidden = true;
-    if (!val) { ph('numero_refuse'); say(/^\s*0/.test(input.value) ? 'Ce numéro a l’air incomplet. Tu peux vérifier ?' : 'Ajoute l’indicatif de ton pays, par exemple +33 ou +41.'); flag(); input.focus(); return; }
+    if (!val) { ph('numero_refuse'); say('Ce numéro a l’air incomplet. Vérifie le numéro et l’indicatif du pays.'); flag(); input.focus(); return; }
     form.classList.add('sending');
     try {
-      const r = await send({ type: 'signup', phone: val, variant: v, source, test });
+      const country = countryOf(val);
+      const r = await send({ type: 'signup', phone: val, country, dialCode: '+' + (COUNTRIES.find((c) => c[0] === country) || ['', '', ''])[2], variant: v, source, test });
       if (!r.ok) throw new Error();
     } catch {
       form.classList.remove('sending'); say('Petit souci de connexion. Tu peux réessayer ?'); flag(); return;
     }
     form.classList.remove('sending');
     input.blur();
-    ph('numero_laisse');
+    ph('numero_laisse', { pays: countryOf(val) });
     document.getElementById('done').classList.add('on');
   });
   document.getElementById('join').addEventListener('click', () => { ph('communaute_rejointe'); if (!test) send({ type: 'join', variant: v, source }).catch(() => {}); });

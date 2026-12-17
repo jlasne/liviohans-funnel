@@ -7,6 +7,8 @@ import { v } from "convex/values";
 export default defineSchema({
   subscribers: defineTable({
     phone: v.optional(v.string()), // format international, ex. +33612345678
+    country: v.optional(v.string()), // pays choisi, ex. FR, BE, CH ("autre" si indicatif hors liste)
+    dialCode: v.optional(v.string()), // indicatif, ex. +33
     email: v.optional(v.string()), // plus tard, via l'application
     variant: v.optional(v.string()), // a | b : version de la page vue à l'inscription
     source: v.string(), // ex. "lien-bio"

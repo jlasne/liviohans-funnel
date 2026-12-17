@@ -7,8 +7,8 @@ const PHONE = /^\+[1-9]\d{7,14}$/;
 
 // Inscription avec un numéro WhatsApp. Un numéro déjà inscrit n'est pas recompté.
 export const add = mutation({
-  args: { phone: v.string(), variant: v.optional(v.string()), source: v.optional(v.string()), test: v.optional(v.boolean()) },
-  handler: async (ctx, { phone, variant, source, test }) => {
+  args: { phone: v.string(), country: v.optional(v.string()), dialCode: v.optional(v.string()), variant: v.optional(v.string()), source: v.optional(v.string()), test: v.optional(v.boolean()) },
+  handler: async (ctx, { phone, country, dialCode, variant, source, test }) => {
     const p = phone.trim();
     if (!PHONE.test(p)) throw new Error("bad phone");
     const found = await ctx.db.query("subscribers").withIndex("by_phone", (q) => q.eq("phone", p)).first();
@@ -16,6 +16,8 @@ export const add = mutation({
     const now = Date.now();
     await ctx.db.insert("subscribers", {
       phone: p,
+      country: country ? clean(country, 5) : undefined,
+      dialCode: dialCode ? clean(dialCode, 5) : undefined,
       variant: variant && VARIANTS.includes(variant) ? variant : undefined,
       source: clean(source, 40) || "lien-bio",
       test: test || undefined,

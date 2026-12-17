@@ -21,7 +21,9 @@ export default async function handler(req, res) {
   } else {
     if (typeof b.phone !== 'string' || !/^\+[1-9]\d{7,14}$/.test(b.phone)) return res.status(400).json({ error: 'bad phone' });
     path = 'subscribers:add';
-    args = { phone: b.phone, variant: str(b.variant, 4), source: str(b.source, 40), test: b.test === true ? true : undefined };
+    const country = /^[A-Z]{2}$|^autre$/.test(b.country || '') ? b.country : undefined;
+    const dialCode = /^\+\d{1,4}$/.test(b.dialCode || '') ? b.dialCode : undefined;
+    args = { phone: b.phone, country, dialCode, variant: str(b.variant, 4), source: str(b.source, 40), test: b.test === true ? true : undefined };
   }
   try {
     const r = await fetch(url + '/api/mutation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path, args }) });
