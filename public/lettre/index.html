@@ -27,7 +27,32 @@ body[data-v=b]{background:#111}
 .f:focus-within{border-color:#B9B3A8;box-shadow:0 0 0 3px rgba(34,33,30,.06)}
 .f input{flex:1;min-width:0;border:none;background:none;outline:none;font-size:16px;padding:11px 0;color:var(--ink)}
 .f input::placeholder{color:#A39E95}
-.f{padding-left:4px}.cc{flex:none;appearance:none;-webkit-appearance:none;border:none;background:#F3F0EA;border-radius:10px;font-size:15px;color:var(--ink);padding:0 22px 0 9px;min-height:44px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%238A857C%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Cpath d=%27m7 10 5 5 5-5%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 5px center;background-size:14px;outline:none}.cc:focus-visible{box-shadow:0 0 0 2px #B9B3A8}.f input{padding-left:4px}@media (max-width:359px){.go{padding:0 12px}.cc{padding:0 17px 0 7px;font-size:14px;background-position:right 3px center;background-size:12px}.f{gap:4px}}
+.f{padding-left:4px}
+.cc{flex:none;display:flex;align-items:center;gap:6px;border:none;background:#F3F0EA;border-radius:10px;font-size:15px;color:var(--ink);padding:0 6px 0 9px;min-height:44px;cursor:pointer;font-variant-numeric:tabular-nums}
+.cc img{width:22px;height:16px;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.cc svg{width:14px;height:14px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cc:focus-visible{outline:2px solid #B9B3A8}
+.f input{padding-left:4px}
+@media (max-width:359px){.go{padding:0 12px}.cc{padding:0 4px 0 7px;gap:4px;font-size:14px}.f{gap:4px}}
+/* Choix du pays : feuille qui monte du bas, recherche au clavier */
+.ccs{position:fixed;inset:0;z-index:40;background:rgba(34,33,30,.32);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s}
+.ccs.on{opacity:1}
+.ccs[hidden]{display:none}
+.ccp{width:100%;max-width:480px;height:min(72svh,560px);background:var(--paper);border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding:14px 14px 0;transform:translateY(24px);transition:transform .25s var(--ease)}
+.ccs.on .ccp{transform:none}
+.ccsearch{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.ccsearch svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.ccsearch input{flex:1;min-width:0;border:none;outline:none;background:none;font-size:16px;padding:12px 0}
+.ccsearch input::-webkit-search-cancel-button{display:none}
+.ccl{list-style:none;overflow-y:auto;flex:1;margin-top:8px;padding-bottom:calc(var(--sb) + 10px);scrollbar-width:none;overscroll-behavior:contain}
+.ccl::-webkit-scrollbar{display:none}
+.ccl li{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:10px;cursor:pointer;font-size:16px}
+.ccl li img{width:26px;height:19px;border-radius:3px;object-fit:cover;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.ccl li span{flex:1}
+.ccl li b{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.ccl li.act{background:#EFEBE4}
+.ccl li[aria-selected=true] b{color:var(--ink);font-weight:600}
+.ccl .none{color:var(--muted);cursor:default;justify-content:center}
 .go{flex:none;border:none;border-radius:11px;background:var(--green);color:#fff;font-weight:600;font-size:15px;min-height:44px;padding:0 16px;cursor:pointer;transition:opacity .2s,transform .15s}
 .go:active{transform:scale(.97)}
 .f.sending .go{opacity:.5;pointer-events:none}
@@ -84,11 +109,18 @@ body[data-v=b]{background:#111}
       <p>Pour construire un physique qui te plaît, sans passer ta vie à la salle, et prendre plaisir à t’entraîner.</p>
       <p class="sig">Livio</p>
     </div><button class="more" type="button" aria-label="Lire la suite"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>
-    <form class="f" novalidate><select class="cc" aria-label="Indicatif du pays"></select><input type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro" maxlength="24" enterkeyhint="go" aria-label="Ton numéro WhatsApp"><button class="go" type="submit">Rejoindre</button></form>
+    <form class="f" novalidate><button type="button" class="cc" aria-haspopup="dialog" aria-label="Indicatif du pays"><img alt="" width="22" height="16"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><input type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro" maxlength="24" enterkeyhint="go" aria-label="Ton numéro WhatsApp"><button class="go" type="submit">Rejoindre</button></form>
     <p class="hint" hidden></p>
     <p class="fine">Accès privilégié à ma communauté.</p>
   </div></div>
 </section>
+
+<div class="ccs" id="ccs" hidden>
+  <div class="ccp" role="dialog" aria-modal="true" aria-label="Choisir le pays">
+    <div class="ccsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Pays ou indicatif" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Rechercher un pays"></div>
+    <ul class="ccl" role="listbox"></ul>
+  </div>
+</div>
 
 <div class="done" id="done" role="dialog" aria-modal="true" aria-labelledby="doneT">
   <div class="sheet">
@@ -127,33 +159,67 @@ body[data-v=b]{background:#111}
   const form = root.querySelector('form'), input = form.querySelector('input');
   const hint = form.parentElement.querySelector('.hint');
   // "06 12 34 56 78" devient +33612345678. Les autres pays passent avec leur indicatif (+41…, 0041…).
-  // Indicatif choisi dans la liste (pré-rempli selon la langue et le fuseau du téléphone).
-  const COUNTRIES = [['FR','🇫🇷','33'],['BE','🇧🇪','32'],['CH','🇨🇭','41'],['LU','🇱🇺','352'],['CA','🇨🇦','1'],['MA','🇲🇦','212'],['DZ','🇩🇿','213'],['TN','🇹🇳','216'],['SN','🇸🇳','221'],['CI','🇨🇮','225'],['ES','🇪🇸','34'],['PT','🇵🇹','351'],['IT','🇮🇹','39'],['DE','🇩🇪','49'],['NL','🇳🇱','31'],['GB','🇬🇧','44'],['US','🇺🇸','1'],['RE','🇷🇪','262'],['GP','🇬🇵','590'],['MQ','🇲🇶','596']];
-  const cc = form.querySelector('.cc');
-  cc.innerHTML = COUNTRIES.map(([iso, flag, dial]) => `<option value="${iso}">${flag} +${dial}</option>`).join('');
+  // Indicatif : bouton drapeau + feuille avec recherche (nom ou indicatif). Pré-rempli selon la langue et le fuseau du téléphone.
+  const COUNTRIES = [['FR','France','33'],['BE','Belgique','32'],['CH','Suisse','41'],['LU','Luxembourg','352'],['CA','Canada','1'],['MC','Monaco','377'],['MA','Maroc','212'],['DZ','Algérie','213'],['TN','Tunisie','216'],['SN','Sénégal','221'],['CI','Côte d’Ivoire','225'],['CM','Cameroun','237'],['ML','Mali','223'],['BF','Burkina Faso','226'],['GN','Guinée','224'],['CD','RD Congo','243'],['CG','Congo','242'],['GA','Gabon','241'],['BJ','Bénin','229'],['TG','Togo','228'],['MG','Madagascar','261'],['MU','Maurice','230'],['HT','Haïti','509'],['RE','La Réunion','262'],['YT','Mayotte','262'],['GP','Guadeloupe','590'],['MQ','Martinique','596'],['GF','Guyane','594'],['NC','Nouvelle-Calédonie','687'],['PF','Polynésie française','689'],['ES','Espagne','34'],['PT','Portugal','351'],['IT','Italie','39'],['DE','Allemagne','49'],['NL','Pays-Bas','31'],['GB','Royaume-Uni','44'],['IE','Irlande','353'],['AT','Autriche','43'],['PL','Pologne','48'],['RO','Roumanie','40'],['GR','Grèce','30'],['SE','Suède','46'],['DK','Danemark','45'],['NO','Norvège','47'],['TR','Turquie','90'],['IL','Israël','972'],['AE','Émirats arabes unis','971'],['LB','Liban','961'],['US','États-Unis','1'],['BR','Brésil','55'],['MX','Mexique','52'],['AU','Australie','61'],['JP','Japon','81'],['TH','Thaïlande','66']];
+  const PNG = ['ES', 'MX', 'HT', 'YT'];
+  const flagSrc = (iso) => '/lettre/flags/' + iso.toLowerCase() + (PNG.includes(iso) ? '.png' : '.svg');
+  const byIso = (iso) => COUNTRIES.find((c) => c[0] === iso) || COUNTRIES[0];
+  const cc = form.querySelector('.cc'), ccs = document.getElementById('ccs'), q = ccs.querySelector('input'), list = ccs.querySelector('.ccl');
+  let cur = 'FR', shown = [], act = 0;
+  const setCountry = (iso) => { cur = iso; const c = byIso(iso); cc.querySelector('img').src = flagSrc(iso); cc.querySelector('span').textContent = '+' + c[2]; cc.setAttribute('aria-label', 'Indicatif : ' + c[1] + ' +' + c[2]); };
   const guess = () => {
     const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || ''), lang = (navigator.language || '').toUpperCase();
-    const byTz = { 'Europe/Brussels': 'BE', 'Europe/Zurich': 'CH', 'Europe/Luxembourg': 'LU', 'Africa/Casablanca': 'MA', 'Africa/Algiers': 'DZ', 'Africa/Tunis': 'TN', 'Africa/Dakar': 'SN', 'Africa/Abidjan': 'CI', 'Indian/Reunion': 'RE', 'America/Guadeloupe': 'GP', 'America/Martinique': 'MQ', 'Europe/Madrid': 'ES', 'Europe/Lisbon': 'PT', 'Europe/Rome': 'IT', 'Europe/Berlin': 'DE', 'Europe/Amsterdam': 'NL', 'Europe/London': 'GB' };
+    const byTz = { 'Europe/Paris': 'FR', 'Europe/Brussels': 'BE', 'Europe/Zurich': 'CH', 'Europe/Luxembourg': 'LU', 'Europe/Monaco': 'MC', 'Africa/Casablanca': 'MA', 'Africa/Algiers': 'DZ', 'Africa/Tunis': 'TN', 'Africa/Dakar': 'SN', 'Africa/Abidjan': 'CI', 'Africa/Douala': 'CM', 'Africa/Bamako': 'ML', 'Africa/Ouagadougou': 'BF', 'Africa/Conakry': 'GN', 'Africa/Kinshasa': 'CD', 'Africa/Lubumbashi': 'CD', 'Africa/Brazzaville': 'CG', 'Africa/Libreville': 'GA', 'Africa/Porto-Novo': 'BJ', 'Africa/Lome': 'TG', 'Indian/Antananarivo': 'MG', 'Indian/Mauritius': 'MU', 'America/Port-au-Prince': 'HT', 'Indian/Reunion': 'RE', 'Indian/Mayotte': 'YT', 'America/Guadeloupe': 'GP', 'America/Martinique': 'MQ', 'America/Cayenne': 'GF', 'Pacific/Noumea': 'NC', 'Pacific/Tahiti': 'PF', 'Europe/Madrid': 'ES', 'Europe/Lisbon': 'PT', 'Europe/Rome': 'IT', 'Europe/Berlin': 'DE', 'Europe/Amsterdam': 'NL', 'Europe/London': 'GB', 'Europe/Dublin': 'IE', 'Europe/Vienna': 'AT', 'Europe/Warsaw': 'PL', 'Europe/Bucharest': 'RO', 'Europe/Athens': 'GR', 'Europe/Stockholm': 'SE', 'Europe/Copenhagen': 'DK', 'Europe/Oslo': 'NO', 'Europe/Istanbul': 'TR', 'Asia/Jerusalem': 'IL', 'Asia/Dubai': 'AE', 'Asia/Beirut': 'LB', 'Asia/Tokyo': 'JP', 'Asia/Bangkok': 'TH' };
     if (byTz[tz]) return byTz[tz];
     if (/^America\/(Montreal|Toronto|Vancouver|Halifax|Winnipeg|Edmonton|Regina)/.test(tz) || lang === 'FR-CA') return 'CA';
+    if (/^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Manaus)/.test(tz)) return 'BR';
+    if (/^America\/(Mexico_City|Cancun|Monterrey|Tijuana)/.test(tz)) return 'MX';
+    if (/^Australia\//.test(tz)) return 'AU';
     if (/^America\//.test(tz)) return 'US';
     const m = lang.split('-')[1];
     return COUNTRIES.some((c) => c[0] === m) ? m : 'FR';
   };
-  cc.value = guess();
+  setCountry(guess());
   if (innerWidth < 360) input.placeholder = 'Numéro'; // petits écrans : le mot entier reste visible
-  const dialOf = (iso) => (COUNTRIES.find((c) => c[0] === iso) || COUNTRIES[0])[2];
+  const flat = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ');
+  const render = () => {
+    const raw = q.value.trim(), digits = raw.replace(/[^\d]/g, ''), txt = flat(raw.replace(/[+\d\s]/g, ''));
+    shown = !raw ? COUNTRIES : COUNTRIES.filter(([iso, name, dial]) => (digits && dial.startsWith(digits)) || (txt && (flat(name).split(/[\s-]/).some((w) => w.startsWith(txt)) || flat(name).startsWith(txt) || iso.toLowerCase() === txt)));
+    if (digits && !txt) shown = [...shown].sort((a, b) => (a[2] === digits ? -1 : 0) - (b[2] === digits ? -1 : 0));
+    act = Math.max(0, shown.findIndex((c) => c[0] === cur && !raw));
+    list.innerHTML = shown.length ? shown.map(([iso, name, dial], i) => `<li role="option" data-iso="${iso}" aria-selected="${iso === cur}"${i === act ? ' class="act"' : ''}><img src="${flagSrc(iso)}" alt="" loading="lazy" width="26" height="19"><span>${name}</span><b>+${dial}</b></li>`).join('') : '<li class="none">Aucun pays trouvé</li>';
+    const a = list.querySelector('.act'); if (a && !raw) a.scrollIntoView({ block: 'center' });
+  };
+  const open = () => { q.value = ''; render(); ccs.hidden = false; requestAnimationFrame(() => ccs.classList.add('on')); setTimeout(() => q.focus(), 60); };
+  const close = (pick) => { if (pick) setCountry(pick); ccs.classList.remove('on'); setTimeout(() => { ccs.hidden = true; }, 200); input.focus(); };
+  cc.addEventListener('click', open);
+  q.addEventListener('input', render);
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); if (shown[act]) close(shown[act][0]); }
+    else if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); act = Math.min(shown.length - 1, Math.max(0, act + (e.key === 'ArrowDown' ? 1 : -1))); list.querySelectorAll('li').forEach((li, i) => li.classList.toggle('act', i === act)); const a = list.querySelector('.act'); if (a) a.scrollIntoView({ block: 'nearest' }); }
+  });
+  list.addEventListener('click', (e) => { const li = e.target.closest('li[data-iso]'); if (li) close(li.dataset.iso); });
+  ccs.addEventListener('click', (e) => { if (e.target === ccs) close(); });
+  // Numéro tapé avec "+32…" ou "0032…" : le drapeau suit tout seul.
+  input.addEventListener('input', () => {
+    const n = input.value.replace(/[\s.\-()\/]/g, '').replace(/^00/, '+');
+    if (!n.startsWith('+') || n.startsWith('+' + byIso(cur)[2])) return;
+    const hit = [...COUNTRIES].sort((a, b) => b[2].length - a[2].length).find((c) => n.startsWith('+' + c[2]));
+    if (hit) setCountry(hit[0]);
+  });
+  const dialOf = (iso) => byIso(iso)[2];
   // Numéro saisi avec "+" ou "00" : gardé tel quel. Sinon : indicatif choisi + numéro sans le 0 du début.
   const norm = (x) => {
     let n = x.replace(/[\s.\-()\/]/g, '');
     if (n.startsWith('00')) n = '+' + n.slice(2);
-    if (!n.startsWith('+')) n = '+' + dialOf(cc.value) + n.replace(/^0+/, '');
+    if (!n.startsWith('+')) n = '+' + dialOf(cur) + n.replace(/^0+/, '');
     return /^\+[1-9]\d{7,14}$/.test(n) ? n : '';
   };
   // Pays retenu : celui de la liste, sauf si le numéro commence par un autre indicatif.
   const countryOf = (n) => {
-    const own = '+' + dialOf(cc.value);
-    if (n.startsWith(own)) return cc.value;
+    const own = '+' + dialOf(cur);
+    if (n.startsWith(own)) return cur;
     const hit = [...COUNTRIES].sort((a, b) => b[2].length - a[2].length).find((c) => n.startsWith('+' + c[2]));
     return hit ? hit[0] : 'autre';
   };
