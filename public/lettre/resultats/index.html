@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#F3F0EA">
 <title>Résultats, lien en bio de Livio</title>
 <style>
-/* Entonnoir de la page d’accueil (liviohans.com) : visites, numéros laissés, clics « Rejoindre le groupe ».
+/* Entonnoir de la page d’accueil (liviohans.com) : visites, numéros laissés, clics « Rejoindre la communauté ».
    Se met à jour toutes les 30 secondes. ?demo affiche des chiffres fictifs. */
 :root{--bg:#F3F0EA;--card:#FBFAF7;--ink:#22211E;--muted:#8A857C;--line:#E4DFD6;--accent:#2F3A2B;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -36,7 +36,7 @@ h1{font-size:24px;font-weight:600}
   <p class="sub" id="sub">Chargement…</p>
   <div id="out"></div>
   <div class="foot">
-    <p><b>Visites</b> : une par personne. <b>Numéros</b> : numéro WhatsApp laissé sur la page. <b>Rejoindre</b> : clic sur « Rejoindre le groupe » juste après.</p>
+    <p><b>Visites</b> : une par personne. <b>Numéros</b> : numéro WhatsApp laissé sur la page. <b>Rejoindre</b> : clic sur « Rejoindre la communauté » juste après.</p>
     <p>Tes visites de test (liens avec ?v=a) ne comptent pas. Les numéros se consultent et s’exportent dans Convex.</p>
   </div>
 </main>
@@ -56,9 +56,9 @@ const render = (s, at) => {
     step('Visites', views) +
     rate('laissent leur numéro', signups, views) +
     step('Numéros laissés', signups) +
-    rate('cliquent sur « Rejoindre le groupe »', joins, signups) +
-    step('Rejoindre le groupe', joins) +
-    `<div class="rate" style="margin-left:0"><span>De la visite au groupe : <b>${pct(joins, views)}</b></span></div>`;
+    rate('cliquent sur « Rejoindre la communauté »', joins, signups) +
+    step('Rejoindre la communauté', joins) +
+    `<div class="rate" style="margin-left:0"><span>De la visite à la communauté : <b>${pct(joins, views)}</b></span></div>`;
   sub.textContent = `Mis à jour à ${new Date(at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}${demo ? ' (chiffres fictifs)' : ''}.`;
 };
 
