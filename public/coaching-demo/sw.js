@@ -6,8 +6,8 @@
 // 3. /hors-ligne/videos/* : les démos du programme, depuis le cache « videos-v1 », en 200, 206 ou 416.
 //    Safari exige les réponses 206 pour <video>, et toutes les avances rapides en dépendent.
 //    Une nouvelle version de l'appli ne touche jamais à ce cache.
-const VERSION = "1ec7961ae949";
-const PRECACHE = ["/coaching-demo/","/coaching-demo/assets/Espace-BJkCBoQ1.css","/coaching-demo/assets/Espace-DY-zsTBo.js","/coaching-demo/assets/api-BIgyQFlQ.js","/coaching-demo/assets/cadrage-B-Ox6LnE.css","/coaching-demo/assets/cadrage-BY8XzX3U.js","/coaching-demo/assets/coache-DBaK-nbc.js","/coaching-demo/assets/coache-Dz86imBm.css","/coaching-demo/assets/ideesRegles-VC4il8EV.js","/coaching-demo/assets/index-Csov5Ive.css","/coaching-demo/assets/index-D-F4AA6q.js","/coaching-demo/assets/parcoursRegles-LsMPEXl-.js","/coaching-demo/fonts/bricolage.woff2","/coaching-demo/fonts/instrument-italic.woff2","/coaching-demo/fonts/instrument.woff2","/coaching-demo/icones/icone-180.png","/coaching-demo/icones/icone-192.png","/coaching-demo/icones/icone-512.png","/coaching-demo/index.html","/coaching-demo/livio.jpg","/coaching-demo/manifest.webmanifest"];
+const VERSION = "7d57382b708e";
+const PRECACHE = ["/coaching-demo/","/coaching-demo/assets/Espace-BJkCBoQ1.css","/coaching-demo/assets/Espace-BSzcyj7a.js","/coaching-demo/assets/api-BIgyQFlQ.js","/coaching-demo/assets/cadrage-4UgKlxTM.js","/coaching-demo/assets/cadrage-B-Ox6LnE.css","/coaching-demo/assets/coache-C9fIC7oD.js","/coaching-demo/assets/coache-Dz86imBm.css","/coaching-demo/assets/ideesRegles-DTl-ts5v.js","/coaching-demo/assets/index-12vGEsWo.js","/coaching-demo/assets/index-Csov5Ive.css","/coaching-demo/assets/parcoursRegles-LsMPEXl-.js","/coaching-demo/fonts/bricolage.woff2","/coaching-demo/fonts/instrument-italic.woff2","/coaching-demo/fonts/instrument.woff2","/coaching-demo/icones/icone-180.png","/coaching-demo/icones/icone-192.png","/coaching-demo/icones/icone-512.png","/coaching-demo/index.html","/coaching-demo/livio.jpg","/coaching-demo/manifest.webmanifest"];
 const CACHE_APPLI = `appli-${VERSION}`;
 const CACHE_VIDEOS = 'videos-v1';
 const DELAI_NAVIGATION = 3000;
