@@ -6,8 +6,8 @@
 // 3. /hors-ligne/videos/* : les démos du programme, depuis le cache « videos-v1 », en 200, 206 ou 416.
 //    Safari exige les réponses 206 pour <video>, et toutes les avances rapides en dépendent.
 //    Une nouvelle version de l'appli ne touche jamais à ce cache.
-const VERSION = "795c0acffd4f";
-const PRECACHE = ["/coaching/","/coaching/assets/Espace-BJkCBoQ1.css","/coaching/assets/Espace-BnWe_hnI.js","/coaching/assets/cadrage-O3tj_qqa.js","/coaching/assets/coache-CtyxN0Yc.js","/coaching/assets/coache-Dtv1jPAU.css","/coaching/assets/connexion-B-Ox6LnE.css","/coaching/assets/connexion-CjpLuNUH.js","/coaching/assets/convex-BgWdyYPs.js","/coaching/assets/demarrage-9DBDr_Yb.js","/coaching/assets/ideesRegles-BJOQ286l.js","/coaching/assets/index-BoSwFxRb.js","/coaching/assets/index-Csov5Ive.css","/coaching/fonts/bricolage.woff2","/coaching/fonts/instrument-italic.woff2","/coaching/fonts/instrument.woff2","/coaching/icones/icone-180.png","/coaching/icones/icone-192.png","/coaching/icones/icone-512.png","/coaching/index.html","/coaching/livio.jpg","/coaching/manifest.webmanifest"];
+const VERSION = "756646fa9d4b";
+const PRECACHE = ["/coaching/","/coaching/assets/Espace-BJkCBoQ1.css","/coaching/assets/Espace-DN6yP0dT.js","/coaching/assets/cadrage-CoEOzzRj.js","/coaching/assets/coache-C5NwH1as.js","/coaching/assets/coache-Dtv1jPAU.css","/coaching/assets/connexion-B-Ox6LnE.css","/coaching/assets/connexion-DAqKFm75.js","/coaching/assets/convex-Dkq3v2fj.js","/coaching/assets/demarrage-9DBDr_Yb.js","/coaching/assets/ideesRegles-BJOQ286l.js","/coaching/assets/index-BZv5aqzz.js","/coaching/assets/index-Csov5Ive.css","/coaching/fonts/bricolage.woff2","/coaching/fonts/instrument-italic.woff2","/coaching/fonts/instrument.woff2","/coaching/icones/icone-180.png","/coaching/icones/icone-192.png","/coaching/icones/icone-512.png","/coaching/index.html","/coaching/livio.jpg","/coaching/manifest.webmanifest"];
 const CACHE_APPLI = `appli-${VERSION}`;
 const CACHE_VIDEOS = 'videos-v1';
 const DELAI_NAVIGATION = 3000;
